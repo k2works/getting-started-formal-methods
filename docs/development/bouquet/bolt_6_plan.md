@@ -71,9 +71,9 @@ Bolt 1〜5 は Scala と Stainless で「1 つの Decider の中」を確かめ�
 
 #### ステップ 1：スパイク — 環境と最小モデル
 
-- [ ] TLC（tla2tools.jar）と SPIN の入手方法を決める（このクラウド環境で GitHub リリースと apt が使えるかを先に確かめる）。バージョンと入手手順を記録する（R-02 と同じ型のリスク。Bolt 1 の Stainless 準備に時間を取られた反省から、先に見る）
-- [ ] 受注 1 件だけの最小モデル（`受注済 → 出荷済`）を TLA+ で書き、`TypeOK` と INV-09（同じ受注は 2 回出荷されない）が TLC で通ることを確かめる。実行時間を測る
-- [ ] ディレクトリ `apps/bouquet/verification/tla/`・`spin/` を作り、TLC の設定ファイルの書き方を決める
+- [x] TLC（tla2tools.jar）と SPIN の入手方法を決める（このクラウド環境で GitHub リリースと apt が使えるかを先に確かめる）。バージョンと入手手順を記録する（R-02 と同じ型のリスク。Bolt 1 の Stainless 準備に時間を取られた反省から、先に見る）
+- [x] 受注 1 件だけの最小モデル（`受注済 → 出荷済`）を TLA+ で書き、`TypeOK` と INV-09（同じ受注は 2 回出荷されない）が TLC で通ることを確かめる。実行時間を測る
+- [x] ディレクトリ `apps/bouquet/verification/tla/`・`spin/` を作り、TLC の設定ファイルの書き方を決める
 - [ ] **[確認]** ツールのバージョンと配置を ADR `docs/adr/bouquet/0006-tla-and-spin-setup.md` に書き、承認を受ける
 
 #### ステップ 2：機能設計 — モデルの範囲と仮定の確認
