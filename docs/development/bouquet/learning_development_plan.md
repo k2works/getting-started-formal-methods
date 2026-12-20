@@ -283,6 +283,8 @@ def allocate(lots: List[Lot], shipDate: BigInt, need: BigInt): List[Lot] = {
 
 ### 7.1 Decider の基本形
 
+> Bolt 3 の実装では、汎用 `trait Decider` ではなく具象の `object OrderDecider` にした（`evolve` の事前条件と trait が Stainless で両立しないため。[ADR 0003](../../adr/bouquet/0003-decider-shape-in-stainless.md)）。`Destination` は識別子（`DestinationId`）、コマンドは `PlaceOrder` と `Ship` で、`ChangeDeliveryDate` は Bolt 6。以下は概念の説明として残す。
+
 ```scala
 // 概念上のインターフェース
 trait Decider[S, C, E, Err] {

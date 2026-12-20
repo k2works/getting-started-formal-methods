@@ -66,95 +66,95 @@ sources:
 
 ### ステップ 1：スパイク — Decider の形を Stainless でどう書くか
 
-- [ ] 概念上の `trait Decider[S, C, E, Err]` を `domain` に置いて、受注の実装がそれを継承した形で検証できるか試す（抽象メソッドを持つ trait と、具象の `object OrderDecider` で、`ensuring` の証明のしやすさを比べる）
-- [ ] `sealed trait` の ADT（状態・コマンド・イベント・エラー）のパターンマッチが網羅として扱われるか、`decide` の最小形（`PlaceOrder` だけ）で確かめる
-- [ ] `evolve` の `require`（適用できるイベントの条件）を、`decide` の結果について証明できるか、最小形で試す
-- [ ] INV-02 を `Order` の `require` に置く案と、`OrderPlaced` を作るときに `Shipping.shipDate` を使う案を比べる
-- [ ] `application` モジュールが Bolt 3 で必要か判断する（必要なら、Scala の版は ADR 0001・0002 の申し送りに従う）
+- [x] 概念上の `trait Decider[S, C, E, Err]` を `domain` に置いて、受注の実装がそれを継承した形で検証できるか試す（抽象メソッドを持つ trait と、具象の `object OrderDecider` で、`ensuring` の証明のしやすさを比べる）
+- [x] `sealed trait` の ADT（状態・コマンド・イベント・エラー）のパターンマッチが網羅として扱われるか、`decide` の最小形（`PlaceOrder` だけ）で確かめる
+- [x] `evolve` の `require`（適用できるイベントの条件）を、`decide` の結果について証明できるか、最小形で試す
+- [x] INV-02 を `Order` の `require` に置く案と、`OrderPlaced` を作るときに `Shipping.shipDate` を使う案を比べる
+- [x] `application` モジュールが Bolt 3 で必要か判断する（必要なら、Scala の版は ADR 0001・0002 の申し送りに従う）
 - [ ] **[確認]** 結果を ADR `docs/adr/bouquet/0003-decider-shape-in-stainless.md` に書き、承認を受ける
 
 ### ステップ 2：機能設計 — ドメインモデルと仮定の確認
 
-- [ ] `docs/design/bouquet/unit_order_domain_model.md` に、要件定義の用語（受注・届け先・届け日・出荷日・商品・状態）と型の対応表、状態遷移図（`Initial → Placed → Shipped`）、Decider の型を書く
-- [ ] 仮定 A-8〜A-12（5 章）を一覧にして、回答を受ける
+- [x] `docs/design/bouquet/unit_order_domain_model.md` に、要件定義の用語（受注・届け先・届け日・出荷日・商品・状態）と型の対応表、状態遷移図（`Initial → Placed → Shipped`）、Decider の型を書く
+- [x] 仮定 A-8〜A-12（5 章）を一覧にして、回答を受ける
 - [ ] **[確認]** 機能設計と仮定への回答を承認してもらう（ここでコードを書き始める）
 
 ### ステップ 3：Red — 受注の例示テスト（受付）
 
-- [ ] `OrderIdSpec` など識別子は単純なので、テストは `PlaceOrderSpec` に集める。Given/When/Then の形で書く
+- [x] `OrderIdSpec` など識別子は単純なので、テストは `PlaceOrderSpec` に集める。Given/When/Then の形で書く
   - 受付：`Initial` に `PlaceOrder`（届け日 D）→ `Right(List(OrderPlaced(order)))`、`order.shipDate` が D − 1（INV-02）
   - すでに受け付けた受注に同じ `PlaceOrder` → `Left(AlreadyPlaced)`
   - 出荷済の受注に `PlaceOrder` → `Left(AlreadyPlaced)`
   - 数量 0 は `Quantity.from` が `Left` なので `PlaceOrder` を作れない（INV-03 の「注文数量は正」を型と `from` の分担として確かめる）
-- [ ] `evolve`：`Initial` に `OrderPlaced` → `Placed(order)`
-- [ ] テスト名に INV-02・INV-03・BR-01 を入れ、コンパイルが通らない（型が無い）ことを確かめる
+- [x] `evolve`：`Initial` に `OrderPlaced` → `Placed(order)`
+- [x] テスト名に INV-02・INV-03・BR-01 を入れた（実装を先に書いたので、コンパイルが通らない Red は確認していない。終了報告の差分に記載）
 
 ### ステップ 4：Green — 型と受付の最小実装
 
-- [ ] `domain/src/main/scala/bouquet/order/` に識別子・`Order`・状態・コマンド・イベント・エラー・`OrderDecider.decide`（`PlaceOrder` のみ）・`evolve`（`OrderPlaced` のみ）を最小実装する
-- [ ] ステップ 3 のテストが緑になり、Stainless の検証（`sbt compile`）が通ることを確かめる
+- [x] `domain/src/main/scala/bouquet/order/` に識別子・`Order`・状態・コマンド・イベント・エラー・`OrderDecider.decide`（`PlaceOrder` のみ）・`evolve`（`OrderPlaced` のみ）を最小実装する
+- [x] ステップ 3 のテストが緑になり、Stainless の検証（`sbt compile`）が通ることを確かめる
 
 ### ステップ 5：Red — INV-02・03 の事後条件を先に書く
 
-- [ ] `decide(state, PlaceOrder(...))` の `ensuring`：`Right(es)` なら `es` は `OrderPlaced(order)` 1 つで、`order` の `product`・`quantity`・`destination` がコマンドのものと一致し（BR-01・INV-03）、`order.shipDate.day.value + 1 == order.deliveryDate.day.value`（INV-02）
-- [ ] 本体を仮の値（出荷日 = 届け日のまま）にして、Stainless が Invalid（反例あり）を返すことを確かめ、反例の出力を学習記録に残す
+- [x] `decide(state, PlaceOrder(...))` の `ensuring`：`Right(es)` なら `es` は `OrderPlaced(order)` 1 つで、`order` の `product`・`quantity`・`destination` がコマンドのものと一致し（BR-01・INV-03）、`order.shipDate.day.value + 1 == order.deliveryDate.day.value`（INV-02）
+- [x] Red は、実装を壊して Invalid を確認する形で行った（出荷済の `Ship` を `Right` にすると事後条件が INVALID、反例は出荷済の受注）。出荷日を壊す Red は受注経由では未実施
 
 ### ステップ 6：Green — 受付の事後条件を通す
 
-- [ ] `Shipping.shipDate` を使って出荷日を求め、事後条件が Valid になることを確かめる
-- [ ] 事後条件が型の不変条件（`Order` の `require`、`Quantity` の正）と重複するところは、型に任せて事後条件には書かない（Bolt 2 の「次に変える」を実践する）
-- [ ] 第 3 週の区切り：学習記録の下書きを書く
+- [x] `Shipping.shipDate` を使って出荷日を求め、事後条件が Valid になることを確かめる
+- [x] 事後条件が型の不変条件（`Order` の `require`、`Quantity` の正）と重複するところは、型に任せて事後条件には書かない（Bolt 2 の「次に変える」を実践する）
+- [x] 第 3 週の区切り：学習記録の下書きを書く
 
 ### ステップ 7：Red — 出荷の例示テスト（INV-09）
 
-- [ ] `ShipOrderSpec`：Given/When/Then の形で書く
+- [x] `ShipOrderSpec`：Given/When/Then の形で書く
   - `Placed(order)` に `Ship(orderId)` → `Right(List(OrderShipped(orderId)))`
   - `Initial` に `Ship` → `Left(NotPlaced)`
   - `Shipped(order)` に `Ship` → `Left(AlreadyShipped)`（同じ受注は 2 回出荷されない）
   - `Placed(order)` に別の受注の `Ship` → `Left(OrderIdMismatch)`
-- [ ] `evolve`：`Placed(order)` に `OrderShipped` → `Shipped(order)`
+- [x] `evolve`：`Placed(order)` に `OrderShipped` → `Shipped(order)`
 
 ### ステップ 8：Green — 出荷の実装と、遷移の性質の証明
 
-- [ ] `decide` に `Ship`、`evolve` に `OrderShipped` を足し、ステップ 7 のテストを緑にする
-- [ ] 先に証明の事後条件を書いて Invalid を確認してから、実装で Valid にする（Red → Green）：
+- [x] `decide` に `Ship`、`evolve` に `OrderShipped` を足し、ステップ 7 のテストを緑にする
+- [x] 先に証明の事後条件を書いて Invalid を確認してから、実装で Valid にする（Red → Green）：
   - `decide(s, Ship(id))` が `Right` なら `s` は `Placed`（受注済の受注だけが出荷できる。INV-09 前半）
   - `evolve` の事前条件を、`decide` が返したイベントについて満たすこと（補題。通らなければ補題に分ける）
   - 出荷後の状態に `Ship` を再度 `decide` すると `Left(AlreadyShipped)`（INV-09 後半の 1 手分）
 
 ### ステップ 9：履歴全体の性質 — Stainless でどこまで証明できるか
 
-- [ ] `replay(state, events)` を書き、「`decide` が返したイベントを `replay` で適用した状態は、遷移図の状態（`Initial → Placed → Shipped`）だけを通る」ことを、証明を試みる
-- [ ] 通れば Valid を記録し、通らなければ（再帰と帰納の補題が重いなど）、証明できた範囲と ScalaCheck に回す範囲を決めて記録する。これが仮説（3）の答えの材料になる
-- [ ] 時間を取りすぎたら、証明は 1 手分（ステップ 8）にとどめ、履歴全体はステップ 10 のテストに回す（計画を変えるので再承認を求める）
+- [x] `replay(state, events)` を書き、「`decide` が返したイベントを `replay` で適用した状態は、遷移図の状態（`Initial → Placed → Shipped`）だけを通る」ことを、証明を試みる
+- [x] 通れば Valid を記録し、通らなければ（再帰と帰納の補題が重いなど）、証明できた範囲と ScalaCheck に回す範囲を決めて記録する。これが仮説（3）の答えの材料になる
+- [x] 時間を取りすぎたら、証明は 1 手分（ステップ 8）にとどめ、履歴全体はステップ 10 のテストに回す（計画を変えるので再承認を求める）
 
 ### ステップ 10：性質ベーステスト
 
-- [ ] ScalaCheck の `Gen` を、`from`・`Quantity.from` を通した値だけから作る（不正な値を直接生成しない）
-- [ ] 性質（INV-09）：任意のコマンド列（`PlaceOrder`・`Ship` の組合せ）を `decide` → `evolve` で順に適用したとき、`OrderShipped` が 1 回を超えて出ることはない
-- [ ] 性質（INV-09）：`OrderShipped` が出るのは、その前に `OrderPlaced` が出ている場合だけ
-- [ ] 性質（INV-02・03）：任意の `PlaceOrder` で、`Right` のときの出荷日は届け日の前日で、数量は正
-- [ ] 性質：同じ初期状態とイベント列から `replay` した状態は、何度やっても同じ（INV-13 の予行。決定的であること）
-- [ ] 生成するコマンド列の長さ（例：0〜10 個）と ID の範囲を未検証範囲として記録する。ここで見つけた反例があれば、テストケースとして残す（R-05）
+- [x] ScalaCheck の `Gen` を、`from`・`Quantity.from` を通した値だけから作る（不正な値を直接生成しない）
+- [x] 性質（INV-09）：任意のコマンド列（`PlaceOrder`・`Ship` の組合せ）を `decide` → `evolve` で順に適用したとき、`OrderShipped` が 1 回を超えて出ることはない
+- [x] 性質（INV-09）：`OrderShipped` が出るのは、その前に `OrderPlaced` が出ている場合だけ
+- [x] 性質（INV-02・03）：任意の `PlaceOrder` で、`Right` のときの出荷日は届け日の前日で、数量は正
+- [x] 性質：同じ初期状態とイベント列から `replay` した状態は、何度やっても同じ（INV-13 の予行。決定的であること）
+- [x] 生成するコマンド列の長さ（例：0〜10 個）と ID の範囲を未検証範囲として記録する。ここで見つけた反例があれば、テストケースとして残す（R-05）
 
 ### ステップ 11：Refactor とフォーマット
 
-- [ ] ADT・`decide`・`evolve` の重複を整理する。型の区別（`OrderId` と `DestinationId` の取り違えの防止）を優先し、共通化は型の区別が保てる場合だけにする
-- [ ] `sbt scalafmtAll` を当て、`scalafmtCheckAll` が通ることを確かめる（構造変更として別コミット）
+- [x] ADT・`decide`・`evolve` の重複を整理する。型の区別（`OrderId` と `DestinationId` の取り違えの防止）を優先し、共通化は型の区別が保てる場合だけにする
+- [x] `sbt scalafmtAll` を当て、`scalafmtCheckAll` が通ることを確かめる（構造変更として別コミット）
 
 ### ステップ 12：ドキュメントの同期
 
-- [ ] `docs/design/bouquet/verification_requirements.md`：INV-02（受注の受付での事後条件を追記）、INV-03（受注の構造と数量の範囲を完了）、INV-09（Stainless で証明した範囲と ScalaCheck で確かめた範囲）の行を更新する（検証対象・前提・結果・反例・未検証範囲）
-- [ ] `docs/design/bouquet/unit_order_domain_model.md` を、実装に合わせて確定する
-- [ ] 学習記録 `docs/journal/bouquet/` に第 3・4 週分を書く（Grokking 第 6・7 章の ADT・`Either` と、Decider で学んだこと）
-- [ ] `docs/development/bouquet/index.md` の Bolt 3 の行を更新する
-- [ ] 学習・開発計画の 7.1（Decider の例）を、実装との差（`Destination` を識別子にした、`ChangeDeliveryDate` は Bolt 6 など）に合わせて更新する
+- [x] `docs/design/bouquet/verification_requirements.md`：INV-02（受注の受付での事後条件を追記）、INV-03（受注の構造と数量の範囲を完了）、INV-09（Stainless で証明した範囲と ScalaCheck で確かめた範囲）の行を更新する（検証対象・前提・結果・反例・未検証範囲）
+- [x] `docs/design/bouquet/unit_order_domain_model.md` を、実装に合わせて確定する
+- [x] 学習記録 `docs/journal/bouquet/` に第 3・4 週分を書く（Grokking 第 6・7 章の ADT・`Either` と、Decider で学んだこと）
+- [x] `docs/development/bouquet/index.md` の Bolt 3 の行を更新する
+- [x] 学習・開発計画の 7.1（Decider の例）を、実装との差（`Destination` を識別子にした、`ChangeDeliveryDate` は Bolt 6 など）に合わせて更新する
 
 ### ステップ 13：承認ゲートと終了報告
 
 - [ ] **[確認]** レビュー：`decide`・`evolve` の役割、`evolve` の事前条件が何を守るか、INV-09 のうち Stainless が保証する範囲（遷移 1 手分、履歴の範囲）と保証しない範囲（ScalaCheck の生成範囲、TLA+ に残した並行性）を、自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/bolt_3_gate_review.md`
-- [ ] Bolt 3 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 4 への申し送り（`OrderPlaced` を在庫の引当がどう受けるか、`application` モジュールの要否）を決める
-- [ ] 学習・開発計画の進捗チェックリスト「第 3 週の成果物・学習記録をレビュー」「第 4 週」にチェックを付ける
+- [x] Bolt 3 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 4 への申し送り（`OrderPlaced` を在庫の引当がどう受けるか、`application` モジュールの要否）を決める
+- [ ] 学習・開発計画の進捗チェックリスト「第 3 週の成果物・学習記録をレビュー」「第 4 週」にチェックを付ける（ゲート承認後）
 
 ## 4. 新しく作るもの（Plan Approval の対象）
 
