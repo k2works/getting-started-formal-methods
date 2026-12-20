@@ -5403,8 +5403,8 @@
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 1 週の成果物・学習記録をレビュー（Bolt 1 の承認ゲート）</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 2 週の成果物・学習記録をレビュー（Bolt 2 の承認ゲート）</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 3 週の成果物・学習記録をレビュー</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 4 週の成果物・学習記録をレビュー</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 3 週の成果物・学習記録をレビュー（Bolt 3 の承認ゲート）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 4 週の成果物・学習記録をレビュー（Bolt 3 の承認ゲート）</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 5 週の成果物・学習記録をレビュー</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 6 週の成果物・学習記録をレビュー</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 7 週の成果物・学習記録をレビュー</li>
@@ -5631,6 +5631,9 @@
 <li>「引当済」をどう持つか（ロットから差し引くか、引当イベントとして持つか）は、Bolt 4 の機能設計（3.1）で決めます</li>
 </ul>
 <h3 id="71-decider">7.1 Decider の基本形<a class="headerlink" href="#71-decider" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p>Bolt 3 の実装では、汎用 <code>trait Decider</code> ではなく具象の <code>object OrderDecider</code> にした（<code>evolve</code> の事前条件と trait が Stainless で両立しないため。<a href="../../../adr/bouquet/0003-decider-shape-in-stainless/">ADR 0003</a>）。<code>Destination</code> は識別子（<code>DestinationId</code>）、コマンドは <code>PlaceOrder</code> と <code>Ship</code> で、<code>ChangeDeliveryDate</code> は Bolt 6。以下は概念の説明として残す。</p>
+</blockquote>
 <div class="highlight"><pre><span></span><code><span class="c1">// 概念上のインターフェース</span>
 <span class="k">trait</span><span class="w"> </span><span class="nc">Decider</span><span class="p">[</span><span class="nc">S</span><span class="p">,</span><span class="w"> </span><span class="nc">C</span><span class="p">,</span><span class="w"> </span><span class="nc">E</span><span class="p">,</span><span class="w"> </span><span class="nc">Err</span><span class="p">]</span><span class="w"> </span><span class="p">{</span>
 <span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">decide</span><span class="p">(</span><span class="n">state</span><span class="p">:</span><span class="w"> </span><span class="nc">S</span><span class="p">,</span><span class="w"> </span><span class="n">command</span><span class="p">:</span><span class="w"> </span><span class="nc">C</span><span class="p">):</span><span class="w"> </span><span class="nc">Either</span><span class="p">[</span><span class="nc">Err</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p">[</span><span class="nc">E</span><span class="p">]]</span>

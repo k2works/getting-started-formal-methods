@@ -4577,6 +4577,14 @@
 <li><strong>気づき</strong>: 「各数量が正」は証明せず、<code>Quantity</code> の <code>require</code> が肩代わりする。型で守れる性質は事後条件に書かなくてよい</li>
 <li><strong>気づき</strong>: <code>from</code> を通さずに <code>Quantity(0)</code> と書いても Scala のコンパイルは通るが、Stainless の検証で落ちる。実行時は例外になるので、外部入力は必ず <code>from</code> を通す</li>
 </ul>
+<h2 id="bolt-3-34-unit-order-decider">Bolt 3（第 3・4 週）：unit-order の Decider<a class="headerlink" href="#bolt-3-34-unit-order-decider" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>スパイク</strong>: 汎用 <code>trait Decider</code> を継承した <code>evolve</code> に <code>require</code> を足すと INVALID（事前条件を強める override になる）。<code>object</code> の継承も「<code>case object</code> を使え」と抽出エラー。具象の <code>object OrderDecider</code> にした（<a href="../../../adr/bouquet/0003-decider-shape-in-stainless/">ADR 0003</a>）</li>
+<li><strong>Green</strong>: ADT のパターンマッチ、<code>decide</code> の事後条件「返したイベントは順に適用できる」、履歴全体の「<code>OrderShipped</code> は上限以下」が、補題なしで 113 件 Valid。履歴全体の証明は、重いと見込んでいたが再帰の帰納だけで通った</li>
+<li><strong>Red</strong>: <code>Shipped</code> の <code>Ship</code> を <code>Right</code> にすると <code>decide</code> の事後条件が INVALID で、反例は出荷済の受注。Red を先に見る手順は、証明を足してから実装を壊す順になった（実装が先に Valid だったため）</li>
+<li><strong>気づき</strong>: <code>OrderState</code> は 3 つしかないので「状態は遷移図の状態だけを通る」は型で自明。意味があるのは数え上げ（<code>OrderShipped</code> の上限）の補題だった</li>
+<li><strong>気づき</strong>: ScalaTest の <code>run</code> と名前が衝突した（<code>runCommands</code> に改名）</li>
+</ul>
 
 
 
