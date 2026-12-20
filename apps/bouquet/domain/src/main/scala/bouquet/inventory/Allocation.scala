@@ -28,11 +28,9 @@ object Allocation:
 
   def unusable(lots: List[Lot], shipDate: Day): List[Lot] = lots.filter(l => !usableOn(l, shipDate))
 
-
-  def containsLot(lots: List[Lot], id: LotId): Boolean =
-    lots match
-      case Nil()      => false
-      case Cons(l, t) => l.id == id || containsLot(t, id)
+  def containsLot(lots: List[Lot], id: LotId): Boolean = lots match
+    case Nil()      => false
+    case Cons(l, t) => l.id == id || containsLot(t, id)
 
   /** 期限の早いロットが前に来るように挿入する（FEFO のための並び。順序は証明の前提にしない。ADR 0004）。 */
   def insertByExpiry(lot: Lot, lots: List[Lot]): List[Lot] = {

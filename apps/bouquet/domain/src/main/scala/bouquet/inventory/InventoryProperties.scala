@@ -49,11 +49,10 @@ object InventoryProperties:
   }.holds
 
   /** 引当のイベントだけの列か。 */
-  def onlyAllocations(events: List[InventoryEvent]): Boolean =
-    events match
-      case Nil()                       => true
-      case Cons(StockAllocated(_, _, _), t) => onlyAllocations(t)
-      case Cons(_, _)                  => false
+  def onlyAllocations(events: List[InventoryEvent]): Boolean = events match
+    case Nil()                            => true
+    case Cons(StockAllocated(_, _, _), t) => onlyAllocations(t)
+    case Cons(_, _)                       => false
 
   /** INV-07（履歴全体）：引当のイベント列を再生しても、総量は変わらない。 */
   def replayAllocationsKeepsTotal(stock: Stock, events: List[InventoryEvent]): Boolean = {

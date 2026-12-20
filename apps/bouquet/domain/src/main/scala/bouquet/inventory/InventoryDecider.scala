@@ -22,18 +22,21 @@ object InventoryDecider:
       case Allocate(orderId, shipDate, amount) =>
         val usable = usableAvailable(stock.lots, shipDate)
         if usable < amount.value then Left(InsufficientStock(orderId, shipDate, amount.value - usable))
-        else Right(List[InventoryEvent](StockAllocated(orderId, shipDate, allocate(stock.lots, shipDate, amount.value)._2)))
+        else
+          Right(List[InventoryEvent](StockAllocated(
+            orderId,
+            shipDate,
+            allocate(stock.lots, shipDate, amount.value)._2
+          )))
   }
 
   def evolve(stock: Stock, event: InventoryEvent): Stock = {
     event match
-      case LotReceived(lot)                 =>
-        if containsLot(stock.lots, lot.id) then stock else Stock(insertByExpiry(lot, stock.lots))
+      case LotReceived(lot)                   => if containsLot(stock.lots, lot.id) then stock else Stock(insertByExpiry(lot, stock.lots))
       case StockAllocated(_, shipDate, picks) => Stock(reservePicks(stock.lots, picks, shipDate))
   }
 
   /** 履歴の再生。証明とテストのためだけに置く。 */
-  def replay(stock: Stock, events: List[InventoryEvent]): Stock =
-    events match
-      case Nil()      => stock
-      case Cons(h, t) => replay(evolve(stock, h), t)
+  def replay(stock: Stock, events: List[InventoryEvent]): Stock = events match
+    case Nil()      => stock
+    case Cons(h, t) => replay(evolve(stock, h), t)
