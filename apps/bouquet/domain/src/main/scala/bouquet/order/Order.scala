@@ -1,0 +1,57 @@
+package bouquet.order
+
+import bouquet.product.*
+import stainless.lang.*
+
+// 識別子。届け先の氏名・住所は持たない（ADR 0002：文字列は持たない）。
+final case class OrderId(value: BigInt)
+final case class CustomerId(value: BigInt)
+final case class DestinationId(value: BigInt)
+
+/** 受注。
+  *
+  * BR-01（1 受注 = 1 届け先 = 1 商品）は、product・destination が 1 つずつの型で表す。 INV-02（出荷日は届け日の前日）は型の不変条件にする。 INV-03（注文数量は正）は
+  * Quantity の型の不変条件で保たれる。
+  */
+final case class Order(
+    id: OrderId,
+    customer: CustomerId,
+    product: ProductId,
+    quantity: Quantity,
+    destination: DestinationId,
+    deliveryDate: DeliveryDate,
+    shipDate: ShipDate
+):
+  require(shipDate.day.value + 1 == deliveryDate.day.value)
+
+/** 受注の状態。状態モデル：[*] → 受注済 → 出荷済。Initial は [*]（まだ受け付けていない）。 */
+sealed trait OrderState
+object OrderState:
+  case object Initial              extends OrderState
+  case class Placed(order: Order)  extends OrderState
+  case class Shipped(order: Order) extends OrderState
+
+sealed trait OrderCommand
+object OrderCommand:
+  case class PlaceOrder(
+      orderId: OrderId,
+      customer: CustomerId,
+      product: ProductId,
+      quantity: Quantity,
+      destination: DestinationId,
+      deliveryDate: DeliveryDate
+  ) extends OrderCommand
+  case class Ship(orderId: OrderId) extends OrderCommand
+
+sealed trait OrderEvent
+object OrderEvent:
+  case class OrderPlaced(order: Order)      extends OrderEvent
+  case class OrderShipped(orderId: OrderId) extends OrderEvent
+
+/** コマンドを拒否する理由。 */
+sealed trait OrderError
+object OrderError:
+  case class AlreadyPlaced(orderId: OrderId)                     extends OrderError
+  case class NotPlaced(orderId: OrderId)                         extends OrderError
+  case class AlreadyShipped(orderId: OrderId)                    extends OrderError
+  case class OrderIdMismatch(expected: OrderId, actual: OrderId) extends OrderError
