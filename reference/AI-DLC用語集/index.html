@@ -1,0 +1,5624 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="AI-DLC（AI-Driven Development Lifecycle）の用語を、方法論の基本概念・成果物・フェーズと儀式・計画と見積もり・実装とテスト・参照実装（aidlc-workflows）の区分で定義し、XP・Scrum の用語との対応と、本プロジェクトの AI-DLC 版ガイドでの参照先を示す。">
+      
+      
+        <meta name="author" content="Project Team">
+      
+      
+      
+        <link rel="prev" href="../AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/">
+      
+      
+        <link rel="next" href="../%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88%E6%A7%8B%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>AI-DLC 用語集 - 形式手法入門 - 花束問題で学ぶ Scala × 形式手法</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/css/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#ai-dlc" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="形式手法入門 - 花束問題で学ぶ Scala × 形式手法" class="md-header__button md-logo" aria-label="形式手法入門 - 花束問題で学ぶ Scala × 形式手法" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            形式手法入門 - 花束問題で学ぶ Scala × 形式手法
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              AI-DLC 用語集
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/k2works/getting-started-formal-methods" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    getting-started-formal-methods
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../strategy/" class="md-tabs__link">
+          
+  
+  
+  戦略
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../requirements/" class="md-tabs__link">
+          
+  
+  
+  要件
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../design/" class="md-tabs__link">
+          
+  
+  
+  設計
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../development/" class="md-tabs__link">
+          
+  
+  
+  開発
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../operation/" class="md-tabs__link">
+          
+  
+  
+  運用
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../review/" class="md-tabs__link">
+          
+  
+  
+  レビュー
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../adr/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../journal/" class="md-tabs__link">
+          
+  
+  
+  ジャーナル
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../article/" class="md-tabs__link">
+          
+  
+  
+  記事
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  リファレンス
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../template/" class="md-tabs__link">
+          
+  
+  
+  テンプレート
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="形式手法入門 - 花束問題で学ぶ Scala × 形式手法" class="md-nav__button md-logo" aria-label="形式手法入門 - 花束問題で学ぶ Scala × 形式手法" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    形式手法入門 - 花束問題で学ぶ Scala × 形式手法
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/k2works/getting-started-formal-methods" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    getting-started-formal-methods
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    戦略
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    戦略
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    要件
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../requirements/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    設計
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../design/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    開発
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../development/bouquet/learning_development_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学習・開発計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    運用
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../operation/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    レビュー
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    レビュー
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../review/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ジャーナル
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ジャーナル
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../journal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_2" id="__nav_9_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../journal/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    記事
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    記事
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../article/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リファレンス
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    リファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%82%88%E3%81%84%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%81%A8%E3%81%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    よいソフトウェアとは
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%AD%E3%82%B8%E3%82%AB%E3%83%AB%E3%82%B7%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ロジカルシンキング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%A1%E3%83%B3%E3%82%BF%E3%83%AB%E3%83%A2%E3%83%87%E3%83%AB%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89_%E6%B1%8E%E7%94%A8%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    メンタルモデル構築ガイド（汎用版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 用語集
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 用語集
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. 方法論の基本概念
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 成果物
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. フェーズと儀式
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 計画と見積もり
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 実装とテスト
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-aidlc-workflows" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. 参照実装（aidlc-workflows）の用語
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-xpscrum" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. XP・Scrum との用語対応
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        参照先
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88%E6%A7%8B%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドキュメント構成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LivingDocumentation%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Living Documentation 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%82%A2%E3%83%8E%E3%83%86%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アノテーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%80%E3%82%A4%E3%83%8A%E3%83%9F%E3%83%83%E3%82%AF%E3%82%AD%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ダイナミックキュレーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%82%AC%E3%82%A4%E3%83%89%E3%83%84%E3%82%A2%E3%83%BC%E3%83%BB%E3%82%B5%E3%82%A4%E3%83%88%E3%82%B7%E3%83%BC%E3%82%A4%E3%83%B3%E3%82%B0%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ガイドツアー・サイトシーイング導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../JIG%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JIG 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SchemaSpy%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SchemaSpy 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OKF%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89_V0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OKF 導入ガイド（Open Knowledge Format v0.2）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%B5%8C%E5%96%B6%E6%88%A6%E7%95%A5%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アーキテクチャ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%87%E3%83%BC%E3%82%BF%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    データモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドメインモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%8C%87%E5%90%91%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    オブジェクト指向開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../UI%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI 設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%86%E3%82%B9%E3%83%88%E6%88%A6%E7%95%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト戦略ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    非機能要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E9%81%8B%E7%94%A8%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インフラ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BDD%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BDD 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%88%E3%83%AA%E3%83%BC%E3%83%A0%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    エクストリームプログラミング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリースガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0%E7%AE%A1%E7%90%86%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    環境変数管理ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E8%A8%80%E8%AA%9E%E5%88%A5%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    言語別開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Kotlin%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Kotlin 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Rust%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Rust 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Scala%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Scala 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_TypeScript%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（TypeScript 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%A2%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーションデモ環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TypeScript%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeScript アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E9%81%8B%E7%94%A8%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用スクリプト作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CodexCLIMCP%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E3%83%95%E3%83%AD%E3%83%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP アプリケーション開発フロー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CodexCLIMCP%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E8%A8%AD%E5%AE%9A%E6%89%8B%E9%A0%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP サーバー設定手順
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../SonarQube%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarQube ローカル環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../Vim%E6%93%8D%E4%BD%9C%E3%83%9E%E3%83%8B%E3%83%A5%E3%82%A2%E3%83%AB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vim 操作マニュアル
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E4%BC%81%E6%A5%AD%E7%B5%8C%E5%96%B6%E8%AB%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業経営論
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../%E9%81%8B%E5%96%B6%E7%AE%A1%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運営管理
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テンプレート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    テンプレート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%81%BE%E3%81%9A%E3%81%93%E3%82%8C%E3%82%92%E8%AA%AD%E3%82%82%E3%81%86%E3%83%AA%E3%82%B9%E3%83%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    まずこれを読もうリスト
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E5%AE%8C%E5%85%A8%E5%BD%A2%E5%BC%8F%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完全形式のユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E8%A8%AD%E8%A8%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/ADR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A4%E3%83%B3%E3%82%BB%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%83%E3%82%AD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アプリケーション開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/AWS%E3%82%B9%E3%83%86%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS ステージング環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/AWS%E3%83%97%E3%83%AD%E3%83%80%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS プロダクション環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E4%BC%81%E6%A5%AD%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/%E4%BA%8B%E4%BE%8B%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    事例分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../template/README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="ai-dlc">AI-DLC 用語集<a class="headerlink" href="#ai-dlc" title="Permanent link">&para;</a></h1>
+<p>本プロジェクトで使う AI-DLC の用語を定義します。出典は AWS の Method Definition Paper（論文）、参照実装 awslabs/aidlc-workflows（参照実装）、および本プロジェクトの AI-DLC 版ガイド（本プロジェクト）のいずれかです。本プロジェクトが独自に導入した用語には、その旨を明記しています。</p>
+<p>用語の背景は <a href="../AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/">AI-DLC 導入ガイド</a> を、活動ごとの使い方は <a href="../%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/">開発ガイド（AI-DLC 版）</a> を参照してください。</p>
+<hr />
+<h2 id="1">1. 方法論の基本概念<a class="headerlink" href="#1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">用語</th>
+<th style="text-align: left;">英語</th>
+<th style="text-align: left;">定義</th>
+<th style="text-align: left;">出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">AI-DLC</td>
+<td style="text-align: left;">AI-Driven Development Lifecycle</td>
+<td style="text-align: left;">AI を開発プロセスの中心的な協働者として据え、ワークフロー・ロール・イテレーションを AI 前提で再設計した AI ネイティブの開発方法論。AWS が提唱</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">AI 支援</td>
+<td style="text-align: left;">AI-Assisted</td>
+<td style="text-align: left;">人が知的労働の大半を担い、AI がコード補完など細粒度の個別タスクを強化する段階。AI-DLC 以前のパラダイム</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">AI 駆動</td>
+<td style="text-align: left;">AI-Driven</td>
+<td style="text-align: left;">AI が計画・タスク分解・設計・生成を担い、人が検証・決定・監督を担う段階。AI-DLC が採るパラダイム</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">AI 自律</td>
+<td style="text-align: left;">AI-Autonomous</td>
+<td style="text-align: left;">要件を渡して AI に丸投げする方式。現在の AI では信頼性と検証可能性が不足するため、AI-DLC はこれを採らない</td>
+<td style="text-align: left;">本プロジェクト（Qiita 記事の整理に基づく）</td>
+</tr>
+<tr>
+<td style="text-align: left;">会話の方向の逆転</td>
+<td style="text-align: left;">Reverse the Conversation Direction</td>
+<td style="text-align: left;">人が AI に頼むのではなく、AI が計画を提案し質問を投げて会話を駆動し、人が承認者として応答する構図。AI-DLC の第 2 原則</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">後付けではなく再設計</td>
+<td style="text-align: left;">Reimagine rather than Retrofit</td>
+<td style="text-align: left;">既存の SDLC やアジャイル手法に AI を後付けせず、第一原理から手法を再設計するという AI-DLC の第 1 原則。「速い馬車ではなく自動車」</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">損失関数</td>
+<td style="text-align: left;">Loss function</td>
+<td style="text-align: left;">各ステップでの人の検証を、誤りが下流で膨らむ前に捕捉・修正する仕組みに見立てた比喩。承認ゲートの設計原理</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">即席セメント</td>
+<td style="text-align: left;">Quick-cement</td>
+<td style="text-align: left;">AI が生成したコードが検証を経ずに積み上がり、硬直化して将来の変更を妨げる状態。人の検証で防ぐべき技術的負債</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">Google Maps のアナロジー</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">人が目的地（Intent）を設定し、システムが道順（タスク分解と推奨）を示し、人が道中で監督する関係。AI と人の役割分担の説明</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">人との共生</td>
+<td style="text-align: left;">Human symbiosis</td>
+<td style="text-align: left;">人の検証とリスク低減に不可欠な成果物（ユーザーストーリー・リスク台帳）を方法論の再設計後も残すという第 6 原則</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">フレーバー</td>
+<td style="text-align: left;">Flavor</td>
+<td style="text-align: left;">中核に置く設計技法による AI-DLC の変種。論文は DDD フレーバーを定義し、BDD・TDD フレーバーの存在を明記。本プロジェクトは TDD フレーバー</td>
+<td style="text-align: left;">論文・本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">セマンティクス密度</td>
+<td style="text-align: left;">Semantic density</td>
+<td style="text-align: left;">AI に渡す記述の、曖昧さの少なさと意味情報の濃さ。ドメイン用語と制約を明示し、判断を AI に委ねる語を避けることで高める</td>
+<td style="text-align: left;">本プロジェクト（Qiita 記事の整理に基づく）</td>
+</tr>
+<tr>
+<td style="text-align: left;">ガードレール</td>
+<td style="text-align: left;">Guardrail</td>
+<td style="text-align: left;">人が AI の振る舞いを修正した内容を恒久的な規則として残し、同じ誤りを繰り返さないようにする仕組み。本プロジェクトでは <code>CLAUDE.md</code>・<code>PROJECT.md</code>・スキルに反映する</td>
+<td style="text-align: left;">参照実装・本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">コンテキストメモリ</td>
+<td style="text-align: left;">Context memory</td>
+<td style="text-align: left;">永続化された成果物（Intent・ストーリー・ドメインモデル・テスト計画など）の集合。AI がライフサイクル全体で参照する</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">トレーサビリティ</td>
+<td style="text-align: left;">Traceability</td>
+<td style="text-align: left;">成果物同士のリンクにより、前方（Intent → コード）と後方（コード → Intent）の両方向で対応をたどれること</td>
+<td style="text-align: left;">論文</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2">2. 成果物<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">用語</th>
+<th style="text-align: left;">英語</th>
+<th style="text-align: left;">定義</th>
+<th style="text-align: left;">対応する既存用語</th>
+<th style="text-align: left;">出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Intent（意図）</td>
+<td style="text-align: left;">Intent</td>
+<td style="text-align: left;">達成したいことを表す高水準の目的宣言。ビジネス目標・機能・技術的成果のいずれでもよい。AI によるタスク分解の起点</td>
+<td style="text-align: left;">ビジネス目標、プロダクトビジョン</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">Unit（作業単位）</td>
+<td style="text-align: left;">Unit / Unit of Work</td>
+<td style="text-align: left;">Intent から導出された、測定可能な価値を提供する自己完結の作業要素。互いに疎結合で、独立した開発とデプロイを可能にする</td>
+<td style="text-align: left;">DDD のサブドメイン、Scrum のエピック</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bolt（ボルト）</td>
+<td style="text-align: left;">Bolt</td>
+<td style="text-align: left;">Construction の実行単位。Unit（または依存でつながった小グループ）に対してステージ 3.1〜3.5 を一巡させる構築の 1 回で、一度にすべての Unit を作るのではなく Bolt を 1 つずつ積み上げる。依存でつながった 1 つ以上の Unit にまたがり、ビルドとテスト（3.6）はすべての Bolt のあとに 1 回行う。Inception の Delivery Planning（2.9）で、含める Unit・完了条件・確認したい仮説・担当を決める。大きさは「Unit 1 つ」「関連する Unit のまとまり」「Unit をまたぐ薄い縦割り」から選ぶので、Bolt と Unit は多対多になりうる。どれを選んでも、実行の順序は Unit の依存 DAG で決まる。数時間〜数日で終わることが多い（論文の「時間・日単位の最小イテレーション」を、本プロジェクトでは参照実装の定義に合わせて読む）</td>
+<td style="text-align: left;">Scrum のスプリント、XP のイテレーション</td>
+<td style="text-align: left;">参照実装（論文の定義を整理）</td>
+</tr>
+<tr>
+<td style="text-align: left;">ユーザーストーリー</td>
+<td style="text-align: left;">User Story</td>
+<td style="text-align: left;">Unit の機能スコープを記述した、人と AI の理解を揃える契約。AI-DLC でも従来のまま残る成果物</td>
+<td style="text-align: left;">XP・Scrum のユーザーストーリー</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">受入条件</td>
+<td style="text-align: left;">Acceptance Criteria</td>
+<td style="text-align: left;">ストーリーの完了を一意に判定する条件。AI がテストを生成する根拠になるため、Given/When/Then で書く</td>
+<td style="text-align: left;">受入テストの基準</td>
+<td style="text-align: left;">論文・本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">Level 1 計画</td>
+<td style="text-align: left;">Level 1 Plan</td>
+<td style="text-align: left;">Intent を実現するワークフロー全体を示す、AI が最初に提案する計画。人が検証・修正する</td>
+<td style="text-align: left;">リリース計画の骨子</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">Level 2 計画</td>
+<td style="text-align: left;">Level 2 Plan</td>
+<td style="text-align: left;">Level 1 計画の各ステップを AI が実行可能なサブタスクに分解したもの。再帰的に続く</td>
+<td style="text-align: left;">イテレーション計画、タスク分解</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">ステップ計画</td>
+<td style="text-align: left;">Step plan</td>
+<td style="text-align: left;">Unit ごとに AI が書くチェックボックス付きの Markdown 計画。コード生成（3.5）の前に人が Plan Approval で承認し、1 ステップずつ実行する。計画が変わったら承認をやり直す</td>
+<td style="text-align: left;">TODO リスト</td>
+<td style="text-align: left;">参照実装・本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">Domain Design</td>
+<td style="text-align: left;">Domain Design</td>
+<td style="text-align: left;">Unit の中核業務ロジックをインフラから独立してモデル化したもの。集約・値オブジェクト・エンティティ・ドメインイベント・リポジトリ・ファクトリを含む</td>
+<td style="text-align: left;">ドメインモデル</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">Logical Design</td>
+<td style="text-align: left;">Logical Design</td>
+<td style="text-align: left;">Domain Design を非機能要件に合わせて拡張し、CQRS やサーキットブレーカーなどのアーキテクチャパターンを適用したもの。ADR を伴う</td>
+<td style="text-align: left;">アーキテクチャ設計</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">Deployment Unit</td>
+<td style="text-align: left;">Deployment Unit</td>
+<td style="text-align: left;">パッケージ化された実行可能コード・構成・インフラ。機能・セキュリティ・NFR・運用リスクについてテスト済みで、デプロイ可能な状態</td>
+<td style="text-align: left;">リリース可能なインクリメント</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">PRFAQ</td>
+<td style="text-align: left;">Press Release / FAQ</td>
+<td style="text-align: left;">プレスリリースと FAQ の形式で、ビジネス意図・機能・期待効果を要約した文書。Inception の任意成果物</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">NFR 定義</td>
+<td style="text-align: left;">Non-Functional Requirements</td>
+<td style="text-align: left;">Unit に固有の非機能要件。Logical Design と Deployment Unit のテストに反映される</td>
+<td style="text-align: left;">非機能要件</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">リスク記述</td>
+<td style="text-align: left;">Risk description</td>
+<td style="text-align: left;">Unit に関するリスクを組織のリスク台帳と対応づけたもの。AI に渡せない情報や確認必須の操作を含む</td>
+<td style="text-align: left;">リスク台帳</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">測定基準</td>
+<td style="text-align: left;">Measurement criteria</td>
+<td style="text-align: left;">Unit の成功をどう測るかを示し、Intent のビジネス価値にトレースできる指標</td>
+<td style="text-align: left;">KPI、成功指標</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">静的モデル</td>
+<td style="text-align: left;">Static model</td>
+<td style="text-align: left;">ブラウンフィールドで既存コードから復元する、コンポーネント・責務・関係のモデル</td>
+<td style="text-align: left;">クラス図、コンポーネント図</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">動的モデル</td>
+<td style="text-align: left;">Dynamic model</td>
+<td style="text-align: left;">ブラウンフィールドで既存コードから復元する、主要ユースケースを実現するコンポーネント間の相互作用のモデル</td>
+<td style="text-align: left;">シーケンス図、ユースケース実現</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">昇格</td>
+<td style="text-align: left;">Elevate</td>
+<td style="text-align: left;">既存コードを静的モデルと動的モデルに引き上げ、AI に渡すコンテキストを簡潔かつ正確にすること</td>
+<td style="text-align: left;">リバースエンジニアリング</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">AI の仮定</td>
+<td style="text-align: left;">AI assumption</td>
+<td style="text-align: left;">AI が成果物を生成する際に置いた前提。明示し、承認ゲートで確認してから先に進む</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装・本プロジェクト</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3">3. フェーズと儀式<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">用語</th>
+<th style="text-align: left;">英語</th>
+<th style="text-align: left;">定義</th>
+<th style="text-align: left;">対応する既存用語</th>
+<th style="text-align: left;">出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Inception（開始）</td>
+<td style="text-align: left;">Inception Phase</td>
+<td style="text-align: left;">アイデアを仕様と計画に変えるフェーズ。要件分析・ユーザーストーリー・ドメイン設計・契約設計・Unit 分解（2.7）・Delivery Planning（2.9）を行い、成果物はストーリー・受入条件・Unit とその依存 DAG・Bolt 計画。アーキテクチャ・NFR・インフラの詳細設計は Construction で Unit ごとに行う</td>
+<td style="text-align: left;">分析、要件定義、計画ゲーム</td>
+<td style="text-align: left;">論文・参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">Construction（構築）</td>
+<td style="text-align: left;">Construction Phase</td>
+<td style="text-align: left;">Unit をテスト済みで運用可能な Deployment Unit に変換するフェーズ。Unit ごとに機能設計（3.1）→ NFR 要件（3.2）→ NFR 設計（3.3）→ インフラ設計（3.4）→ コード生成（3.5）と進み、すべての Unit のあとでビルドとテスト（3.6）・CI パイプライン（3.7）を 1 回行う</td>
+<td style="text-align: left;">開発、イテレーション</td>
+<td style="text-align: left;">論文・参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">Operation（運用）</td>
+<td style="text-align: left;">Operations Phase</td>
+<td style="text-align: left;">デプロイ・可観測性・保守を担うフェーズ。AI がテレメトリを分析して対応を提案し、人が承認して実行する</td>
+<td style="text-align: left;">運用、構築、配置</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mob Elaboration</td>
+<td style="text-align: left;">Mob Elaboration</td>
+<td style="text-align: left;">Inception の儀式。ファシリテーターの進行のもと、同じ部屋・共有画面でモブ全員が AI の質問に答え、AI が提案した分解を検証・精緻化する</td>
+<td style="text-align: left;">バックログリファインメント、要件定義ワークショップ</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mob Construction</td>
+<td style="text-align: left;">Mob Construction</td>
+<td style="text-align: left;">Construction の儀式。チームが同じ部屋で統合仕様を交換し、AI が提示する設計・UX・テストの選択肢に対して技術判断を下し、Bolt を届ける</td>
+<td style="text-align: left;">ペア／モブプログラミング</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">モブ</td>
+<td style="text-align: left;">Mob</td>
+<td style="text-align: left;">Mob Elaboration・Mob Construction に参加する、プロダクトオーナー・開発者・QA などの関係者の集まり</td>
+<td style="text-align: left;">チーム全体（Whole Team）</td>
+<td style="text-align: left;">論文</td>
+</tr>
+<tr>
+<td style="text-align: left;">シングルピザチーム</td>
+<td style="text-align: left;">Single-pizza team</td>
+<td style="text-align: left;">AI-DLC で推奨される小さなチーム。目安はフルスタック開発者 1 名・ビジネス担当 1 名・スペシャリスト 1 名</td>
+<td style="text-align: left;">ツーピザチーム</td>
+<td style="text-align: left;">本プロジェクト（Qiita 記事の整理に基づく）</td>
+</tr>
+<tr>
+<td style="text-align: left;">承認ゲート</td>
+<td style="text-align: left;">Approval gate</td>
+<td style="text-align: left;">AI が生成した成果物を人がレビューし、承認・変更依頼・現状で受け入れのいずれかを選ぶチェックポイント。人の関与が「損失関数」として働く場所</td>
+<td style="text-align: left;">コードレビュー、受け入れ</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">変更依頼</td>
+<td style="text-align: left;">Request Changes</td>
+<td style="text-align: left;">承認ゲートで人が修正点を指示し、AI が修正して再提示すること</td>
+<td style="text-align: left;">レビュー指摘</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">現状で受け入れ</td>
+<td style="text-align: left;">Accept as-is</td>
+<td style="text-align: left;">変更依頼が 3 回以上続いたときに現れる選択肢。現状の成果物を記録して先へ進み、無限の修正ループを防ぐ</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">検証ゲート</td>
+<td style="text-align: left;">Verification gate</td>
+<td style="text-align: left;">フェーズ境界で、必要な成果物の存在・トレーサビリティ・孤立した成果物の有無を自動チェックする仕組み</td>
+<td style="text-align: left;">整合性検証</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">ウォーキングスケルトン</td>
+<td style="text-align: left;">Walking skeleton</td>
+<td style="text-align: left;">最初に統合まで通す Unit（多くは最初の Bolt に入る）。すべての統合ポイントを通るエンドツーエンドの最小の縦割り。ここで AI の出力品質を確かめ、以降のゲート密度を決める</td>
+<td style="text-align: left;">XP のウォーキングスケルトン</td>
+<td style="text-align: left;">参照実装・本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">ゲート密度</td>
+<td style="text-align: left;">Gate density</td>
+<td style="text-align: left;">承認ゲートをどの粒度（サイクルごと・ステップごと・Unit ごと）に置くか。ウォーキングスケルトンの結果とエントロピー評価で決める</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">自律実行</td>
+<td style="text-align: left;">Autonomous mode</td>
+<td style="text-align: left;">ウォーキングスケルトン通過後、失敗時と最終ゲート以外のゲートを省いて AI に進ませる選択。確認必須の操作では必ず停止する</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">ラダープロンプト</td>
+<td style="text-align: left;">Ladder prompt</td>
+<td style="text-align: left;">ウォーキングスケルトンのゲート通過直後に 1 回だけ現れる、自律実行かゲート維持かを選ぶ問い</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">フィードバックループ</td>
+<td style="text-align: left;">Feedback loop</td>
+<td style="text-align: left;">Operation で得た運用の洞察（利用状況・性能・コスト）を次の Inception の Intent に戻す循環</td>
+<td style="text-align: left;">ふりかえり、リリース後のフィードバック</td>
+<td style="text-align: left;">論文・参照実装</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4">4. 計画と見積もり<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">用語</th>
+<th style="text-align: left;">英語</th>
+<th style="text-align: left;">定義</th>
+<th style="text-align: left;">対応する既存用語</th>
+<th style="text-align: left;">出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">承認駆動</td>
+<td style="text-align: left;">Approval-driven</td>
+<td style="text-align: left;">チームが「できる」と宣言する代わりに、人が AI の計画を承認ゲートで承認することで Bolt 計画（2.9）とステップ計画（Plan Approval）を確定する方式</td>
+<td style="text-align: left;">コミットメント駆動</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bolt 計画</td>
+<td style="text-align: left;">Bolt plan</td>
+<td style="text-align: left;">各 Bolt に含める Unit・完了条件・確認したい仮説・担当を定めた計画（参照実装の Delivery Planning 2.9 の bolt-plan.md）。AI が提案し、人が承認する。実行の順序はこの計画ではなく Unit の依存 DAG で決まるので、順序を変えたいときは Unit 分解（2.7）に戻る</td>
+<td style="text-align: left;">イテレーション計画</td>
+<td style="text-align: left;">参照実装・本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">Bolt ゴール</td>
+<td style="text-align: left;">Bolt goal</td>
+<td style="text-align: left;">Bolt で達成することを 1〜2 行で書いたもの。必ず「確認したい仮説」を含める</td>
+<td style="text-align: left;">イテレーションゴール</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">実装エントロピー</td>
+<td style="text-align: left;">Implementation entropy</td>
+<td style="text-align: left;">タスクの不確実性を表す 5 要素（意図の曖昧さ・構造的不確実性・検証の不確実性・リスク・未解決の仮定）の総称。参照実装のコンポーザーがステージ構成を決めるために推定する</td>
+<td style="text-align: left;">不確実性コーン</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">エントロピー評価</td>
+<td style="text-align: left;">Entropy assessment</td>
+<td style="text-align: left;">実装エントロピーの 5 軸を Unit ごとに LOW／MED／HIGH で評価し、AI 自律度とゲート密度を決める手法。ストーリーポイント見積もりの代替</td>
+<td style="text-align: left;">ストーリーポイント</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">AI 自律度</td>
+<td style="text-align: left;">AI autonomy level</td>
+<td style="text-align: left;">AI がどれだけ人の介入なしに Unit やステップを進められるかの見積もり。エントロピー評価の逆数として扱う</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">スコープ</td>
+<td style="text-align: left;">Scope</td>
+<td style="text-align: left;">参照実装で、どのステージを実行するかを定める構成。enterprise・feature・mvp・poc・bugfix・refactor・infra・security-patch・classic・workshop・express の 11 種</td>
+<td style="text-align: left;">ワークフロープロファイル</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">深さ</td>
+<td style="text-align: left;">Depth</td>
+<td style="text-align: left;">各ステージの成果物の詳細度。Minimal（要点のみ）・Standard（完全な成果物）・Comprehensive（コンプライアンス相互参照を含む）の 3 段階</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">テスト戦略</td>
+<td style="text-align: left;">Test strategy</td>
+<td style="text-align: left;">生成するテストの量と種類の水準。Minimal（要件ごとに 1）・Standard（コンポーネントごとに 5〜8）・Comprehensive（10〜15、全種類）の 3 段階。深さとは独立</td>
+<td style="text-align: left;">テスト計画</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">コンポーザー</td>
+<td style="text-align: left;">Composer</td>
+<td style="text-align: left;">参照実装のエージェント。自由記述の Intent から実装エントロピーを推定し、必要最小限のステージ構成を提案する</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">依存 DAG</td>
+<td style="text-align: left;">Dependency DAG</td>
+<td style="text-align: left;">Unit 間の依存関係を有向非巡回グラフで表したもの。実行の順序を決める正本で、依存し合わない Unit を同時に動かす（並列バッチ）根拠。Bolt 計画は順序を変えない</td>
+<td style="text-align: left;">依存関係マップ</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">並列バッチ</td>
+<td style="text-align: left;">Parallel batch</td>
+<td style="text-align: left;">依存を共有せず互いに依存しない Unit の集まり。同時に実行できる</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">ストーリーマップ</td>
+<td style="text-align: left;">Story map</td>
+<td style="text-align: left;">ユースケース × Unit × ストーリーの対応表。トレーサビリティと検証ゲートでの欠落検出に使う</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装・本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">スコープバッファ</td>
+<td style="text-align: left;">Scope buffer</td>
+<td style="text-align: left;">優先度の低い Unit を 30% 程度用意し、遅延時に削るための余裕。深さ・テスト戦略を 1 段階下げることも含む</td>
+<td style="text-align: left;">フィーチャバッファ</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">検証バッファ</td>
+<td style="text-align: left;">Verification buffer</td>
+<td style="text-align: left;">人の検証時間がボトルネックになることを前提に、承認ゲートに立ち会うモブの集中時間を先に確保する余裕</td>
+<td style="text-align: left;">スケジュールバッファ</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">リードタイム</td>
+<td style="text-align: left;">Lead time</td>
+<td style="text-align: left;">Intent 表明（または Bolt 計画承認）から Deployment Unit 検証済みまでの経過時間。ベロシティに代わる主要指標</td>
+<td style="text-align: left;">サイクルタイム</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">手戻り率</td>
+<td style="text-align: left;">Rework rate</td>
+<td style="text-align: left;">承認ゲートでの変更依頼数 ÷ 通過数。AI の出力の安定度とガードレールの効果を表す</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">承認ゲート通過数</td>
+<td style="text-align: left;">Gate approvals</td>
+<td style="text-align: left;">人が検証して承認したステップの数。人の検証負荷を表す指標</td>
+<td style="text-align: left;">ベロシティ</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5">5. 実装とテスト<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">用語</th>
+<th style="text-align: left;">英語</th>
+<th style="text-align: left;">定義</th>
+<th style="text-align: left;">対応する既存用語</th>
+<th style="text-align: left;">出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">TDD の三原則</td>
+<td style="text-align: left;">Three Laws of TDD</td>
+<td style="text-align: left;">失敗するテストを書くまで実装しない、失敗に十分なだけテストを書く、テストを通す以上の実装を書かない。AI-DLC の TDD フレーバーでも変えない規律</td>
+<td style="text-align: left;">XP の TDD</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">先回り実装</td>
+<td style="text-align: left;">Speculative implementation</td>
+<td style="text-align: left;">AI がテストに要求されていない分岐・将来用の引数・汎用化を先に書いてしまう振る舞い。三原則の第 3 法則に反する</td>
+<td style="text-align: left;">YAGNI 違反</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">同型テスト</td>
+<td style="text-align: left;">Tautological test</td>
+<td style="text-align: left;">実装をなぞるだけで振る舞いを検証しないテスト。期待値を実装の出力からコピーした場合に生じる</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">全行理解</td>
+<td style="text-align: left;">Read every line</td>
+<td style="text-align: left;">AI が書いたコードでも、理解していないコードはマージしないという規律。承認ゲートでの人の責務</td>
+<td style="text-align: left;">コードレビュー</td>
+<td style="text-align: left;">本プロジェクト（Qiita 記事の整理に基づく）</td>
+</tr>
+<tr>
+<td style="text-align: left;">インターンとして扱う</td>
+<td style="text-align: left;">Treat AI as an intern</td>
+<td style="text-align: left;">AI は優秀だが成果物は必ずチェックする、という AI との向き合い方</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">本プロジェクト（Qiita 記事の整理に基づく）</td>
+</tr>
+<tr>
+<td style="text-align: left;">ソース束縛レビュー</td>
+<td style="text-align: left;">Source-bound review</td>
+<td style="text-align: left;">コード生成のレビューを、変更したソースファイルの一覧とフィンガープリントに束縛し、レビュー後の未申告の変更を検出する仕組み</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">停止して確認</td>
+<td style="text-align: left;">Halt-and-ask</td>
+<td style="text-align: left;">自律実行中でも、テスト失敗・未確認の仮定・確認必須の操作・計画外のステップが生じたら AI が停止して人に判断を求めること</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">再試行・スキップ・中止</td>
+<td style="text-align: left;">Retry / Skip / Abort</td>
+<td style="text-align: left;">並列に動かした Unit の 1 つが失敗したときに、失敗した Unit についてのみ人が選ぶ 3 つの選択肢</td>
+<td style="text-align: left;">—</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+<tr>
+<td style="text-align: left;">契約テスト</td>
+<td style="text-align: left;">Contract test</td>
+<td style="text-align: left;">並列に開発する Unit 間のインターフェース（API・イベント・スキーマ）を先に固め、それを検証するテスト</td>
+<td style="text-align: left;">統合テスト</td>
+<td style="text-align: left;">本プロジェクト</td>
+</tr>
+<tr>
+<td style="text-align: left;">レビュアーエージェント</td>
+<td style="text-align: left;">Reviewer agent</td>
+<td style="text-align: left;">成果物を作らず、生成物を審査して READY／NOT-READY の判定と指摘表を出すエージェント。人の最終判断は奪わない</td>
+<td style="text-align: left;">マルチパースペクティブレビュー</td>
+<td style="text-align: left;">参照実装</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-aidlc-workflows">6. 参照実装（aidlc-workflows）の用語<a class="headerlink" href="#6-aidlc-workflows" title="Permanent link">&para;</a></h2>
+<p>本プロジェクトは参照実装をそのまま導入していませんが、設計判断の根拠として参照するため、主要な用語を定義します。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">用語</th>
+<th style="text-align: left;">英語</th>
+<th style="text-align: left;">定義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ハーネス</td>
+<td style="text-align: left;">Harness</td>
+<td style="text-align: left;">AI-DLC の中核（core）を実行する CLI エージェント。Claude Code・Kiro CLI・Codex CLI・Cursor・opencode・GitHub Copilot</td>
+</tr>
+<tr>
+<td style="text-align: left;">コンダクター</td>
+<td style="text-align: left;">Conductor</td>
+<td style="text-align: left;"><code>/aidlc</code> セッション自体。エンジンから次の指示を受け取り、ステージの実行・質問・並列実行を行い、結果を報告する</td>
+</tr>
+<tr>
+<td style="text-align: left;">エンジン</td>
+<td style="text-align: left;">Engine</td>
+<td style="text-align: left;">ステージ間のルーティング（スコープ解決・順序・ジャンプ・再開・ゲート状態）を決定的に扱うツール。コンダクターに指示（Directive）を出す</td>
+</tr>
+<tr>
+<td style="text-align: left;">フェーズ</td>
+<td style="text-align: left;">Phase</td>
+<td style="text-align: left;">ライフサイクルの 5 区分。Initialization（0）・Ideation（1）・Inception（2）・Construction（3）・Operation（4）</td>
+</tr>
+<tr>
+<td style="text-align: left;">ステージ</td>
+<td style="text-align: left;">Stage</td>
+<td style="text-align: left;">33 の離散的なステップ。各ステージに主担当エージェント・入出力・承認ゲートがある。番号はフェーズ付き（例：2.4）</td>
+</tr>
+<tr>
+<td style="text-align: left;">Ideation</td>
+<td style="text-align: left;">Ideation Phase</td>
+<td style="text-align: left;">イニシアチブを検証するフェーズ。Intent 把握・市場調査・実現性・スコープ定義・チーム編成・ラフモックアップ・承認と引き継ぎ。論文の Inception の前半に相当</td>
+</tr>
+<tr>
+<td style="text-align: left;">Initialization</td>
+<td style="text-align: left;">Initialization Phase</td>
+<td style="text-align: left;">ワークスペースの検出と状態ファイルの初期化。承認ゲートなしで自動実行</td>
+</tr>
+<tr>
+<td style="text-align: left;">ワークフロー</td>
+<td style="text-align: left;">Workflow</td>
+<td style="text-align: left;">ライフサイクルの 1 回の端から端までの実行。特定のタスク（機能・欠陥修正など）にスコープされる</td>
+</tr>
+<tr>
+<td style="text-align: left;">状態ファイル</td>
+<td style="text-align: left;">State file</td>
+<td style="text-align: left;">Intent ごとの進捗の唯一の正本。ステージを <code>[ ]</code> 未着手・<code>[-]</code> 進行中・<code>[?]</code> 承認待ち・<code>[R]</code> 修正中・<code>[x]</code> 完了・<code>[S]</code> スキップの 6 状態で管理</td>
+</tr>
+<tr>
+<td style="text-align: left;">監査ログ</td>
+<td style="text-align: left;">Audit trail</td>
+<td style="text-align: left;">追記専用のイベントログ。98 種類のイベントを ISO タイムスタンプ付きで記録し、Intent から本番までの完全なトレーサビリティを提供</td>
+</tr>
+<tr>
+<td style="text-align: left;">対話モード</td>
+<td style="text-align: left;">Interaction mode</td>
+<td style="text-align: left;">ステージで入力を集める 3 つの方式。Guide Me（構造化質問）・Edit File（質問ファイルを直接編集）・Chat（自由対話）。いずれも質問ファイルに収束する</td>
+</tr>
+<tr>
+<td style="text-align: left;">質問ファイル</td>
+<td style="text-align: left;">Questions file</td>
+<td style="text-align: left;">ステージでの決定を記録する正本。対話モードによらず、すべての回答がここに書かれる</td>
+</tr>
+<tr>
+<td style="text-align: left;">エージェント</td>
+<td style="text-align: left;">Agent</td>
+<td style="text-align: left;">14 のペルソナ。11 のドメイン専門家（product・design・delivery・architect・aws-platform・compliance・devsecops・developer・quality・pipeline-deploy・operations）、2 のレビュアー、1 のコンポーザー</td>
+</tr>
+<tr>
+<td style="text-align: left;">小さなモブ、幅広いエージェント</td>
+<td style="text-align: left;">Small mob, broad agents</td>
+<td style="text-align: left;">数十の狭い専門家ではなく、複数のステージを横断する 11 の幅広いエージェントで構成する設計原則。狭い専門家の連鎖はウォーターフォールの引き継ぎを再現するため</td>
+</tr>
+<tr>
+<td style="text-align: left;">通信トポロジー</td>
+<td style="text-align: left;">Mode / topology</td>
+<td style="text-align: left;">ステージでのエージェントの協働方式。inline（コンダクターがペルソナを演じる）・subagent（ハブ・アンド・スポーク）・pipeline（連鎖）・mob（メッシュ）</td>
+</tr>
+<tr>
+<td style="text-align: left;">ルール</td>
+<td style="text-align: left;">Rule</td>
+<td style="text-align: left;">作業前に適用される恒久的な振る舞いの規則。組織 → チーム → プロジェクト → フェーズ → ステージの 5 層で加算的に解決される</td>
+</tr>
+<tr>
+<td style="text-align: left;">センサー</td>
+<td style="text-align: left;">Sensor</td>
+<td style="text-align: left;">成果物に対して実行される決定的な検査（Lint・型チェック・必須セクション・トレーサビリティなど）。ルールが前向き制御、センサーが後向き検証</td>
+</tr>
+<tr>
+<td style="text-align: left;">学習ループ</td>
+<td style="text-align: left;">Learning loop</td>
+<td style="text-align: left;">ステージ中の観察を承認ゲートで人が確認し、確定した学びをプロジェクトまたはチームのルールとして書き込む仕組み。本プロジェクトのガードレールに相当</td>
+</tr>
+<tr>
+<td style="text-align: left;">知識</td>
+<td style="text-align: left;">Knowledge</td>
+<td style="text-align: left;">エージェントがステージ開始時に読み込む参照資料。方法論の知識（出荷分）とチームの知識（利用者管理）の 2 層</td>
+</tr>
+<tr>
+<td style="text-align: left;">Space</td>
+<td style="text-align: left;">Space</td>
+<td style="text-align: left;">チームごとの作業空間。メモリ・知識・Intent の記録を持つ</td>
+</tr>
+<tr>
+<td style="text-align: left;">ワークツリー</td>
+<td style="text-align: left;">Worktree</td>
+<td style="text-align: left;">並列実行（スウォーム）で Unit ごとに使う git の分離機構。Unit ごとにブランチを持つ。Bolt とは別物</td>
+</tr>
+<tr>
+<td style="text-align: left;">ステージ優先</td>
+<td style="text-align: left;">Stage-major</td>
+<td style="text-align: left;">Construction の既定の進め方。1 つのステージを全 Unit に対して実行してから次のステージへ進む。Unit 優先（unit-major）はオプトイン</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="7-xpscrum">7. XP・Scrum との用語対応<a class="headerlink" href="#7-xpscrum" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">XP・Scrum</th>
+<th style="text-align: left;">AI-DLC</th>
+<th style="text-align: left;">変わる点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">スプリント／イテレーション</td>
+<td style="text-align: left;">Bolt</td>
+<td style="text-align: left;">期間で区切る箱ではなく、Unit（または依存でつながった小グループ）に対してステージ 3.1〜3.5 を一巡させる構築の 1 回。数時間〜数日で終わることが多い。AI が計画し、人が承認する</td>
+</tr>
+<tr>
+<td style="text-align: left;">エピック</td>
+<td style="text-align: left;">Unit</td>
+<td style="text-align: left;">AI が疎結合・高凝集に分解し、独立して開発・デプロイできることを条件にする</td>
+</tr>
+<tr>
+<td style="text-align: left;">ユーザーストーリー</td>
+<td style="text-align: left;">ユーザーストーリー</td>
+<td style="text-align: left;">変わらない。人と AI の契約という役割が加わる</td>
+</tr>
+<tr>
+<td style="text-align: left;">ストーリーポイント</td>
+<td style="text-align: left;">エントロピー評価</td>
+<td style="text-align: left;">規模ではなく、人が検証に費やす負荷（AI 自律度の逆数）を測る</td>
+</tr>
+<tr>
+<td style="text-align: left;">ベロシティ</td>
+<td style="text-align: left;">完了 Unit 数・承認ゲート通過数・リードタイム</td>
+<td style="text-align: left;">生成量ではなく、価値の到達と人の検証負荷を測る</td>
+</tr>
+<tr>
+<td style="text-align: left;">計画ゲーム／バックログリファインメント</td>
+<td style="text-align: left;">Mob Elaboration</td>
+<td style="text-align: left;">AI が初期案を出し、モブがその場で精緻化する</td>
+</tr>
+<tr>
+<td style="text-align: left;">ペア／モブプログラミング</td>
+<td style="text-align: left;">Mob Construction</td>
+<td style="text-align: left;">AI が選択肢を提示し、人が技術判断する</td>
+</tr>
+<tr>
+<td style="text-align: left;">デイリースタンドアップ</td>
+<td style="text-align: left;">承認ゲート</td>
+<td style="text-align: left;">定例の進捗共有ではなく、AI の完了報告に対する検証を都度行う</td>
+</tr>
+<tr>
+<td style="text-align: left;">コードレビュー</td>
+<td style="text-align: left;">承認ゲート＋レビュアーエージェント</td>
+<td style="text-align: left;">AI の指摘を材料に人が判断する。人の最終判断は変わらない</td>
+</tr>
+<tr>
+<td style="text-align: left;">TODO リスト</td>
+<td style="text-align: left;">ステップ計画</td>
+<td style="text-align: left;">AI が書き、人が承認する</td>
+</tr>
+<tr>
+<td style="text-align: left;">タスクボード</td>
+<td style="text-align: left;">状態ファイル</td>
+<td style="text-align: left;">6 状態のチェックボックスで進捗を表す</td>
+</tr>
+<tr>
+<td style="text-align: left;">ふりかえり</td>
+<td style="text-align: left;">Bolt ふりかえり＋ガードレール化</td>
+<td style="text-align: left;">学びを記録するだけでなく、AI の振る舞いの規則として反映する</td>
+</tr>
+<tr>
+<td style="text-align: left;">ウォーキングスケルトン</td>
+<td style="text-align: left;">ウォーキングスケルトン</td>
+<td style="text-align: left;">変わらない。AI の出力品質を確かめ、ゲート密度を決める役割が加わる</td>
+</tr>
+<tr>
+<td style="text-align: left;">受け入れ</td>
+<td style="text-align: left;">Deployment Unit の検証</td>
+<td style="text-align: left;">機能・セキュリティ・NFR をテスト済みで、独立してデプロイ可能な状態を確認する</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_1">参照先<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">用語の区分</th>
+<th style="text-align: left;">詳しい説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">方法論の基本概念、フェーズと儀式</td>
+<td style="text-align: left;"><a href="../AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/">AI-DLC 導入ガイド</a> 第 3〜5 章</td>
+</tr>
+<tr>
+<td style="text-align: left;">成果物</td>
+<td style="text-align: left;"><a href="../AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/">AI-DLC 導入ガイド</a> 第 4 章、<a href="../%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/">ユースケース作成ガイド（AI-DLC 版）</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">計画と見積もり</td>
+<td style="text-align: left;"><a href="../%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/">リリース・イテレーション計画ガイド（AI-DLC 版）</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">実装とテスト</td>
+<td style="text-align: left;"><a href="../%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/">コーディングとテストガイド（AI-DLC 版）</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">参照実装</td>
+<td style="text-align: left;"><a href="../AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/">AI-DLC 導入ガイド</a> 第 11 章、<a href="https://github.com/awslabs/aidlc-workflows">awslabs/aidlc-workflows</a></td>
+</tr>
+<tr>
+<td style="text-align: left;">ライフサイクル全体</td>
+<td style="text-align: left;"><a href="../%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/">開発ガイド（AI-DLC 版）</a></td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/k2works" target="_blank" rel="noopener" title="GitHub Repository/getting-started-formal-methods" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "toc.integrate", "search.suggest", "search.highlight"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
+      
+        <script src="../../assets/js/extra.js"></script>
+      
+        <script src="../../assets/js/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
