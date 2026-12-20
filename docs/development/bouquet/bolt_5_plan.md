@@ -1,9 +1,9 @@
 ---
 type: Plan
 title: "Bolt 5 計画 - 発注と入荷"
-description: "unit-purchase の発注・入荷を Decider で実装し、INV-04（購入単位の倍数）・INV-05（入荷予定日 ≥ 発注日 + リードタイム）を Stainless で証明するまでのステップ計画。Plan Approval 待ち。"
+description: "unit-purchase の発注・入荷を Decider で実装し、INV-04（購入単位の倍数）・INV-05（入荷予定日 ≥ 発注日 + リードタイム）を Stainless で証明するまでのステップ計画。2026-12-20 に Plan Approval 済み（仮定 A-21〜A-26 は暫定のとおり）。"
 tags: [plan, bolt, formal-methods, ai-dlc, purchase]
-status: draft
+status: done
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T10:30:00Z }
 sources:
   - resource: learning_development_plan.md
@@ -73,13 +73,13 @@ sources:
 - [x] 倍数の表し方を比べる：(a) `quantity % unit == 0`、(b) `quantity = unit * k`（`k` を持つ）。証明の重さと、外部入力からの `from` の書きやすさを記録する
 - [x] 不変条件の置き場所を比べる：(a) `Item` を受ける述語 + `decide` の事後条件、(b) `PurchaseOrder` に `unit`・`leadTime` を持たせて `require`。`evolve` で保存されることの証明の書きやすさを記録する
 - [x] Decider の形を決める：`evolve` を全域関数にする案（ADR 0004）と `canApply` の案（ADR 0003）を、状態遷移が 2 状態だけの Unit で比べる
-- [ ] **[確認]** 結果を ADR `docs/adr/bouquet/0005-purchase-order-in-stainless.md` に書き、承認を受ける
+- [x] **[確認]** 結果を ADR `docs/adr/bouquet/0005-purchase-order-in-stainless.md` に書き、承認を受ける
 
 ### ステップ 2：機能設計 — ドメインモデルと仮定の確認
 
 - [x] `docs/design/bouquet/unit_purchase_domain_model.md` に、要件定義の用語（発注・入荷・購入単位・リードタイム・入荷予定日・仕入先）と型の対応表、発注の状態遷移、Decider の型、Bolt 4 との受け渡し（`Incoming`・`ReceiveLot`）を書く
 - [x] 仮定 A-21〜A-26（5 章）を一覧にして、回答を受ける
-- [ ] **[確認]** 機能設計と仮定への回答を承認してもらう（ここでコードを書き始める）
+- [x] **[確認]** 機能設計と仮定への回答を承認してもらう（ここでコードを書き始める）
 
 ### ステップ 3：Red — INV-04・05 の事後条件を先に書く
 
@@ -129,7 +129,7 @@ sources:
 
 ### ステップ 10：承認ゲートと終了報告
 
-- [ ] **[確認]** レビュー：`placeOrder` の事後条件が何を保証するか（倍数・リードタイム・過剰に拒否しないこと）、型・`require`・事後条件の分担、`evolve` が不変条件を保存する理由、分割入荷（未確定事項 9、Bolt 6）を自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/bolt_5_gate_review.md`
+- [x] **[確認]** レビュー：`placeOrder` の事後条件が何を保証するか（倍数・リードタイム・過剰に拒否しないこと）、型・`require`・事後条件の分担、`evolve` が不変条件を保存する理由、分割入荷（未確定事項 9、Bolt 6）を自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/bolt_5_gate_review.md`
 - [x] Bolt 5 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 6 への申し送り（発注・入荷の状態遷移を TLA+ に渡す、L-02、分割入荷）を決める
 
 遅れた場合の削り方：第 7 週の終わりに進み具合を確かめ、遅れていればステップ 7 の結合テストと Stainless での導出関数の証明を削り（ScalaCheck のみ）、ステップ 6 の `evolve` の保存の証明は 1 手分にとどめる。これらは再承認が要る計画変更には当たりません。

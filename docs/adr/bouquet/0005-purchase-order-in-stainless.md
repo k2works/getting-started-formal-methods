@@ -3,7 +3,7 @@ type: ADR
 title: "ADR 0005 - 発注は発注時点の購入単位とリードタイムを持ち、不変条件を型の require で守る"
 description: "INV-04・05 を Stainless で証明するための形。PurchaseOrder に unit と leadTime を持たせて require に入れ、evolve は全域関数にする。"
 tags: [adr, scala, stainless, purchase, bolt-5]
-status: proposed
+status: accepted
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T10:50:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_5_plan.md
@@ -17,7 +17,7 @@ sources:
 
 ## ステータス
 
-提案（Bolt 5 ステップ 1 の確認待ち）
+2026-12-20 提案、同日 k2works が承認（Bolt 5 のマージと「確定」）
 
 ## コンテキスト
 
