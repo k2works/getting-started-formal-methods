@@ -1,0 +1,104 @@
+{
+  "generator": "aidlc-template",
+  "content": "booster",
+  "space": "default",
+  "agents": {
+    "aidlc-shared": [
+      "AI-DLC用語集.md",
+      "開発ガイド_AI-DLC版.md"
+    ],
+    "aidlc-product-agent": [
+      "要件定義ガイド.md",
+      "ユースケース作成ガイド_AI-DLC版.md",
+      "ビジネスアーキテクチャ分析ガイド.md"
+    ],
+    "aidlc-product-lead-agent": [
+      "要件定義ガイド.md",
+      "ユースケース作成ガイド_AI-DLC版.md"
+    ],
+    "aidlc-design-agent": [
+      "UI設計ガイド.md"
+    ],
+    "aidlc-delivery-agent": [
+      "リリース・イテレーション計画ガイド_AI-DLC版.md"
+    ],
+    "aidlc-composer-agent": [
+      "リリース・イテレーション計画ガイド_AI-DLC版.md"
+    ],
+    "aidlc-architect-agent": [
+      "アーキテクチャ設計ガイド.md",
+      "ドメインモデル設計ガイド.md",
+      "データモデル設計ガイド.md",
+      "非機能要件定義ガイド.md"
+    ],
+    "aidlc-architecture-reviewer-agent": [
+      "アーキテクチャ設計ガイド.md"
+    ],
+    "aidlc-devsecops-agent": [
+      "非機能要件定義ガイド.md",
+      "環境変数管理ガイド.md"
+    ],
+    "aidlc-compliance-agent": [
+      "非機能要件定義ガイド.md"
+    ],
+    "aidlc-aws-platform-agent": [
+      "インフラ設計ガイド.md",
+      "環境変数管理ガイド.md"
+    ],
+    "aidlc-developer-agent": [
+      "コーディングとテストガイド_AI-DLC版.md",
+      "言語別開発ガイド.md"
+    ],
+    "aidlc-quality-agent": [
+      "コーディングとテストガイド_AI-DLC版.md",
+      "テスト戦略ガイド.md"
+    ],
+    "aidlc-pipeline-deploy-agent": [
+      "リリースガイド.md",
+      "運用スクリプト作成ガイド.md"
+    ],
+    "aidlc-operations-agent": [
+      "運用スクリプト作成ガイド.md",
+      "運用要件定義ガイド.md"
+    ]
+  },
+  "files": [
+    "README.md",
+    "aidlc/spaces/default/knowledge/aidlc-architect-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-architecture-reviewer-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-aws-platform-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-compliance-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-composer-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-delivery-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-design-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-developer-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-devsecops-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-operations-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-pipeline-deploy-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-product-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-product-lead-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-quality-agent/booster-guides.md",
+    "aidlc/spaces/default/knowledge/aidlc-shared/booster-guides.md",
+    "aidlc/spaces/default/knowledge/documents/booster/AI-DLC用語集.md",
+    "aidlc/spaces/default/knowledge/documents/booster/UI設計ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/アーキテクチャ設計ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/インフラ設計ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/コーディングとテストガイド_AI-DLC版.md",
+    "aidlc/spaces/default/knowledge/documents/booster/テスト戦略ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/データモデル設計ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/ドメインモデル設計ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/ビジネスアーキテクチャ分析ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/ユースケース作成ガイド_AI-DLC版.md",
+    "aidlc/spaces/default/knowledge/documents/booster/リリースガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/リリース・イテレーション計画ガイド_AI-DLC版.md",
+    "aidlc/spaces/default/knowledge/documents/booster/環境変数管理ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/要件定義ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/言語別開発ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/運用スクリプト作成ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/運用要件定義ガイド.md",
+    "aidlc/spaces/default/knowledge/documents/booster/開発ガイド_AI-DLC版.md",
+    "aidlc/spaces/default/knowledge/documents/booster/非機能要件定義ガイド.md",
+    "aidlc/spaces/default/memory/project.md",
+    "aidlc/spaces/default/memory/team.md"
+  ]
+}
