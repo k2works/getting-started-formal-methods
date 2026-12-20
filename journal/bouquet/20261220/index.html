@@ -4585,6 +4585,15 @@
 <li><strong>気づき</strong>: <code>OrderState</code> は 3 つしかないので「状態は遷移図の状態だけを通る」は型で自明。意味があるのは数え上げ（<code>OrderShipped</code> の上限）の補題だった</li>
 <li><strong>気づき</strong>: ScalaTest の <code>run</code> と名前が衝突した（<code>runCommands</code> に改名）</li>
 </ul>
+<h2 id="bolt-4-56-unit-inventory">Bolt 4（第 5・6 週）：unit-inventory のロット在庫と引当<a class="headerlink" href="#bolt-4-56-unit-inventory" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>やったこと</strong>: ロット（<code>available</code>・<code>reserved</code>・入荷日・品質維持期限）と、引当・入荷の Decider、在庫推移（予定在庫）を実装し、INV-01・06・07・12 を Stainless と ScalaCheck で確かめた。スパイクで ADR 0004 を書き、承認を受けてから実装した</li>
+<li><strong>Red の記録</strong>: 引当済を増やさない仮実装にすると、<code>allocate</code> の事後条件が INVALID になり、反例は「利用可能 15092・引当済 31111・要求 14212 のロット 1 つ」だった。実装後に FEFO の並びを逆にする変異を入れると、性質テスト・例示テスト 5 件が落ちた</li>
+<li><strong>詰まったところ</strong>: Stainless が終わらない（5 分以上）証明が 3 回あった。(1) 期限の昇順を前提にする <code>sorted</code> の保存、(2) 予定在庫の漸化式を 1 つの <code>holds</code> にまとめたもの、(3) <code>decide</code> の結果を <code>evolve</code> した状態が <code>allocate</code> と一致する補題。(2) は、入荷・出庫・廃棄の累計ごとに帰納の補題を立て、<code>Unit</code> を返す補題から呼ぶ形にすると通った。(1)(3) は打ち切り、FEFO と一致は ScalaCheck に回した</li>
+<li><strong>設計の判断</strong>: <code>evolve</code> を全域関数にした（適用できないイベントは状態を変えない）。<code>canApply</code> を証明する代わりに、INV-01・06・07 がどんなイベントでも成り立つことを補題なしで証明できた。代償は、<code>decide</code> の結果が想定どおり反映されることを Stainless で保証しないこと</li>
+<li><strong>学び</strong>: Stainless の「終わらない」は、補題の粒度と書き方で変わる。1 つの大きな式より、帰納の補題を分けて呼ぶ方が通る。ScalaCheck のジェネレータも <code>Lot</code> の <code>require</code> を満たす値だけから作る必要がある（入荷日が期限を超える組合せで最初のテストが落ちた）。Grokking の第 5〜7 章（<code>flatMap</code>・<code>Either</code>・ADT）の読み方は、<code>Either</code> を <code>decide</code> の戻り値にそろえたところで実感できた</li>
+<li><strong>次回</strong>: Bolt 5 は <code>unit-purchase</code>。入荷予定の値（<code>Incoming</code>）を発注から作り、在庫推移に渡す</li>
+</ul>
 
 
 

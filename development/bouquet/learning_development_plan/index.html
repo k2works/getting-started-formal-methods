@@ -5405,8 +5405,8 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 2 週の成果物・学習記録をレビュー（Bolt 2 の承認ゲート）</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 3 週の成果物・学習記録をレビュー（Bolt 3 の承認ゲート）</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 4 週の成果物・学習記録をレビュー（Bolt 3 の承認ゲート）</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 5 週の成果物・学習記録をレビュー</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 6 週の成果物・学習記録をレビュー</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 5 週の成果物・学習記録をレビュー（Bolt 4 の承認ゲート）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 6 週の成果物・学習記録をレビュー（Bolt 4 の承認ゲート）</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 7 週の成果物・学習記録をレビュー</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 8 週の成果物・学習記録をレビュー</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 9 週の成果物・学習記録をレビュー</li>
@@ -5592,6 +5592,9 @@
 </table>
 <h2 id="7">7. 最初の実装：ロットの引当<a class="headerlink" href="#7" title="Permanent link">&para;</a></h2>
 <p>元の計画の <code>reserve</code> を、花束問題のロット（入荷日・品質維持期限つき）に合わせた形です。説明用のスケッチで、Stainless での検証は未実施です。第 6 週にここから始めます。</p>
+<blockquote>
+<p>Bolt 4 の実装では、<code>Lot</code> に <code>available</code> と <code>reserved</code>（引当済）を持たせ、期限の昇順は証明の前提にせず、<code>evolve</code> は全域関数にした（<a href="../../../adr/bouquet/0004-lot-inventory-in-stainless/">ADR 0004</a>）。以下は概念の説明として残す。</p>
+</blockquote>
 <div class="highlight"><pre><span></span><code><span class="k">import</span><span class="w"> </span><span class="nn">stainless</span><span class="p">.</span><span class="nn">lang</span><span class="p">.</span><span class="n">_</span>
 <span class="k">import</span><span class="w"> </span><span class="nn">stainless</span><span class="p">.</span><span class="nn">collection</span><span class="p">.</span><span class="n">_</span>
 
