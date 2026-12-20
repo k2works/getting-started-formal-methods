@@ -71,18 +71,33 @@ nav:
       - 概要: strategy/index.md
   - 要件:
       - 概要: requirements/index.md
+      - bouquet:
+          - 概要: requirements/bouquet/index.md
   - 設計:
       - 概要: design/index.md
+      - bouquet:
+          - 概要: design/bouquet/index.md
   - 開発:
       - 概要: development/index.md
+      - bouquet:
+          - 概要: development/bouquet/index.md
+          - 学習・開発計画: development/bouquet/learning_development_plan.md
   - 運用:
       - 概要: operation/index.md
+      - bouquet:
+          - 概要: operation/bouquet/index.md
   - レビュー:
       - 概要: review/index.md
+      - bouquet:
+          - 概要: review/bouquet/index.md
   - ADR:
       - 概要: adr/index.md
+      - bouquet:
+          - 概要: adr/bouquet/index.md
   - ジャーナル:
       - 概要: journal/index.md
+      - bouquet:
+          - 概要: journal/bouquet/index.md
   - 記事:
       - 概要: article/index.md
   - リファレンス:

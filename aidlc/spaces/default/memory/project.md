@@ -6,7 +6,7 @@
 ## Way of Working
 
 - 題材は花束問題（フレール・メモワール WEB ショップ）。業務ルールの正本は k2works/case-study-bouquet-ai-dlc の要件定義で、本リポジトリには写さず ID（BUC・BR）で参照する
-- 計画の正本は `docs/plan/learning_development_plan.md`。Unit と依存 DAG もここにある
+- 計画の正本は `docs/development/bouquet/learning_development_plan.md`。Unit と依存 DAG もここにある
 - 検証する性質には要求 ID（INV-xx・L-xx）を振り、コードの `ensuring`・TLA+ の不変式・テスト名に同じ ID を書く
 - 要件の未確定事項に触れる設計は、選択肢を形式モデルで比べてから人が決め、ADR に残す
 

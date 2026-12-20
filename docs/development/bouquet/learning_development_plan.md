@@ -18,7 +18,7 @@ sources:
 
 セーフティクリティカル開発で培われた形式手法を業務システムに応用し、花束 WEB ショップの受注・在庫・発注・出荷の正しさを、根拠とともに説明できるプロトタイプを作ります。
 
-元の学習計画（Verified Commerce、題材は田中製麺）の技術スタック・12 週間の流れ・検証の考え方はそのまま残し、題材を [花束問題のケーススタディ](https://github.com/k2works/case-study-bouquet-ai-dlc) に差し替えます。進め方は claude-code-booster の AI-DLC テンプレート（`aidlc/`）に合わせ、Intent → Unit → Bolt の単位で計画・承認・構築を回します。
+元の学習計画（Verified Commerce、題材は田中製麺）の技術スタック・12 週間の流れ・検証の考え方はそのまま残し、題材を [花束問題のケーススタディ](https://github.com/k2works/case-study-bouquet-ai-dlc) に差し替えます。プロジェクトの基本構造は claude-code-booster（`npx boost`）で作り、進め方は booster の AI-DLC 運用と AI-DLC テンプレート（`aidlc/`）に合わせて、Intent → Unit → Bolt の単位で計画・承認・構築を回します。
 
 | 項目 | 内容 |
 | :--- | :--- |
@@ -61,7 +61,7 @@ sources:
 | API・永続化 | http4s / Doobie / PostgreSQL（拡張目標） |
 | 環境・CI | Docker Compose / GitHub Actions |
 | コーディング規約 | grokkingfp-excersice の Scala ガイド（2.1 節） |
-| 開発の進め方 | AI-DLC（aidlc-workflows）+ claude-code-booster のテンプレート（`aidlc/spaces/default/`） |
+| 開発の進め方 | claude-code-booster（`npx boost` の基本構造と Skills）+ AI-DLC テンプレート（`aidlc/spaces/default/`、aidlc-workflows 用） |
 
 Stainless は v0.11 系が出ています。Stainless が対応する Scala 3 のバージョンと sbt プラグインの組み合わせは、第 1 週のウォーキングスケルトンで確かめて固定し、ADR に残します。
 
@@ -71,7 +71,7 @@ Scala のコーディングは [grokkingfp-excersice](https://github.com/k2works
 
 | 項目 | grokkingfp-excersice の基準 | 本プロジェクトでの扱い |
 | :--- | :--- | :--- |
-| Scala・sbt | Scala 3.6.4、sbt 1.10.11 | 既定はこれに合わせる。Stainless を有効にする `modules/domain` だけは、Stainless が対応する Scala 3 のバージョンを使う場合がある（第 1 週に ADR で決める） |
+| Scala・sbt | Scala 3.6.4、sbt 1.10.11 | 既定はこれに合わせる。Stainless を有効にする `apps/bouquet/domain` だけは、Stainless が対応する Scala 3 のバージョンを使う場合がある（第 1 週に ADR で決める） |
 | コンパイラオプション | `-unchecked -deprecation -explain` | 全モジュールに付ける |
 | フォーマッタ | scalafmt 3.9.4（`runner.dialect = scala3`、`maxColumn = 120`、`align.preset = most`、`rewrite.rules = [RedundantParens, SortImports, PreferCurlyFors]` ほか） | `.scalafmt.conf` をそのまま写し、CI で `scalafmtCheckAll` を回す |
 | テスト | ScalaTest 3.2.19 + scalatestplus の ScalaCheck | MUnit ではなくこちらを使う。性質ベーステストは `ScalaCheckPropertyChecks` で書く |
@@ -91,9 +91,19 @@ Stainless で検証するコードは、Stainless が扱える型（`BigInt`、`
 
 ## 3. AI-DLC での進め方
 
-### 3.1 テンプレートの適用
+### 3.1 プロジェクトの基本構造とテンプレート
 
-このリポジトリには、claude-code-booster の `generating-aidlc-template`（生成器 `lib/aidlc-template`）で作った `aidlc/` を置いています。
+基本構造は claude-code-booster の `npx boost` で展開し、`building-project` スキルの手順でプロジェクト名の置換と領域ごとの初期コミットを済ませています。構成は [case-study-bouquet-ai-dlc](https://github.com/k2works/case-study-bouquet-ai-dlc) と同じで、プロジェクト識別子も同じ `bouquet` を使います。
+
+| 置き場所 | 内容 | 本プロジェクトでの使い方 |
+| :--- | :--- | :--- |
+| `CLAUDE.md`・`AGENTS.md`・`.claude/` | booster の実行ガイドライン、AI-DLC の原則、Skills、XP エージェント | Claude Code での日々の作業はこれに従う。`npx boost --update` で上書きされるので、固有の記述は `PROJECT.md` に置く |
+| `.claude/skills/developing-backend/PROJECT.md` | Scala・Stainless・TLA+・SPIN の実際のパスとコマンド | Bolt 1 で確定した値を書き足す |
+| `docs/<カテゴリ>/bouquet/` | 要件・設計・開発・運用・ADR・ジャーナル・レビュー | 本計画は `docs/development/bouquet/` に置く |
+| `apps/bouquet/` | アプリケーション（sbt プロジェクト） | 8 章の構成で作る |
+| `ops/`・`gulpfile.js`・`flake.nix`・`docker-compose.yml` | 運用タスク、開発環境 | ドキュメントのビルドと Lint に使う。Scala 用の Nix シェルは Bolt 1 で足す |
+
+あわせて、aidlc-workflows を使う場合に備えて、booster の `generating-aidlc-template`（生成器 `lib/aidlc-template`）で作った `aidlc/` を置いています。
 
 | 置き場所 | 内容 | 本プロジェクトでの使い方 |
 | :--- | :--- | :--- |
@@ -148,7 +158,7 @@ flowchart LR
 | Bolt 6 | `unit-shipment`・`unit-delivery-change` | TLA+ と SPIN で INV-08・10・11・15 を検査し、見つけた反例を修正して再検査する | 設計段階の反例が実装の Decider の修正につながる |
 | Bolt 7 | 横断（Event Sourcing・CI・報告書） | イベント列から状態と在庫推移を復元し、検証報告書に未検証範囲を書く | 検証結果を一覧で説明できる |
 
-各 Bolt の前に、Unit ごとのステップ計画（チェックボックス付き）を `docs/plan/bolt_<番号>_plan.md` に書き、承認（Plan Approval）を受けてからコードを書きます。
+各 Bolt の前に、Unit ごとのステップ計画（チェックボックス付き）を `docs/development/bouquet/bolt_<番号>_plan.md` に書き、承認（Plan Approval）を受けてからコードを書きます。
 
 ## 4. 12 週間の WBS
 
@@ -325,32 +335,35 @@ NoDoubleAllocation == \A l \in Lots : reserved[l] <= stock[l]   \* INV-10
 ## 8. リポジトリ構成
 
 ```text
-getting-started-formal-methods/
-├── aidlc/spaces/default/        # AI-DLC のテンプレート（ルールと知識）
-├── modules/
-│   ├── domain/                  # 検証対象の純粋なドメイン層（Stainless を有効にする）
-│   │   ├── product/
-│   │   ├── order/
-│   │   ├── inventory/
-│   │   ├── purchase/
-│   │   └── shipment/
-│   ├── application/             # Decider の合成、Event Store（インメモリ）
-│   └── api/                     # http4s・Doobie（拡張目標）
-├── verification/
-│   ├── tla/                     # TLA+ モデルと TLC の設定
-│   └── spin/                    # Promela モデル
+getting-started-formal-methods/      # npx boost で展開した基本構造
+├── CLAUDE.md・AGENTS.md・.claude/   # booster の実行ガイドラインと Skills
+├── aidlc/spaces/default/            # AI-DLC テンプレート（aidlc-workflows 用のルールと知識）
+├── apps/
+│   └── bouquet/                     # sbt プロジェクト（ルートに build.sbt・.scalafmt.conf）
+│       ├── domain/                  # 検証対象の純粋なドメイン層（Stainless を有効にする）
+│       │   ├── product/
+│       │   ├── order/
+│       │   ├── inventory/
+│       │   ├── purchase/
+│       │   └── shipment/
+│       ├── application/             # Decider の合成、Event Store（インメモリ）
+│       ├── api/                     # http4s・Doobie（拡張目標）
+│       └── verification/
+│           ├── tla/                 # TLA+ モデルと TLC の設定
+│           └── spin/                # Promela モデル
 ├── docs/
-│   ├── plan/                    # 本計画、Bolt 計画とステップ計画
-│   ├── verification/            # 要求 ID 一覧、検証報告書
-│   ├── adr/                     # バージョン固定などの判断
-│   └── journal/                 # 週ごとの学習記録
-├── .github/workflows/
-├── compose.yaml
-├── build.sbt
+│   ├── development/bouquet/         # 本計画、Bolt 計画とステップ計画、検証報告書
+│   ├── design/bouquet/              # 要求 ID 一覧、ドメインモデル、検証モデルの説明
+│   ├── adr/bouquet/                 # バージョン固定などの判断
+│   ├── journal/bouquet/             # 週ごとの学習記録
+│   └── review/bouquet/              # 承認ゲートのレビュー記録
+├── ops/・gulpfile.js                # 運用タスク（booster）
+├── .github/workflows/               # booster の mkdocs・Docker に、sbt・TLC・SPIN のジョブを足す
+├── flake.nix・docker-compose.yml
 └── README.md
 ```
 
-検証用の Scala コードと実装コードは、可能な限り同じものにします。ディレクトリは論理構成案で、sbt の標準ソース配置と Stainless プラグインの制約に合わせて第 1 週に調整します。ディレクトリの新設は、各 Bolt のステップ計画で承認を取ってから行います。
+検証用の Scala コードと実装コードは、可能な限り同じものにします。`apps/bouquet/` の中は論理構成案で、sbt の標準ソース配置と Stainless プラグインの制約に合わせて第 1 週に調整します。ディレクトリの新設は、各 Bolt のステップ計画で承認を取ってから行います。
 
 ## 9. 学習教材
 
@@ -389,10 +402,11 @@ AI-DLC のリスク台帳として扱い、Bolt のふりかえりで見直し�
 | R-06 | インフラに時間を取られる | インメモリを基本とし、API・DB は拡張目標とする |
 | R-07 | 要件定義の未確定事項で設計が止まる | 形式モデルで選択肢を比べ、決まるまでは仮の選択を ADR に書いて進める |
 | R-08 | AI が生成した証明・モデルを理解しないまま通す | 承認ゲートで、事前条件・事後条件・不変式を自分の言葉で説明できるまでマージしない |
-| R-09 | grokkingfp-excersice の Scala 3.6.4 と、Stainless が対応する Scala のバージョンが合わない | 第 1 週に確かめ、合わなければ `modules/domain` だけ Stainless の版に合わせる。他のモジュールは 3.6.4 のままにし、ADR に残す |
+| R-09 | grokkingfp-excersice の Scala 3.6.4 と、Stainless が対応する Scala のバージョンが合わない | 第 1 週に確かめ、合わなければ `apps/bouquet/domain` だけ Stainless の版に合わせる。他のモジュールは 3.6.4 のままにし、ADR に残す |
 
 ## 11. 完了条件
 
+- [ ] `npx boost` の基本構造の上で、Bolt ごとの計画・終了報告を `docs/development/bouquet/` に残した
 - [ ] `aidlc/` のテンプレートを `/aidlc knowledge sync` で登録し、承認ゲートで読まれていることを確かめた
 - [ ] Scala で純粋なドメインモデル（商品・受注・在庫・発注）を実装した
 - [ ] Decider による業務ロジックを実装した
