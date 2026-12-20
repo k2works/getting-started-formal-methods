@@ -4594,6 +4594,16 @@
 <li><strong>学び</strong>: Stainless の「終わらない」は、補題の粒度と書き方で変わる。1 つの大きな式より、帰納の補題を分けて呼ぶ方が通る。ScalaCheck のジェネレータも <code>Lot</code> の <code>require</code> を満たす値だけから作る必要がある（入荷日が期限を超える組合せで最初のテストが落ちた）。Grokking の第 5〜7 章（<code>flatMap</code>・<code>Either</code>・ADT）の読み方は、<code>Either</code> を <code>decide</code> の戻り値にそろえたところで実感できた</li>
 <li><strong>次回</strong>: Bolt 5 は <code>unit-purchase</code>。入荷予定の値（<code>Incoming</code>）を発注から作り、在庫推移に渡す</li>
 </ul>
+<h2 id="bolt-5-7-unit-purchase">Bolt 5（第 7 週）：unit-purchase の発注と入荷<a class="headerlink" href="#bolt-5-7-unit-purchase" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>やったこと</strong>: 発注（<code>PurchaseOrder</code>）と、発注・入荷の Decider、<code>unit-inventory</code> への受け渡し（<code>incomingOf</code>・<code>lotOf</code>）を実装し、INV-04・05 を Stainless と ScalaCheck で確かめた。計画の承認後にスパイクを行い、ADR 0005 を書いた</li>
+<li><strong>Red の記録</strong>: 検査をしない仮実装にすると、<code>PurchaseOrder</code> の class invariant が INVALID になり、反例は「購入単位 8366・数量 1」だった。実装後に <code>meetsLeadTime</code> の <code>&gt;=</code> を <code>&gt;</code> にする変異を入れると、境界の例示テストと性質テストが 4 件落ちた（Stainless は自己整合のため Valid のまま。境界はテストが守る）</li>
+<li><strong>詰まったところ</strong>: 今回は Stainless が終わらない証明は無かった。剰余（<code>quantity % unit == 0</code>）も補題なしで通った。一方、ScalaTest の <code>run</code> と、テスト用ヘルパー名が衝突した</li>
+<li><strong>設計の判断</strong>: 不変条件が <code>Item</code> に依存するので、発注時点の <code>unit</code>・<code>leadTime</code> を <code>PurchaseOrder</code> に持たせて <code>require</code> に入れた。<code>evolve</code> の保存の証明が要らなくなり、検証条件は発注を作る 1 箇所だけになった</li>
+<li><strong>逸脱</strong>: 計画は例示テストを先に書く順だったが、Bolt 3・4 と同じく実装を先に書いた。Red は Stainless の事後条件（仮実装で INVALID）で確かめ、テストは変異で確かめた</li>
+<li><strong>学び</strong>: 型の <code>require</code> に不変条件を寄せると、状態遷移の保存の証明が消える。事後条件では「受理 ⇔ 条件」まで書くと、過剰な拒否も防げる</li>
+<li><strong>次回</strong>: Bolt 6 は <code>unit-shipment</code>・<code>unit-delivery-change</code>。発注の状態遷移を TLA+ に渡し、分割入荷（未確定事項 9）と L-02 を扱う</li>
+</ul>
 
 
 

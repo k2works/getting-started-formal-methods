@@ -4655,7 +4655,9 @@
 </tr>
 </tbody>
 </table>
-<p>その他の ID は未着手です。</p>
+<p>その他の ID は未着手です。
+| INV-04（発注数量は購入単位の倍数） | <code>PurchaseOrder</code>（<code>require</code>）、<code>PurchaseDecider.placeOrder</code>、<code>PurchasePropertySpec</code> | 型の不変条件、Stainless 0.11.5（<code>placeOrder</code> の事後条件：受理 ⇔ 倍数かつリードタイム以降）、ScalaCheck | 数量は <code>Quantity</code>（正）。購入単位は発注時点の値を持つ（ADR 0005）。数値の上限は設けない | Valid（nativez3、補題なし。剰余は軽い）。例示テスト 15 件・性質テスト 4 件緑 | 仮実装（検査なし）で <code>PurchaseOrder</code> の class invariant が INVALID（反例：購入単位 8366・数量 1）。<code>&gt;=</code> を <code>&gt;</code> にする変異で例示・性質テスト 4 件が落ちた | 性質テストは購入単位 1〜12・数量の倍率 1〜8・端数 0/1/単位−1 の範囲だけ。分割入荷・数量違いは Bolt 6（未確定事項 9） | 5 |
+| INV-05（入荷予定日は発注日 + リードタイム以降） | <code>PurchaseOrder</code>（<code>require</code>）、<code>placeOrder</code>、<code>Bridge.incomingOf</code>、<code>PurchasePropertySpec</code> | 型の不変条件、Stainless 0.11.5（同上と、<code>incomingOf</code> の数量合計 = 発注済の合計）、ScalaCheck | 日数モデル（Bolt 1）。休業日は考えない（A-22）。入荷日は発注日以降なら入荷予定日と違っても受理（A-23） | Valid（nativez3）。性質テスト緑 | 同上 | リードタイム 0〜10・発注日 0〜60・入荷予定日のずれ −3〜+5 の範囲だけ性質テスト。入荷の遅れ・早まりの扱いは Bolt 6 | 5 |</p>
 
 
 
