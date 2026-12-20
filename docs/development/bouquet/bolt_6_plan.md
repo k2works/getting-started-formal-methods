@@ -74,12 +74,12 @@ Bolt 1〜5 は Scala と Stainless で「1 つの Decider の中」を確かめ�
 - [x] TLC（tla2tools.jar）と SPIN の入手方法を決める（このクラウド環境で GitHub リリースと apt が使えるかを先に確かめる）。バージョンと入手手順を記録する（R-02 と同じ型のリスク。Bolt 1 の Stainless 準備に時間を取られた反省から、先に見る）
 - [x] 受注 1 件だけの最小モデル（`受注済 → 出荷済`）を TLA+ で書き、`TypeOK` と INV-09（同じ受注は 2 回出荷されない）が TLC で通ることを確かめる。実行時間を測る
 - [x] ディレクトリ `apps/bouquet/verification/tla/`・`spin/` を作り、TLC の設定ファイルの書き方を決める
-- [ ] **[確認]** ツールのバージョンと配置を ADR `docs/adr/bouquet/0006-tla-and-spin-setup.md` に書き、承認を受ける
+- [x] **[確認]** ツールのバージョンと配置を ADR `docs/adr/bouquet/0006-tla-and-spin-setup.md` に書き、承認を受ける
 
 #### ステップ 2：機能設計 — モデルの範囲と仮定の確認
 
-- [ ] `docs/design/bouquet/verification_models.md` に、状態・動作・公平性・範囲（単品 2・ロット 3・受注 3・日数 4）と Scala の型との対応表を書く
-- [ ] 仮定 A-27〜A-32（5 章）を一覧にして、回答を受ける
+- [x] `docs/design/bouquet/verification_models.md` に、状態・動作・公平性・範囲（単品 2・ロット 3・受注 3・日数 4）と Scala の型との対応表を書く
+- [x] 仮定 A-27〜A-32（5 章）を一覧にして、回答を受ける
 - [ ] **[確認]** 機能設計と仮定への回答、および CI の新設（`bouquet-verification.yml`）を承認してもらう（ここでモデルを書き始める）
 
 #### ステップ 3：Red — 性質を先に書いて反例を見る（INV-08・09・11）

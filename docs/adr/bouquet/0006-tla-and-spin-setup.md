@@ -3,7 +3,7 @@ type: ADR
 title: "ADR 0006 - TLA+（TLC）と SPIN の入手方法と配置"
 description: "TLC は GitHub リリースの tla2tools.jar、SPIN は apt の spin 6.5.2 を使い、モデルは apps/bouquet/verification/ に置く。開発・CI のみの依存でアプリには入れない。"
 tags: [adr, tla-plus, spin, bolt-6]
-status: draft
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T13:30:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_6_plan.md
@@ -17,7 +17,7 @@ sources:
 
 ## ステータス
 
-2026-12-20 提案（Bolt 6 ステップ 1 の承認ゲート）
+2026-12-20 提案、2026-12-21 承認（Bolt 6 ステップ 1 の承認ゲート）
 
 ## コンテキスト
 
