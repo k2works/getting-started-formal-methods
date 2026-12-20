@@ -1,9 +1,9 @@
 ---
 type: Report
 title: "Bolt 3 終了報告 - 受注の Decider"
-description: "Bolt 3 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 4 以降への申し送り。承認ゲート確認待ち。"
+description: "Bolt 3 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 4 以降への申し送り。承認ゲート承認済み。"
 tags: [report, bolt-3, retrospective]
-status: draft
+status: final
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T08:20:00Z }
 sources:
   - resource: bolt_3_plan.md
@@ -21,8 +21,8 @@ sources:
 | INV-02・03 の事後条件が Stainless で Valid | 達成（`placeOrderKeepsInvariants`、`Order` の `require`） |
 | INV-09 の遷移の性質が Stainless で Valid | 達成（`onlyPlacedCanShip`・`noReshipRightAfterShip`） |
 | 履歴全体の INV-09 | 達成（Stainless で `shippedAtMostOnce`、ScalaCheck で拒否を含むコマンド列） |
-| CI が緑 | PR 5 のチェックで確認する |
-| 承認ゲート（R-08） | 確認待ち（[レビュー記録](../../review/bouquet/bolt_3_gate_review.md)） |
+| CI が緑 | 達成（PR 5 の `bouquet-scala` が緑） |
+| 承認ゲート（R-08） | 達成（2026-12-20、k2works が承認）（[レビュー記録](../../review/bouquet/bolt_3_gate_review.md)） |
 
 ## 仮説の答え
 

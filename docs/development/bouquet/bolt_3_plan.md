@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 3 計画 - 受注の Decider"
 description: "unit-order の受注（注文の受付と出荷）を Decider（decide/evolve）で実装し、INV-02・03・09 を Stainless と ScalaCheck で確かめるまでのステップ計画。2026-12-20 に Plan Approval 済み（仮定 A-8〜A-12 は暫定のとおり）。"
 tags: [plan, bolt, formal-methods, ai-dlc, decider]
-status: in-progress
+status: done
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T08:30:00Z }
 sources:
   - resource: learning_development_plan.md
@@ -71,13 +71,13 @@ sources:
 - [x] `evolve` の `require`（適用できるイベントの条件）を、`decide` の結果について証明できるか、最小形で試す
 - [x] INV-02 を `Order` の `require` に置く案と、`OrderPlaced` を作るときに `Shipping.shipDate` を使う案を比べる
 - [x] `application` モジュールが Bolt 3 で必要か判断する（必要なら、Scala の版は ADR 0001・0002 の申し送りに従う）
-- [ ] **[確認]** 結果を ADR `docs/adr/bouquet/0003-decider-shape-in-stainless.md` に書き、承認を受ける
+- [x] **[確認]** 結果を ADR `docs/adr/bouquet/0003-decider-shape-in-stainless.md` に書き、承認を受ける
 
 ### ステップ 2：機能設計 — ドメインモデルと仮定の確認
 
 - [x] `docs/design/bouquet/unit_order_domain_model.md` に、要件定義の用語（受注・届け先・届け日・出荷日・商品・状態）と型の対応表、状態遷移図（`Initial → Placed → Shipped`）、Decider の型を書く
 - [x] 仮定 A-8〜A-12（5 章）を一覧にして、回答を受ける
-- [ ] **[確認]** 機能設計と仮定への回答を承認してもらう（ここでコードを書き始める）
+- [x] **[確認]** 機能設計と仮定への回答を承認してもらう（ここでコードを書き始める）
 
 ### ステップ 3：Red — 受注の例示テスト（受付）
 
@@ -152,9 +152,9 @@ sources:
 
 ### ステップ 13：承認ゲートと終了報告
 
-- [ ] **[確認]** レビュー：`decide`・`evolve` の役割、`evolve` の事前条件が何を守るか、INV-09 のうち Stainless が保証する範囲（遷移 1 手分、履歴の範囲）と保証しない範囲（ScalaCheck の生成範囲、TLA+ に残した並行性）を、自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/bolt_3_gate_review.md`
+- [x] **[確認]** レビュー：`decide`・`evolve` の役割、`evolve` の事前条件が何を守るか、INV-09 のうち Stainless が保証する範囲（遷移 1 手分、履歴の範囲）と保証しない範囲（ScalaCheck の生成範囲、TLA+ に残した並行性）を、自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/bolt_3_gate_review.md`
 - [x] Bolt 3 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 4 への申し送り（`OrderPlaced` を在庫の引当がどう受けるか、`application` モジュールの要否）を決める
-- [ ] 学習・開発計画の進捗チェックリスト「第 3 週の成果物・学習記録をレビュー」「第 4 週」にチェックを付ける（ゲート承認後）
+- [x] 学習・開発計画の進捗チェックリスト「第 3 週の成果物・学習記録をレビュー」「第 4 週」にチェックを付ける（ゲート承認後）
 
 ## 4. 新しく作るもの（Plan Approval の対象）
 

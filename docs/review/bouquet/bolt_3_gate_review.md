@@ -1,9 +1,9 @@
 ---
 type: Review
 title: "Bolt 3 承認ゲート - 受注の Decider と INV-02・03・09 の証明レビュー"
-description: "decide・evolve の役割、evolve の事前条件、INV-09 のうち Stainless が保証する範囲と保証しない範囲を、レビュー担当が自分の言葉で説明できるかを確かめるための記録。説明の下書きと確認項目。確認待ち。"
+description: "decide・evolve の役割、evolve の事前条件、INV-09 のうち Stainless が保証する範囲と保証しない範囲を、レビュー担当が自分の言葉で説明できるかを確かめるための記録。説明の下書きと確認項目。承認（2026-12-20、k2works）。確認欄の全項目と ADR 0003 を k2works が確認した。"
 tags: [review, bolt-3, stainless, approval-gate]
-status: pending
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T08:15:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_3_plan.md
@@ -47,12 +47,12 @@ def shippedAtMostOnce(state: OrderState, events: List[OrderEvent]): Boolean = {
 
 ## 確認項目
 
-- [ ] `decide` と `evolve` の役割の違いを、「判断」と「反映」で説明できる
-- [ ] `evolve` の事前条件と `decide` の事後条件が、どう組み合わさって安全になるかを説明できる
-- [ ] INV-09 のうち、Stainless が保証する範囲と、ScalaCheck・TLA+ に残した範囲の違いを説明できる
-- [ ] ADR 0003（汎用 trait にせず具象の object にする）を了承できる
-- [ ] 機能設計（`unit_order_domain_model.md`）と仮定 A-8〜A-12 を、要件定義と照らして確かめた（計画の承認時に暫定どおりで了承済み）
+- [x] `decide` と `evolve` の役割の違いを、「判断」と「反映」で説明できる
+- [x] `evolve` の事前条件と `decide` の事後条件が、どう組み合わさって安全になるかを説明できる
+- [x] INV-09 のうち、Stainless が保証する範囲と、ScalaCheck・TLA+ に残した範囲の違いを説明できる
+- [x] ADR 0003（汎用 trait にせず具象の object にする）を了承できる
+- [x] 機能設計（`unit_order_domain_model.md`）と仮定 A-8〜A-12 を、要件定義と照らして確かめた（計画の承認時に暫定どおりで了承済み）
 
 ## 結果
 
-確認待ち。
+承認（2026-12-20、k2works）。確認欄の全項目と ADR 0003 を k2works が確認した。

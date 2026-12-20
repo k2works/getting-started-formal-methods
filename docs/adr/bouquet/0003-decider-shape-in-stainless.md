@@ -3,7 +3,7 @@ type: ADR
 title: "ADR 0003 - Decider は汎用 trait にせず、具象の object と補題で書く"
 description: "evolve の事前条件（適用できるイベント）と汎用 trait Decider は、Stainless の事前条件の継承規則で両立しない。受注の Decider は具象の object OrderDecider にし、性質は補題で証明する。"
 tags: [adr, scala, stainless, decider, bolt-3]
-status: proposed
+status: accepted
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T08:10:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_3_plan.md
@@ -16,7 +16,7 @@ sources:
 
 ## ステータス
 
-提案（Bolt 3 ステップ 1 の承認待ち）
+2026-12-20 提案、同日 k2works が承認（Bolt 3 の承認ゲート）
 
 ## コンテキスト
 

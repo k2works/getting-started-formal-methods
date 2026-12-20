@@ -8,7 +8,7 @@ bouquet プロジェクトの ADR ドキュメントです。
 | :--- | :--- | :--- |
 | [0001](0001-scala-and-stainless-versions.md) | Stainless 0.11.5 に合わせ、domain は LARA 版 Scala 3.11.0-RC1 nightly、sbt は 1.13.2 にする | 提案 |
 | [0002](0002-value-objects-and-either-in-stainless.md) | domain では stainless の Either・List を使い、境界で変換する | 承認 |
-| [0003](0003-decider-shape-in-stainless.md) | Decider は汎用 trait にせず、具象の object と補題で書く | 提案 |
+| [0003](0003-decider-shape-in-stainless.md) | Decider は汎用 trait にせず、具象の object と補題で書く | 承認 |
 
 ## 補足
 
