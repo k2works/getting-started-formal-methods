@@ -1,9 +1,9 @@
 ---
 type: Plan
 title: "Bolt 2 計画 - 単品・商品構成の値オブジェクト"
-description: "unit-product の単品マスタと商品構成を、不正な値を作れない値オブジェクトとして実装し、花束 1 つ（N 個）に必要な単品数量の計算を Stainless で証明するまでのステップ計画。Plan Approval 待ち。"
+description: "unit-product の単品マスタと商品構成を、不正な値を作れない値オブジェクトとして実装し、花束 1 つ（N 個）に必要な単品数量の計算を Stainless で証明するまでのステップ計画。2026-12-20 に Plan Approval 済み（仮定 A-4〜A-7 は暫定のとおり）。"
 tags: [plan, bolt, formal-methods, ai-dlc, value-object]
-status: draft
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T07:40:00Z }
 sources:
   - resource: learning_development_plan.md
@@ -61,52 +61,52 @@ sources:
 
 ### ステップ 1：スパイク — Stainless で `Either`・`List`・文字列をどう扱うか
 
-- [ ] `stainless.lang.Either`（`Left`・`Right`）と `stainless.collection.List` で、`from` と `requiredItems` の最小形が検証できるか、`domain` の中で試す
-- [ ] 規約の `scala.util.Either`・標準 `List` は Stainless の検証対象に使えるか（使えなければ、境界（`application`）で変換する方針にする）
-- [ ] 識別子と名前に `String` を使えるか。使いにくければ `ItemId(value: BigInt)` にして、名前は `Item` に持たせない（Bolt 2 では名前を省く）案を比べる
+- [x] `stainless.lang.Either`（`Left`・`Right`）と `stainless.collection.List` で、`from` と `requiredItems` の最小形が検証できるか、`domain` の中で試す
+- [x] 規約の `scala.util.Either`・標準 `List` は Stainless の検証対象に使えるか（使えなければ、境界（`application`）で変換する方針にする）
+- [x] 識別子と名前に `String` を使えるか。使いにくければ `ItemId(value: BigInt)` にして、名前は `Item` に持たせない（Bolt 2 では名前を省く）案を比べる
 - [ ] **[確認]** 結果を ADR `docs/adr/bouquet/0002-value-objects-and-either-in-stainless.md` に書き、承認を受ける。規約との違いは ADR 0001 の例外として扱う
 
 ### ステップ 2：Red — 値オブジェクトの例示テスト
 
-- [ ] `QuantitySpec`・`ShelfLifeDaysSpec`・`PurchaseUnitSpec`・`LeadTimeDaysSpec`：正の値は `Right`、0 と負の値は `Left`（`LeadTimeDays` は 0 が `Right`）。境界値（0・1・-1）を入れる
-- [ ] `ItemSpec`：すべての属性が正しければ `Right(Item)`、どれか 1 つが不正なら `Left`。BR-05 は型（`SupplierId` が 1 つ）で満たされるので、テストは「仕入先を 1 つ指定した Item が作れる」ことだけ確かめる
-- [ ] `CompositionSpec`：空の構成は `Left(EmptyComposition)`、同じ単品が 2 回出る構成は `Left(DuplicateItem)`、数量 0 は `Left(NonPositiveQuantity)`（仮定 A-4・A-5 に従う）
-- [ ] テスト名に要求 ID（INV-03・BR-04・BR-05）を入れ、コンパイルが通らない・失敗することを確かめる
+- [x] `QuantitySpec`・`ShelfLifeDaysSpec`・`PurchaseUnitSpec`・`LeadTimeDaysSpec`：正の値は `Right`、0 と負の値は `Left`（`LeadTimeDays` は 0 が `Right`）。境界値（0・1・-1）を入れる
+- [x] `ItemSpec`：すべての属性が正しければ `Right(Item)`、どれか 1 つが不正なら `Left`。BR-05 は型（`SupplierId` が 1 つ）で満たされるので、テストは「仕入先を 1 つ指定した Item が作れる」ことだけ確かめる
+- [x] `CompositionSpec`：空の構成は `Left(EmptyComposition)`、同じ単品が 2 回出る構成は `Left(DuplicateItem)`、数量 0 は `Left(NonPositiveQuantity)`（仮定 A-4・A-5 に従う）
+- [x] テスト名に要求 ID（INV-03・BR-04・BR-05）を入れ、コンパイルが通らない・失敗することを確かめる
 
 ### ステップ 3：Green — 値オブジェクトとエラーの ADT
 
-- [ ] `domain/src/main/scala/bouquet/product/` に値オブジェクト・`ProductError`・`Item`・`Composition` を最小実装する（ステップ 1 で決めた型を使う）
-- [ ] ステップ 2 のテストが緑になり、Stainless の検証（`sbt compile`）が通ることを確かめる
+- [x] `domain/src/main/scala/bouquet/product/` に値オブジェクト・`ProductError`・`Item`・`Composition` を最小実装する（ステップ 1 で決めた型を使う）
+- [x] ステップ 2 のテストが緑になり、Stainless の検証（`sbt compile`）が通ることを確かめる
 
 ### ステップ 4：Red — 必要数量の事後条件を先に書く
 
-- [ ] `requiredItems` の `ensuring`（長さ・各数量の積・各数量が正）を先に書き、本体を仮の値（構成をそのまま返す）にして、Stainless が Invalid（反例あり）を返すことを確かめる
-- [ ] 反例の出力を学習記録に残す
+- [x] `requiredItems` の `ensuring`（長さ・各数量の積・各数量が正）を先に書き、本体を仮の値（構成をそのまま返す）にして、Stainless が Invalid（反例あり）を返すことを確かめる
+- [x] 反例の出力を学習記録に残す
 
 ### ステップ 5：Green — 必要数量の計算
 
-- [ ] 再帰（または `map`）で実装し、Stainless が Valid になることを確かめる。再帰なら `decreases` を書く
-- [ ] 例示テスト：構成が（薔薇 3、かすみ草 1）で花束 2 個なら（6、2）。花束 1 個なら構成と同じ
-- [ ] 規約の `scala.util.Either`・標準 `List` との変換が必要なら、テスト側のヘルパーに置く（`domain` に置くと抽出で失敗するため）
+- [x] 再帰（または `map`）で実装し、Stainless が Valid になることを確かめる。再帰なら `decreases` を書く
+- [x] 例示テスト：構成が（薔薇 3、かすみ草 1）で花束 2 個なら（6、2）。花束 1 個なら構成と同じ
+- [x] 規約の `scala.util.Either`・標準 `List` との変換が必要なら、テスト側のヘルパーに置く（`domain` に置くと抽出で失敗するため）
 
 ### ステップ 6：性質ベーステスト
 
-- [ ] ScalaCheck の `Gen` を、ステップ 2 の `from` を通した値だけから作る（不正な値を直接生成しない）
-- [ ] 性質：任意の構成と花束数で、`requiredItems` の数量の総和が「構成の数量の総和 × 花束数」になる
-- [ ] 性質：`from` が `Right` を返す入力の集合と、`require` を満たす入力の集合が一致する（`from` と `require` の食い違いを検出する。仮説（1）の確認）
-- [ ] 生成する数量の範囲（例：1〜1000）を未検証範囲として記録する
+- [x] ScalaCheck の `Gen` を、ステップ 2 の `from` を通した値だけから作る（不正な値を直接生成しない）
+- [x] 性質：任意の構成と花束数で、`requiredItems` の数量の総和が「構成の数量の総和 × 花束数」になる
+- [x] 性質：`from` が `Right` を返す入力の集合と、`require` を満たす入力の集合が一致する（`from` と `require` の食い違いを検出する。仮説（1）の確認）
+- [x] 生成する数量の範囲（例：1〜1000）を未検証範囲として記録する
 
 ### ステップ 7：Refactor とフォーマット
 
-- [ ] 値オブジェクトの重複（正の `BigInt` を包む型が 3 つ）を、ユビキタス言語を保ったまま整理できるか検討する。型を分ける価値（取り違えの防止）を優先し、共通化は型の区別が保てる場合だけにする
-- [ ] `sbt scalafmtAll` を当て、`scalafmtCheckAll` が通ることを確かめる（構造変更として別コミット）
+- [x] 値オブジェクトの重複（正の `BigInt` を包む型が 3 つ）を、ユビキタス言語を保ったまま整理できるか検討する。型を分ける価値（取り違えの防止）を優先し、共通化は型の区別が保てる場合だけにする
+- [x] `sbt scalafmtAll` を当て、`scalafmtCheckAll` が通ることを確かめる（構造変更として別コミット）
 
 ### ステップ 8：ドキュメントの同期
 
-- [ ] `docs/design/bouquet/verification_requirements.md` に INV-03（Bolt 2 の範囲）の行を足す（検証対象・前提・結果・未検証範囲）
-- [ ] `docs/design/bouquet/` に `unit-product` のドメインモデル（用語・型の対応表）を書く。要件定義の用語（単品・商品構成・品質維持日数・購入単位・リードタイム・仕入先）との対応を示す
-- [ ] 学習記録 `docs/journal/bouquet/` に第 2 週分を書く
-- [ ] `docs/development/bouquet/index.md` の Bolt 2 の行を更新する
+- [x] `docs/design/bouquet/verification_requirements.md` に INV-03（Bolt 2 の範囲）の行を足す（検証対象・前提・結果・未検証範囲）
+- [x] `docs/design/bouquet/unit_product_domain_model.md` に `unit-product` のドメインモデル（用語・型の対応表）を書く。要件定義の用語（単品・商品構成・品質維持日数・購入単位・リードタイム・仕入先）との対応を示す
+- [x] 学習記録 `docs/journal/bouquet/` に第 2 週分を書く
+- [x] `docs/development/bouquet/index.md` の Bolt 2 の行を更新する
 
 ### ステップ 9：承認ゲートと終了報告
 
