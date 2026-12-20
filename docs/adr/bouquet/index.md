@@ -10,7 +10,7 @@ bouquet プロジェクトの ADR ドキュメントです。
 | [0002](0002-value-objects-and-either-in-stainless.md) | domain では stainless の Either・List を使い、境界で変換する | 承認 |
 | [0003](0003-decider-shape-in-stainless.md) | Decider は汎用 trait にせず、具象の object と補題で書く | 承認 |
 | [0004](0004-lot-inventory-in-stainless.md) | ロットは available と reserved を持ち、順序を仮定せずに引き当てる（evolve は全域関数） | 承認 |
-| [0005](0005-purchase-order-in-stainless.md) | 発注は発注時点の購入単位とリードタイムを持ち、不変条件を型の require で守る | 提案 |
+| [0005](0005-purchase-order-in-stainless.md) | 発注は発注時点の購入単位とリードタイムを持ち、不変条件を型の require で守る | 承認 |
 
 ## 補足
 
