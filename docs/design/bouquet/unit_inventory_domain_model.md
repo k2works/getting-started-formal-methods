@@ -1,7 +1,7 @@
 ---
 type: Design
 title: "unit-inventory のドメインモデル（ロット在庫と引当）"
-description: "在庫・ロット・引当の用語と Scala の型の対応、在庫の状態、decide・evolve の仕様、在庫推移の導出、仮定。Bolt 4 ステップ 2 の機能設計（承認待ち）。"
+description: "在庫・ロット・引当の用語と Scala の型の対応、在庫の状態、decide・evolve の仕様、在庫推移の導出、検証した性質と仮定。Bolt 4 で実装した範囲。"
 tags: [design, domain-model, unit-inventory, bolt-4, decider]
 status: draft
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T09:20:00Z }
@@ -13,7 +13,7 @@ sources:
 
 # unit-inventory のドメインモデル
 
-実装は `apps/bouquet/domain/src/main/scala/bouquet/inventory/`（ステップ 1 のスパイクで `Lot.scala` に `Lot`・`Pick`・`Allocation.allocate` がある。ステップ 3 以降で分け直す）。
+実装は `apps/bouquet/domain/src/main/scala/bouquet/inventory/`（`Lot.scala`：型、`Allocation.scala`：引当と総量の関数、`Inventory.scala`：コマンド・イベント・エラー、`InventoryDecider.scala`、`InventoryProperties.scala`：補題、`Projection.scala`：在庫推移）。
 
 ## 用語と型
 
@@ -52,7 +52,7 @@ available --> [*] : 品質維持期限を過ぎる（usableOn が偽になる）
 | `Allocate(orderId, shipDate, quantity)` | 出荷日に使えるロットの `available` の合計が `quantity` 以上 | `Right(List(StockAllocated(orderId, shipDate, picks)))`。`picks` の合計は `quantity`（先頭のロットから順に取る） |
 | `Allocate(...)` | 合計が足りない | `Left(InsufficientStock(orderId, shipDate, short))`。何も引かない（A-16） |
 
-`evolve`：`LotReceived` はロットを追加する。`StockAllocated` は、`picks` に従って各ロットの `available` を `reserved` へ移す。事前条件 `canApply` は、`LotReceived` は同じ `LotId` が無いこと、`StockAllocated` は `picks` が指すロットが存在し `available` が足りること。`decide` の事後条件が「返したイベントは順に適用できる」を保つ（ADR 0003 の形）。
+`evolve` は**全域関数**（ADR 0004）。`LotReceived` は、同じ `LotId` が無ければ期限の昇順の位置に挿入し、あれば何もしない。`StockAllocated` は、`picks` に従って、該当ロット（出荷日に使えるもの）の `available` を `reserved` へ移す（足りなければ利用可能の範囲だけ）。適用できないイベントは状態を変えない。そのため INV-01・06・07 は、`decide` が返したイベントに限らず、どんなイベントでも守られる。
 
 ## 在庫推移（INV-12）
 
@@ -60,24 +60,33 @@ available --> [*] : 品質維持期限を過ぎる（usableOn が偽になる）
 
 | 部品 | 意味 | 入力 |
 | :--- | :--- | :--- |
-| `currentStock` | 現在の在庫（`available + reserved` の合計。期限内か否かは問わず、`day` 時点で期限内のものだけを数える案はステップ 8 で決める） | `Stock` |
-| `plannedIn(day)` | `day` までに入荷予定日が来る数量 | `incoming`（日と数量。発注は Bolt 5） |
-| `plannedOut(day)` | `day` までの出荷日の受注の数量（商品構成から求めた単品の数量） | `outgoing`（出荷日と数量） |
-| `plannedExpiry(day)` | `day` までに期限を過ぎる在庫 | `Stock`（`expiresOn < day`） |
+| `totalOf(stock)` | 現在の在庫（`available + reserved` の合計。物理的にある数量） | `Stock` |
+| `plannedIn(day)` | `day` 以前に入荷予定日が来る数量 | `incoming`（日と数量。発注は Bolt 5） |
+| `plannedOut(day)` | `day` 以前に出荷日が来る数量。引当済の受注も含める（A-20） | `outgoing`（出荷日と数量） |
+| `plannedExpiry(day)` | `day` までに期限を過ぎる在庫の `available`（期限の翌日から廃棄対象。引当済は出荷で使うので含めない。A-20） | `Stock`（`expiresOn < day`） |
+
+1 日進めたときの漸化式（`projectionStep`）：翌日の予定在庫 = その日の予定在庫 + その日の入荷 − その日の出庫 − 期限の翌日が来た在庫。これを Stainless で証明した。
 
 予定在庫は負になりうる（A-19）。
 
-## 検証の予定
+## 検証した性質
 
-| 要求 ID | 内容 | 手段 |
-| :--- | :--- | :--- |
-| INV-01 | ロットの数量が負にならない | `Lot` の `require`、`evolve` の結果が `Lot` を作れること（Stainless） |
-| INV-06 | 使えないロットの列が引当で変わらない | `allocate` の事後条件（スパイクで Valid） |
-| INV-07 | 引当の前後で総量が変わらない | `allocate` の事後条件（スパイクで Valid） |
-| INV-12 | 予定在庫の恒等式 | ScalaCheck、通れば Stainless の補題 |
+| 補題・テスト | 要求 ID | 内容 | 手段 |
+| :--- | :--- | :--- | :--- |
+| `Lot` の `require` | INV-01 | 利用可能・引当済は負にならず、入荷日は期限以下 | 型の不変条件 |
+| `allocate` の事後条件 | INV-06・07 | 総量・件数が変わらず、引当数量の合計は要求どおりで、出荷日に使える利用可能数量はちょうど要求数量だけ減り、使えないロットの列は変わらない | Stainless |
+| `allocationKeepsTotal`・`allocationLeavesUnusableLots` | INV-07・06 | `StockAllocated` をどんな `picks` で適用しても、総量と使えないロットは変わらない | Stainless |
+| `replayAllocationsKeepsTotal` | INV-07 | 引当だけのイベント列を再生しても総量は変わらない | Stainless |
+| `receiveAddsLotTotal`・`allocateDecision` | INV-07 | 入荷は総量をロットの分だけ増やす。`Allocate` が `Right` なら `picks` の合計は要求数量で、足りているとき・足りないときの判断が一致 | Stainless |
+| `projectionStep`（と帰納の 3 補題） | INV-12 | 予定在庫の漸化式 | Stainless |
+| `InventoryPropertySpec` | INV-01・06・07・13 | 拒否を含むコマンド列で、非負・LotId 一意・選ばれたロットが使える・FEFO・総量 = 受け入れた入荷の合計・再生の一致・`evolve` の結果が `allocate` と一致 | ScalaCheck |
+| `ProjectionPropertySpec` | INV-12 | 予定在庫が、日ごとの畳み込みと一致 | ScalaCheck |
 
-## 未検証範囲（現時点）
+## 未検証範囲
 
-- FEFO（期限の近いロットから使う）は証明しない。テストで確かめる（ADR 0004）
+- FEFO（期限の近いロットから使う）は Stainless で証明していない。ScalaCheck で確かめる（ADR 0004）
+- `decide` の結果を `evolve` した状態が `allocate` の返すロットと一致することは、Stainless では未証明（LotId 重複なしの補題を試して打ち切り）。ScalaCheck で確かめる
 - 並行する引当（INV-10）、引当の取り消し、出荷による消費は Bolt 6
 - 発注・入荷の登録は Bolt 5。入荷予定は値として受けるだけ
+- 複数単品をまたぐ引当（`Composition.requiredItems` の各行を引く）は作っていない。受注との連携は Bolt 6 で決める
+- 仮定 A-20（出庫予定に引当済の受注を含め、廃棄予定は `available` だけ）は、実装時に置いた暫定。要件定義に根拠が無いので、確認を依頼する

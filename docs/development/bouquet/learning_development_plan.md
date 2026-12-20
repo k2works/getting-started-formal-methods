@@ -242,6 +242,8 @@ flowchart LR
 
 元の計画の `reserve` を、花束問題のロット（入荷日・品質維持期限つき）に合わせた形です。説明用のスケッチで、Stainless での検証は未実施です。第 6 週にここから始めます。
 
+> Bolt 4 の実装では、`Lot` に `available` と `reserved`（引当済）を持たせ、期限の昇順は証明の前提にせず、`evolve` は全域関数にした（[ADR 0004](../../adr/bouquet/0004-lot-inventory-in-stainless.md)）。以下は概念の説明として残す。
+
 ```scala
 import stainless.lang._
 import stainless.collection._
