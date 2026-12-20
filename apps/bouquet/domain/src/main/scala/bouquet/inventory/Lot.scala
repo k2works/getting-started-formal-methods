@@ -38,8 +38,7 @@ object Allocation:
       case Cons(l, t) => (if usableOn(l, shipDate) then l.available else BigInt(0)) + usableAvailable(t, shipDate)
   }.ensuring(_ >= 0)
 
-  def unusable(lots: List[Lot], shipDate: Day): List[Lot] =
-    lots.filter(l => !usableOn(l, shipDate))
+  def unusable(lots: List[Lot], shipDate: Day): List[Lot] = lots.filter(l => !usableOn(l, shipDate))
 
   def sumPicks(picks: List[Pick]): BigInt = {
     picks match
@@ -57,8 +56,8 @@ object Allocation:
           val (rest, picks) = allocate(ls, shipDate, need)
           (Cons(l, rest), picks)
         else
-          val take = if l.available >= need then need else l.available
-          val moved = Lot(l.id, l.item, l.available - take, l.reserved + take, l.arrivedOn, l.expiresOn)
+          val take          = if l.available >= need then need else l.available
+          val moved         = Lot(l.id, l.item, l.available - take, l.reserved + take, l.arrivedOn, l.expiresOn)
           val (rest, picks) = allocate(ls, shipDate, need - take)
           (Cons(moved, rest), Cons(Pick(l.id, Quantity(take)), picks))
   }.ensuring(res =>
