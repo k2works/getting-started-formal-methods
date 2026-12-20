@@ -1,0 +1,48 @@
+{
+  "name": "getting-started-formal-methods",
+  "version": "0.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "gulp spec",
+    "journal": "gulp journal:generate",
+    "docs:serve": "gulp mkdocs:serve",
+    "docs:stop": "gulp mkdocs:stop",
+    "docs:build": "gulp mkdocs:build",
+    "manual:build": "gulp manual:build",
+    "vault:encrypt": "gulp vault:encrypt",
+    "vault:decrypt": "gulp vault:decrypt",
+    "vault:view": "gulp vault:view",
+    "vault:rekey": "gulp vault:rekey",
+    "okf:check": "gulp okf:check",
+    "okf:viz": "gulp okf:viz",
+    "claude:yolo": "claude --enable-auto-mode",
+    "copilot:yolo": "copilot --allow-all-tools",
+    "codex:yolo": "codex --yolo",
+    "gemini:yolo": "gemini --yolo"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/k2works/getting-started-formal-methods.git"
+  },
+  "keywords": [
+    "ai",
+    "programming",
+    "learning"
+  ],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/k2works/getting-started-formal-methods/issues"
+  },
+  "homepage": "https://github.com/k2works/getting-started-formal-methods#readme",
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "gulp": "^5.0.0",
+    "marked": "^18.0.9",
+    "plantuml-encoder": "^1.4.0"
+  }
+}

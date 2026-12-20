@@ -1,0 +1,176 @@
+site_name: 形式手法入門 - 花束問題で学ぶ Scala × 形式手法
+site_description: 花束問題を題材に Scala・Stainless・TLA+・SPIN を学ぶ形式手法入門のプロジェクトドキュメント
+site_author: Project Team
+repo_url: https://github.com/k2works/getting-started-formal-methods
+repo_name: getting-started-formal-methods
+
+theme:
+  name: material
+  palette:
+    primary: indigo
+    accent: indigo
+  features:
+    - navigation.tabs
+    - toc.integrate
+    - search.suggest
+    - search.highlight
+
+extra_css:
+  - assets/css/extra.css
+
+markdown_extensions:
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+        - name: plantuml
+          class: plantuml
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed
+  - pymdownx.tasklist
+  - pymdownx.emoji
+  - admonition
+  - toc:
+      permalink: true
+  - plantuml_markdown:
+      server: !!python/object/apply:os.getenv
+        - PLANTUML_SERVER_URL
+        - http://www.plantuml.com/plantuml
+      format: svg
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - attr_list
+
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js
+  - assets/js/extra.js
+  # 数式（MathJax 3）。設定を先に読み込んでから MathJax 本体を読み込む
+  - assets/js/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+extra:
+  plantuml_url: http://www.plantuml.com/plantuml
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/k2works
+      name: GitHub Repository/getting-started-formal-methods
+
+plugins:
+  - search
+
+exclude_docs: |
+  wiki
+
+nav:
+  - Home: index.md
+  - 戦略:
+      - 概要: strategy/index.md
+  - 要件:
+      - 概要: requirements/index.md
+      - bouquet:
+          - 概要: requirements/bouquet/index.md
+  - 設計:
+      - 概要: design/index.md
+      - bouquet:
+          - 概要: design/bouquet/index.md
+  - 開発:
+      - 概要: development/index.md
+      - bouquet:
+          - 概要: development/bouquet/index.md
+          - 学習・開発計画: development/bouquet/learning_development_plan.md
+  - 運用:
+      - 概要: operation/index.md
+      - bouquet:
+          - 概要: operation/bouquet/index.md
+  - レビュー:
+      - 概要: review/index.md
+      - bouquet:
+          - 概要: review/bouquet/index.md
+  - ADR:
+      - 概要: adr/index.md
+      - bouquet:
+          - 概要: adr/bouquet/index.md
+  - ジャーナル:
+      - 概要: journal/index.md
+      - bouquet:
+          - 概要: journal/bouquet/index.md
+  - 記事:
+      - 概要: article/index.md
+  - リファレンス:
+      - 概要: reference/index.md
+      - よいソフトウェアとは: reference/よいソフトウェアとは.md
+      - ロジカルシンキング: reference/ロジカルシンキング.md
+      - メンタルモデル構築ガイド（汎用版）: reference/メンタルモデル構築ガイド_汎用版.md
+      - 開発ガイド: reference/開発ガイド.md
+      - 開発ガイド（AI-DLC 版）: reference/開発ガイド_AI-DLC版.md
+      - AI-DLC 導入ガイド: reference/AI-DLC導入ガイド.md
+      - AI-DLC 用語集: reference/AI-DLC用語集.md
+      - ドキュメント構成ガイド: reference/ドキュメント構成ガイド.md
+      - Living Documentation 導入ガイド: reference/LivingDocumentation導入ガイド.md
+      - アノテーション導入ガイド: reference/アノテーション導入ガイド.md
+      - ダイナミックキュレーション導入ガイド: reference/ダイナミックキュレーション導入ガイド.md
+      - ガイドツアー・サイトシーイング導入ガイド: reference/ガイドツアー・サイトシーイング導入ガイド.md
+      - JIG 導入ガイド: reference/JIG導入ガイド.md
+      - SchemaSpy 導入ガイド: reference/SchemaSpy導入ガイド.md
+      - OKF 導入ガイド（Open Knowledge Format v0.2）: reference/OKF導入ガイド_V0.2.md
+      - 経営戦略分析ガイド: reference/経営戦略分析ガイド.md
+      - ビジネスアーキテクチャ分析ガイド: reference/ビジネスアーキテクチャ分析ガイド.md
+      - 要件定義ガイド: reference/要件定義ガイド.md
+      - ユースケース作成ガイド: reference/ユースケース作成ガイド.md
+      - ユースケース作成ガイド（AI-DLC 版）: reference/ユースケース作成ガイド_AI-DLC版.md
+      - アーキテクチャ設計ガイド: reference/アーキテクチャ設計ガイド.md
+      - データモデル設計ガイド: reference/データモデル設計ガイド.md
+      - ドメインモデル設計ガイド: reference/ドメインモデル設計ガイド.md
+      - オブジェクト指向開発ガイド: reference/オブジェクト指向開発ガイド.md
+      - UI 設計ガイド: reference/UI設計ガイド.md
+      - テスト戦略ガイド: reference/テスト戦略ガイド.md
+      - 非機能要件定義ガイド: reference/非機能要件定義ガイド.md
+      - 運用要件定義ガイド: reference/運用要件定義ガイド.md
+      - インフラ設計ガイド: reference/インフラ設計ガイド.md
+      - コーディングとテストガイド: reference/コーディングとテストガイド.md
+      - コーディングとテストガイド（AI-DLC 版）: reference/コーディングとテストガイド_AI-DLC版.md
+      - BDD 導入ガイド: reference/BDD導入ガイド.md
+      - エクストリームプログラミング: reference/エクストリームプログラミング.md
+      - リリースガイド: reference/リリースガイド.md
+      - リリース・イテレーション計画ガイド: reference/リリース・イテレーション計画ガイド.md
+      - リリース・イテレーション計画ガイド（AI-DLC 版）: reference/リリース・イテレーション計画ガイド_AI-DLC版.md
+      - 環境変数管理ガイド: reference/環境変数管理ガイド.md
+      - 言語別開発ガイド: reference/言語別開発ガイド.md
+      - 関数型プログラミングガイド（Kotlin 編）: reference/関数型プログラミングガイド_Kotlin編.md
+      - 関数型プログラミングガイド（Rust 編）: reference/関数型プログラミングガイド_Rust編.md
+      - 関数型プログラミングガイド（Scala 編）: reference/関数型プログラミングガイド_Scala編.md
+      - 関数型プログラミングガイド（TypeScript 編）: reference/関数型プログラミングガイド_TypeScript編.md
+      - Java アプリケーション環境構築ガイド: reference/Javaアプリケーション環境構築ガイド.md
+      - Java アプリケーションデモ環境構築ガイド: reference/Javaアプリケーションデモ環境構築ガイド.md
+      - TypeScript アプリケーション環境構築ガイド: reference/TypeScriptアプリケーション環境構築ガイド.md
+      - 運用スクリプト作成ガイド: reference/運用スクリプト作成ガイド.md
+      - Codex CLI MCP アプリケーション開発フロー: reference/CodexCLIMCPアプリケーション開発フロー.md
+      - Codex CLI MCP サーバー設定手順: reference/CodexCLIMCPサーバー設定手順.md
+      - SonarQube ローカル環境セットアップ手順書: reference/SonarQubeローカル環境セットアップ手順書.md
+      - Vim 操作マニュアル: reference/Vim操作マニュアル.md
+      - 企業経営論: reference/企業経営論.md
+      - 運営管理: reference/運営管理.md
+  - テンプレート:
+      - 概要: template/index.md
+      - まずこれを読もうリスト: template/まずこれを読もうリスト.md
+      - ビジネスアーキテクチャ: template/ビジネスアーキテクチャ.md
+      - 要件定義: template/要件定義.md
+      - 完全形式のユースケース: template/完全形式のユースケース.md
+      - 設計: template/設計.md
+      - ADR: template/ADR.md
+      - インセプションデッキ: template/インセプションデッキ.md
+      - イテレーション計画: template/イテレーション計画.md
+      - イテレーション完了報告書: template/イテレーション完了報告書.md
+      - リリース計画: template/リリース計画.md
+      - リリース完了報告書: template/リリース完了報告書.md
+      - アプリケーション開発環境セットアップ手順書: template/アプリケーション開発環境セットアップ手順書.md
+      - 開発環境セットアップ手順書: template/開発環境セットアップ手順書.md
+      - AWS ステージング環境セットアップ手順書: template/AWSステージング環境セットアップ手順書.md
+      - AWS プロダクション環境セットアップ手順書: template/AWSプロダクション環境セットアップ手順書.md
+      - 企業分析: template/企業分析.md
+      - 事例分析: template/事例分析.md
+      - README: template/README.md
