@@ -1,9 +1,9 @@
 ---
 type: Report
 title: "Bolt 2 終了報告 - 単品・商品構成の値オブジェクト"
-description: "Bolt 2 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 3 以降への申し送り。承認ゲート確認前の下書き。"
+description: "Bolt 2 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 3 以降への申し送り。承認ゲート承認済み。"
 tags: [report, bolt-2, retrospective]
-status: draft
+status: final
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T08:00:00Z }
 sources:
   - resource: bolt_2_plan.md
@@ -19,9 +19,9 @@ sources:
 | :--- | :--- |
 | 不正な入力が `Left` になる | 達成（数量・品質維持日数・購入単位・リードタイム・単品・商品構成。例示テストと性質テスト） |
 | 必要数量の計算の事後条件が Stainless で Valid | 達成（行数・単品の並び・数量の総和。仮実装では INVALID と反例を確認） |
-| CI が緑 | PR 4 の最終チェックで確認する（下書き時点では未確認） |
+| CI が緑 | 達成（PR 4 の `bouquet-scala` が緑） |
 | CI が検証失敗で赤になる | 達成（ステップ 0） |
-| 承認ゲート（R-08） | 未実施 |
+| 承認ゲート（R-08） | 達成（2026-12-20、k2works が[レビュー記録](../review/bouquet/bolt_2_gate_review.md)の全項目を確認） |
 
 ## 仮説の答え
 

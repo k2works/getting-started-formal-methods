@@ -3,7 +3,7 @@ type: Review
 title: "Bolt 2 承認ゲート - 値オブジェクトと必要数量の証明レビュー"
 description: "from と require の役割分担、requiredItems の事後条件、Stainless が保証する範囲を、レビュー担当が自分の言葉で説明できるかを確かめるための記録。説明の下書きと確認項目。"
 tags: [review, bolt-2, stainless, approval-gate]
-status: draft
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T08:00:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_2_plan.md
@@ -43,12 +43,12 @@ def scale(lines: List[CompositionLine], bouquets: Quantity): List[CompositionLin
 
 ## 確認項目
 
-- [ ] `from` と `require` の役割分担を、「外部入力」と「プログラム内の生成」の違いで説明できる
-- [ ] `requiredItems` の事後条件を、「花束 n 個に必要な数量」という業務の言葉で説明できる
-- [ ] 証明が保証する範囲と、テスト・仮定でしか確かめていない範囲（A-4〜A-6、性質テストの範囲）の違いを説明できる
-- [ ] ADR 0002（stainless の `Either`・`List` を使い、境界で変換する）を了承できる
-- [ ] 仮定 A-4〜A-7 を、要件定義と照らして確かめた（2026-12-20 に暫定どおりで了承済み）
+- [x] `from` と `require` の役割分担を、「外部入力」と「プログラム内の生成」の違いで説明できる
+- [x] `requiredItems` の事後条件を、「花束 n 個に必要な数量」という業務の言葉で説明できる
+- [x] 証明が保証する範囲と、テスト・仮定でしか確かめていない範囲（A-4〜A-6、性質テストの範囲）の違いを説明できる
+- [x] ADR 0002（stainless の `Either`・`List` を使い、境界で変換する）を了承できる
+- [x] 仮定 A-4〜A-7 を、要件定義と照らして確かめた（2026-12-20 に暫定どおりで了承済み）
 
 ## 結果
 
-未実施（承認待ち）。
+承認（2026-12-20、k2works）。確認欄の全項目を k2works が確認した。

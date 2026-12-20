@@ -18,7 +18,7 @@ Bolt がイテレーションに当たります。Bolt はUnit（または依存
 | Bolt | 含める Unit | 計画 | 終了報告 | 週 | 状態 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Bolt 1 | `unit-order`（出荷日算出、ウォーキングスケルトン） | [bolt_1_plan.md](bolt_1_plan.md) | [bolt_1_report.md](bolt_1_report.md) | 1 | 完了 |
-| Bolt 2 | `unit-product` | [bolt_2_plan.md](bolt_2_plan.md) | [bolt_2_report.md](bolt_2_report.md)（下書き） | 2 | 承認ゲート待ち |
+| Bolt 2 | `unit-product` | [bolt_2_plan.md](bolt_2_plan.md) | [bolt_2_report.md](bolt_2_report.md) | 2 | 完了 |
 | Bolt 3 | `unit-order` | 未作成 | — | 3–4 | 未着手 |
 | Bolt 4 | `unit-inventory` | 未作成 | — | 5–6 | 未着手 |
 | Bolt 5 | `unit-purchase` | 未作成 | — | 7 | 未着手 |

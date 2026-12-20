@@ -3,7 +3,7 @@ type: ADR
 title: "ADR 0002 - ドメイン層では stainless の Either・List を使い、境界で変換する"
 description: "Stainless は scala.util.Either・標準 List を抽出できないので、domain では stainless.lang.Either・stainless.collection.List を使う。文字列は bigLength で扱えるが Bolt 2 では名前を持たない。"
 tags: [adr, scala, stainless, value-object, bolt-2]
-status: draft
+status: accepted
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T07:50:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_2_plan.md
@@ -16,7 +16,7 @@ sources:
 
 ## ステータス
 
-2026-12-20 提案（Bolt 2 ステップ 1 の承認ゲート）
+2026-12-20 提案、同日 k2works が承認（Bolt 2 ステップ 1 の承認ゲート）
 
 ## コンテキスト
 

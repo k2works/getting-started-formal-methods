@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 2 計画 - 単品・商品構成の値オブジェクト"
 description: "unit-product の単品マスタと商品構成を、不正な値を作れない値オブジェクトとして実装し、花束 1 つ（N 個）に必要な単品数量の計算を Stainless で証明するまでのステップ計画。2026-12-20 に Plan Approval 済み（仮定 A-4〜A-7 は暫定のとおり）。"
 tags: [plan, bolt, formal-methods, ai-dlc, value-object]
-status: approved
+status: done
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T07:40:00Z }
 sources:
   - resource: learning_development_plan.md
@@ -64,7 +64,7 @@ sources:
 - [x] `stainless.lang.Either`（`Left`・`Right`）と `stainless.collection.List` で、`from` と `requiredItems` の最小形が検証できるか、`domain` の中で試す
 - [x] 規約の `scala.util.Either`・標準 `List` は Stainless の検証対象に使えるか（使えなければ、境界（`application`）で変換する方針にする）
 - [x] 識別子と名前に `String` を使えるか。使いにくければ `ItemId(value: BigInt)` にして、名前は `Item` に持たせない（Bolt 2 では名前を省く）案を比べる
-- [ ] **[確認]** 結果を ADR `docs/adr/bouquet/0002-value-objects-and-either-in-stainless.md` に書き、承認を受ける。規約との違いは ADR 0001 の例外として扱う
+- [x] **[確認]** 結果を ADR `docs/adr/bouquet/0002-value-objects-and-either-in-stainless.md` に書き、承認を受ける。規約との違いは ADR 0001 の例外として扱う
 
 ### ステップ 2：Red — 値オブジェクトの例示テスト
 
@@ -110,9 +110,9 @@ sources:
 
 ### ステップ 9：承認ゲートと終了報告
 
-- [ ] **[確認]** レビュー：`from` と `require` の役割分担、事後条件の意味、Stainless が保証する範囲と保証しない範囲を、自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/bolt_2_gate_review.md`
-- [ ] Bolt 2 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 3 への申し送り（Decider の型に値オブジェクトをどう使うか、`application` モジュールの版）を決める
-- [ ] 学習・開発計画の進捗チェックリスト「第 2 週の成果物・学習記録をレビュー」にチェックを付ける
+- [x] **[確認]** レビュー：`from` と `require` の役割分担、事後条件の意味、Stainless が保証する範囲と保証しない範囲を、自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/bolt_2_gate_review.md`
+- [x] Bolt 2 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 3 への申し送り（Decider の型に値オブジェクトをどう使うか、`application` モジュールの版）を決める
+- [x] 学習・開発計画の進捗チェックリスト「第 2 週の成果物・学習記録をレビュー」にチェックを付ける
 
 ## 4. 新しく作るもの（Plan Approval の対象）
 

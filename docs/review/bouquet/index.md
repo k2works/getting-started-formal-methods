@@ -14,7 +14,7 @@ bouquet プロジェクトのレビュードキュメントです。
 | レビュー | 対象 | 状況 |
 | :--- | :--- | :--- |
 | [Bolt 1 承認ゲート](bolt_1_gate_review.md) | `shipDate` の証明（INV-02） | 承認済み |
-| [Bolt 2 承認ゲート](bolt_2_gate_review.md) | 値オブジェクトと `requiredItems` の証明（INV-03） | 承認待ち |
+| [Bolt 2 承認ゲート](bolt_2_gate_review.md) | 値オブジェクトと `requiredItems` の証明（INV-03） | 承認済み |
 
 ### 運用成果物
 
