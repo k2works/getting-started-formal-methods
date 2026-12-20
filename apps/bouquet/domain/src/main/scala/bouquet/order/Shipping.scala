@@ -18,5 +18,5 @@ object Shipping:
     * INV-02（出典 BR-02）: 出荷日は届け日の前日である。
     */
   def shipDate(delivery: DeliveryDate): ShipDate = {
-    ShipDate(Day(delivery.day.value - 1))
+    ShipDate(delivery.day)
   }.ensuring(res => res.day.value + 1 == delivery.day.value)
