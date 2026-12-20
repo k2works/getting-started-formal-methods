@@ -102,7 +102,7 @@ sources:
 ### ステップ 8：CI
 
 - [x] `.github/workflows/bouquet-scala.yml` を足す：JDK 21、sbt、z3 の用意、`sbt-stainless` の取得、`sbt scalafmtCheckAll test`、Stainless の検証
-- [ ] 検証を壊したブランチで CI が赤になることを 1 回確かめる（反例が CI で見える）。→ ローカルでは `sbt compile` が INVALID で失敗することを確かめた。CI 上での確認は未実施（Bolt 2 の最初に持ち越し）
+- [x] 検証を壊したブランチで CI が赤になることを 1 回確かめる（反例が CI で見える）。→ Bolt 2 のステップ 0 で確認した（PR 4）
 - [x] **[確認]** 新しいワークフローの追加と、外部からの jar・ソルバーの取得先を確認する
 
 ### ステップ 9：ドキュメントの同期
