@@ -76,17 +76,17 @@ sources:
 
 ### ステップ 1：スパイク — ロット在庫を Stainless でどう書くか
 
-- [ ] `Lot` の `require`（INV-01）と、`List[Lot]` を再帰で走査する最小の `allocate` を書き、`sbt compile` で Stainless が通るか確かめる
-- [ ] 引当済の持ち方（案 A：ロットに `available`・`reserved`、案 B：差し引き + 引当イベント）を、INV-07 の事後条件の書きやすさと証明の重さで比べる
-- [ ] ロットの並びの扱いを比べる：(a) 期限の昇順を前提条件にする、(b) 順序を仮定せず、引当の中で期限の早いものを選ぶ。証明が通るか、補題がいくつ要るかを記録する
-- [ ] 総量の関数（`totalOf(lots)`、`usableTotal(lots, day)`）の再帰が `decreases` なしで通るか確かめる
-- [ ] `application` モジュールが Bolt 4 で必要か判断する（Bolt 3 の申し送り：Bolt 7 まで必要が出なければ作らない）
+- [x] `Lot` の `require`（INV-01）と、`List[Lot]` を再帰で走査する最小の `allocate` を書き、`sbt compile` で Stainless が通るか確かめる
+- [x] 引当済の持ち方（案 A：ロットに `available`・`reserved`、案 B：差し引き + 引当イベント）を、INV-07 の事後条件の書きやすさと証明の重さで比べる
+- [x] ロットの並びの扱いを比べる：(a) 期限の昇順を前提条件にする、(b) 順序を仮定せず、引当の中で期限の早いものを選ぶ。証明が通るか、補題がいくつ要るかを記録する
+- [x] 総量の関数（`totalOf(lots)`、`usableTotal(lots, day)`）の再帰が `decreases` なしで通るか確かめる
+- [x] `application` モジュールが Bolt 4 で必要か判断する（Bolt 3 の申し送り：Bolt 7 まで必要が出なければ作らない）
 - [ ] **[確認]** 結果を ADR `docs/adr/bouquet/0004-lot-inventory-in-stainless.md` に書き、承認を受ける
 
 ### ステップ 2：機能設計 — ドメインモデルと仮定の確認
 
-- [ ] `docs/design/bouquet/unit_inventory_domain_model.md` に、要件定義の用語（在庫・ロット・入荷日・品質維持期限・引当・在庫推移）と型の対応表、在庫の状態遷移（ここでは「利用可能 → 引当済」まで。使用済・廃棄対象との対応）、Decider の型を書く
-- [ ] 仮定 A-13〜A-19（5 章）を一覧にして、回答を受ける
+- [x] `docs/design/bouquet/unit_inventory_domain_model.md` に、要件定義の用語（在庫・ロット・入荷日・品質維持期限・引当・在庫推移）と型の対応表、在庫の状態遷移（ここでは「利用可能 → 引当済」まで。使用済・廃棄対象との対応）、Decider の型を書く
+- [x] 仮定 A-13〜A-19（5 章）を一覧にして、回答を受ける
 - [ ] **[確認]** 機能設計と仮定への回答を承認してもらう（ここでコードを書き始める）
 
 ### ステップ 3：Red — INV-01・06・07 の事後条件を先に書く
