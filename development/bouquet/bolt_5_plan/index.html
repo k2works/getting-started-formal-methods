@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="unit-purchase の発注・入荷を Decider で実装し、INV-04（購入単位の倍数）・INV-05（入荷予定日 ≥ 発注日 + リードタイム）を Stainless で証明するまでのステップ計画。Plan Approval 待ち。">
+        <meta name="description" content="unit-purchase の発注・入荷を Decider で実装し、INV-04（購入単位の倍数）・INV-05（入荷予定日 ≥ 発注日 + リードタイム）を Stainless で証明するまでのステップ計画。2026-12-20 に Plan Approval 済み（仮定 A-21〜A-26 は暫定のとおり）。">
       
       
         <meta name="author" content="Project Team">
@@ -4662,13 +4662,13 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 倍数の表し方を比べる：(a) <code>quantity % unit == 0</code>、(b) <code>quantity = unit * k</code>（<code>k</code> を持つ）。証明の重さと、外部入力からの <code>from</code> の書きやすさを記録する</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 不変条件の置き場所を比べる：(a) <code>Item</code> を受ける述語 + <code>decide</code> の事後条件、(b) <code>PurchaseOrder</code> に <code>unit</code>・<code>leadTime</code> を持たせて <code>require</code>。<code>evolve</code> で保存されることの証明の書きやすさを記録する</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> Decider の形を決める：<code>evolve</code> を全域関数にする案（ADR 0004）と <code>canApply</code> の案（ADR 0003）を、状態遷移が 2 状態だけの Unit で比べる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> 結果を ADR <code>docs/adr/bouquet/0005-purchase-order-in-stainless.md</code> に書き、承認を受ける</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> 結果を ADR <code>docs/adr/bouquet/0005-purchase-order-in-stainless.md</code> に書き、承認を受ける</li>
 </ul>
 <h3 id="2">ステップ 2：機能設計 — ドメインモデルと仮定の確認<a class="headerlink" href="#2" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <code>docs/design/bouquet/unit_purchase_domain_model.md</code> に、要件定義の用語（発注・入荷・購入単位・リードタイム・入荷予定日・仕入先）と型の対応表、発注の状態遷移、Decider の型、Bolt 4 との受け渡し（<code>Incoming</code>・<code>ReceiveLot</code>）を書く</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 仮定 A-21〜A-26（5 章）を一覧にして、回答を受ける</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> 機能設計と仮定への回答を承認してもらう（ここでコードを書き始める）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> 機能設計と仮定への回答を承認してもらう（ここでコードを書き始める）</li>
 </ul>
 <h3 id="3red-inv-0405">ステップ 3：Red — INV-04・05 の事後条件を先に書く<a class="headerlink" href="#3red-inv-0405" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
@@ -4718,7 +4718,7 @@
 </ul>
 <h3 id="10">ステップ 10：承認ゲートと終了報告<a class="headerlink" href="#10" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> レビュー：<code>placeOrder</code> の事後条件が何を保証するか（倍数・リードタイム・過剰に拒否しないこと）、型・<code>require</code>・事後条件の分担、<code>evolve</code> が不変条件を保存する理由、分割入荷（未確定事項 9、Bolt 6）を自分の言葉で説明できるか（R-08）。記録は <code>docs/review/bouquet/bolt_5_gate_review.md</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> レビュー：<code>placeOrder</code> の事後条件が何を保証するか（倍数・リードタイム・過剰に拒否しないこと）、型・<code>require</code>・事後条件の分担、<code>evolve</code> が不変条件を保存する理由、分割入荷（未確定事項 9、Bolt 6）を自分の言葉で説明できるか（R-08）。記録は <code>docs/review/bouquet/bolt_5_gate_review.md</code></li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> Bolt 5 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 6 への申し送り（発注・入荷の状態遷移を TLA+ に渡す、L-02、分割入荷）を決める</li>
 </ul>
 <p>遅れた場合の削り方：第 7 週の終わりに進み具合を確かめ、遅れていればステップ 7 の結合テストと Stainless での導出関数の証明を削り（ScalaCheck のみ）、ステップ 6 の <code>evolve</code> の保存の証明は 1 手分にとどめる。これらは再承認が要る計画変更には当たりません。</p>

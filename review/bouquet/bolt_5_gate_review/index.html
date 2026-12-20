@@ -4561,15 +4561,15 @@
 </ul>
 <h2 id="_3">確認項目<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>placeOrder</code> の事後条件（受理 ⇔ INV-04・05、過剰に拒否しない）を説明できる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>PurchaseOrder</code> の <code>require</code> と事後条件の分担を説明できる。ADR 0005 を了承できる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>evolve</code> が不変条件を保つ理由（<code>copy</code> と <code>require</code>、<code>markReceived</code> の補題）を説明できる</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 分割入荷・入荷日のずれ（A-23）・L-02 が未検証で、Bolt 6 に残ることを理解した</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 機能設計（<code>unit_purchase_domain_model.md</code>）と仮定 A-21〜A-26 を、要件定義と照らして確かめた（計画の承認時に暫定どおりで了承済み）</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 実装を先に書いた逸脱（Red はテストでなく事後条件で確認）を評価した</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <code>placeOrder</code> の事後条件（受理 ⇔ INV-04・05、過剰に拒否しない）を説明できる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <code>PurchaseOrder</code> の <code>require</code> と事後条件の分担を説明できる。ADR 0005 を了承できる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <code>evolve</code> が不変条件を保つ理由（<code>copy</code> と <code>require</code>、<code>markReceived</code> の補題）を説明できる</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 分割入荷・入荷日のずれ（A-23）・L-02 が未検証で、Bolt 6 に残ることを理解した</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 機能設計（<code>unit_purchase_domain_model.md</code>）と仮定 A-21〜A-26 を、要件定義と照らして確かめた（計画の承認時に暫定どおりで了承済み）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 実装を先に書いた逸脱（Red はテストでなく事後条件で確認）を評価した</li>
 </ul>
 <h2 id="_4">結果<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
-<p>レビュー待ち。</p>
+<p>承認（2026-12-20、k2works。「マージ」「確定」）。確認欄の全項目と ADR 0005、実装を先に書いた逸脱の扱いを k2works が了承した。逸脱への対処（Red は事後条件でもよいとするルール改定）は Bolt 6 の計画で決める。</p>
 
 
 
