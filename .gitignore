@@ -115,3 +115,13 @@ apps/manual
 # Python
 __pycache__/
 *.pyc
+
+# sbt / Scala（apps/bouquet）
+apps/bouquet/**/target/
+apps/bouquet/.bsp/
+apps/bouquet/.metals/
+apps/bouquet/.bloop/
+# sbt-stainless は `npx gulp stainless:setup` で取得する（ADR 0001）
+apps/bouquet/project/lib/
+apps/bouquet/stainless/
+apps/bouquet/.stainless-cache/
