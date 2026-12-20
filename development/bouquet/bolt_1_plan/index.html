@@ -4619,7 +4619,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> Stainless の最新版（調査時点の公式ドキュメントでは 0.11.5、Java 21 以上、sbt 1.7.0 以上）が同梱する Scala 3 のバージョンを、リリースノートと stainless の examples リポジトリで確かめる</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> Scala 3.6.4 で <code>sbt-stainless</code> が動くか、小さな <code>ensuring</code> 1 つで試す。動かなければ <code>domain</code> モジュールだけ Stainless の版に合わせる（R-09）</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> z3 と cvc5 の版を決める（入手できなければ同梱の Princess で動くかを確かめる）</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> 結果を ADR <code>docs/adr/bouquet/0001-scala-and-stainless-versions.md</code> に書き、承認を受ける</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> 結果を ADR <code>docs/adr/bouquet/0001-scala-and-stainless-versions.md</code> に書き、承認を受ける</li>
 </ul>
 <h3 id="2-sbt">ステップ 2：構造 — sbt プロジェクトの骨組み（構造変更のコミット）<a class="headerlink" href="#2-sbt" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
@@ -4629,7 +4629,7 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <code>sbt-stainless</code> の jar（<code>project/lib/sbt-stainless.jar</code>）はコミットせず、取得スクリプト（<code>ops/scripts/</code> の Gulp タスク）で取ってくる。<code>.gitignore</code> に足す</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <code>flake.nix</code> に <code>scala</code> シェル（JDK 21、sbt、z3、cvc5、Metals）を足す。→ 既存の <code>ops/nix/environments/scala/shell.nix</code> に JDK 21・z3・cvc5 を足した</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 空のテストで <code>sbt test</code> が通ることを確かめてコミットする</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> ディレクトリ構成（計画 8 章の <code>apps/bouquet/domain/order/</code> を sbt の <code>domain/src/main/scala/bouquet/order/</code> に読み替える）を確認する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> ディレクトリ構成（計画 8 章の <code>apps/bouquet/domain/order/</code> を sbt の <code>domain/src/main/scala/bouquet/order/</code> に読み替える）を確認する</li>
 </ul>
 <h3 id="3red">ステップ 3：Red — 例示テスト<a class="headerlink" href="#3red" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
@@ -4664,8 +4664,8 @@
 <h3 id="8ci">ステップ 8：CI<a class="headerlink" href="#8ci" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <code>.github/workflows/bouquet-scala.yml</code> を足す：JDK 21、sbt、z3 の用意、<code>sbt-stainless</code> の取得、<code>sbt scalafmtCheckAll test</code>、Stainless の検証</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 検証を壊したブランチで CI が赤になることを 1 回確かめる（反例が CI で見える）。→ ローカルでは <code>sbt compile</code> が INVALID で失敗することを確かめた。CI 上での確認は未実施</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> 新しいワークフローの追加と、外部からの jar・ソルバーの取得先を確認する</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 検証を壊したブランチで CI が赤になることを 1 回確かめる（反例が CI で見える）。→ ローカルでは <code>sbt compile</code> が INVALID で失敗することを確かめた。CI 上での確認は未実施（Bolt 2 の最初に持ち越し）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> 新しいワークフローの追加と、外部からの jar・ソルバーの取得先を確認する</li>
 </ul>
 <h3 id="9">ステップ 9：ドキュメントの同期<a class="headerlink" href="#9" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
@@ -4676,9 +4676,9 @@
 </ul>
 <h3 id="10">ステップ 10：承認ゲートと終了報告<a class="headerlink" href="#10" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> レビュー：<code>require</code>・<code>ensuring</code> と日数モデルの前提を、自分の言葉で説明できるか（R-08）。記録は <code>docs/review/bouquet/</code></li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Bolt 1 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 2 以降の承認ゲートの密度を決める</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 学習・開発計画の進捗チェックリスト「第 1 週の成果物・学習記録をレビュー」にチェックを付ける</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> レビュー：<code>require</code>・<code>ensuring</code> と日数モデルの前提を、自分の言葉で説明できるか（R-08）。記録は <code>docs/review/bouquet/</code></li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> Bolt 1 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 2 以降の承認ゲートの密度を決める</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 学習・開発計画の進捗チェックリスト「第 1 週の成果物・学習記録をレビュー」にチェックを付ける</li>
 </ul>
 <h2 id="4-plan-approval">4. 新しく作るもの（Plan Approval の対象）<a class="headerlink" href="#4-plan-approval" title="Permanent link">&para;</a></h2>
 <p>CLAUDE.md の「確認必須」に当たるものを、この計画の承認でまとめて確認します。</p>
@@ -4717,7 +4717,7 @@
 <tr>
 <td style="text-align: left;">A-1</td>
 <td style="text-align: left;">出荷日は届け日の暦日の前日で、休業日による前倒しは無い（BR-02 をそのまま読む）</td>
-<td style="text-align: left;">ステップ 3 の前に要件定義で確かめる。休業日があれば Bolt 3 に回す</td>
+<td style="text-align: left;">ステップ 3 の前に要件定義で確かめる。休業日があれば Bolt 3 に回す → 2026-12-20 に k2works が了承</td>
 </tr>
 <tr>
 <td style="text-align: left;">A-2</td>
