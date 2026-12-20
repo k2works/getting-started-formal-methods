@@ -19,7 +19,7 @@ sources:
 | :--- | :--- |
 | `shipDate` が Stainless で証明される | 達成（INV-02、Valid、nativez3）。仮実装では INVALID と反例が出ることも確認 |
 | ScalaTest・scalafmt と一緒に GitHub Actions で回る | 達成（`bouquet-scala.yml`、PR 2 のチェックが緑） |
-| 検証を壊したときに CI が赤になる | CI 上では未確認。ローカルの `sbt compile` が INVALID で失敗することは確認済み |
+| 検証を壊したときに CI が赤になる | 達成（2026-12-20、Bolt 2 ステップ 0 で確認。PR 4 で `shipDate` を壊すと `postcondition` が INVALID になり、反例 `DeliveryDate(Day(0))` が CI のログに出て赤になった） |
 | 承認ゲート（R-08） | 達成（2026-12-20、k2works が[レビュー記録](../review/bouquet/bolt_1_gate_review.md)の全項目を確認） |
 
 ## 仮説の答え
@@ -36,7 +36,7 @@ sources:
 | sbt 1.10.11 | sbt 1.13.2 | 1.10.11 ではコンパイラブリッジを取得できなかった |
 | テストは `domain` の中 | `domain-test` モジュール | プラグインがテストのコードも抽出して失敗する |
 | `flake.nix` に scala シェルを足す | 既存の `ops/nix/environments/scala/shell.nix` に JDK 21・z3・cvc5 を追加 | 既にシェルがあった |
-| CI で検証を壊して赤を確認 | ローカルのみ | 時間を優先し、Bolt 2 の最初に回す |
+| CI で検証を壊して赤を確認 | Bolt 2 のステップ 0 で実施（赤を確認） | 時間を優先して持ち越した |
 
 ## ふりかえり
 

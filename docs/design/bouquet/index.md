@@ -16,7 +16,8 @@ bouquet プロジェクトの設計ドキュメントです。
 
 | ドキュメント | 概要 | 状況 |
 | :--- | :--- | :--- |
-| [要求 ID 一覧と検証状況](verification_requirements.md) | 不変条件ごとの検証対象・結果・未検証範囲 | 作成中（INV-02） |
+| [要求 ID 一覧と検証状況](verification_requirements.md) | 不変条件ごとの検証対象・結果・未検証範囲 | 作成中（INV-02・03） |
+| [unit-product のドメインモデル](unit_product_domain_model.md) | 単品・商品構成の用語と型の対応、不正な値を防ぐ層の分担 | 作成中 |
 
 ### モデル設計
 
