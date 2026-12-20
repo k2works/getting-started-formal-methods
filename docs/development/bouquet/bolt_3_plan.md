@@ -1,9 +1,9 @@
 ---
 type: Plan
 title: "Bolt 3 計画 - 受注の Decider"
-description: "unit-order の受注（注文の受付と出荷）を Decider（decide/evolve）で実装し、INV-02・03・09 を Stainless と ScalaCheck で確かめるまでのステップ計画。Plan Approval 待ち。"
+description: "unit-order の受注（注文の受付と出荷）を Decider（decide/evolve）で実装し、INV-02・03・09 を Stainless と ScalaCheck で確かめるまでのステップ計画。2026-12-20 に Plan Approval 済み（仮定 A-8〜A-12 は暫定のとおり）。"
 tags: [plan, bolt, formal-methods, ai-dlc, decider]
-status: draft
+status: in-progress
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T08:30:00Z }
 sources:
   - resource: learning_development_plan.md
