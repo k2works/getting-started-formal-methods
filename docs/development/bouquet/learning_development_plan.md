@@ -6,10 +6,10 @@ tags: [plan, formal-methods, ai-dlc]
 status: draft
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T06:40:00Z }
 sources:
-  - "Verified Commerce — Scala × 形式手法 学習プロジェクト計画書（元の学習計画）"
-  - "k2works/case-study-bouquet-ai-dlc: docs/requirements/bouquet/requirements_definition.md"
-  - "k2works/case-study-bouquet-ai-dlc: docs/strategy/inception_deck.md"
-  - "k2works/grokkingfp-excersice: docs/article/scala/、app/scala/（Scala のコーディングガイド）"
+  - resource: "Verified Commerce — Scala × 形式手法 学習プロジェクト計画書（元の学習計画、プロジェクトの共有ファイル）"
+  - resource: https://github.com/k2works/case-study-bouquet-ai-dlc/blob/main/docs/requirements/bouquet/requirements_definition.md
+  - resource: https://github.com/k2works/case-study-bouquet-ai-dlc/blob/main/docs/strategy/inception_deck.md
+  - resource: https://github.com/k2works/grokkingfp-excersice/tree/main/docs/article/scala
 ---
 
 # 学習・開発計画 - 花束問題で学ぶ Scala × 形式手法（AI-DLC 版）
