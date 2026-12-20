@@ -48,5 +48,5 @@ sources:
 
 - `domain` に依存するモジュールは、LARA 版以上の Scala が必要になる可能性がある。Bolt 3 で `application` を作る前に ADR を見直す
 - 値オブジェクトから `require` と `Either`（エラーの ADT）を入れる。Stainless で扱える型（`stainless.lang.Either`）と、規約の `scala.util.Either` の違いを最初に確かめる
-- 要件定義で出荷日の休業日の扱い（仮定 A-1）を確かめる
+- 出荷日の休業日の扱い（仮定 A-1：前倒しは無い）は 2026-12-20 に k2works が了承済み。変わったら Bolt 3 の機能設計で見直す
 - ゲートの密度（提案）: 環境・版の判断と、`require`・`ensuring` の意味はゲートで確認する。機械的な整形やテスト名の揃えは CI に任せる
