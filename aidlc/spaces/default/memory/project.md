@@ -12,13 +12,13 @@
 
 ## Walking Skeleton
 
-- Bolt 1 は出荷日算出（INV-02）だけを、Scala 3 + Stainless + MUnit + GitHub Actions の全段に通す。動いたらバージョンを ADR に固定する
+- Bolt 1 は出荷日算出（INV-02）だけを、Scala 3 + Stainless + ScalaTest + scalafmt + GitHub Actions の全段に通す。動いたらバージョンを ADR に固定する
 
 ## Testing Posture
 
 - ドメイン層は純粋関数と不変データだけで書き、副作用は application 層より外に置く
 - 証明できる性質は `require`・`ensuring` を先に書き、失敗（検証不能）を確かめてから実装する
-- TLA+・SPIN で見つけた反例は、ScalaCheck または MUnit のテストケースにして残す
+- TLA+・SPIN で見つけた反例は、ScalaTest（ScalaCheck の性質を含む）のテストケースにして残す
 
 ## Guard Policy
 
@@ -28,6 +28,10 @@
 
 ## Code Style
 
+- Scala のコーディングは k2works/grokkingfp-excersice のガイド（docs/article/scala/、app/scala/ の build.sbt・.scalafmt.conf）に準拠する。計画の 2.1 節に要点がある
+- scalafmt の設定は grokkingfp-excersice の `.scalafmt.conf` と同じにし、`scalafmtCheckAll` が通らないコードはマージしない
+- テストは ScalaTest + scalatestplus の ScalaCheck で書く
+- 例外・`null`・`var` を使わない。失敗は `Either` とエラーの ADT（`sealed trait`）で返す
 - 検証対象のコードは Stainless が扱える型（`BigInt`、`stainless.collection.List` など）で書く
 
 ## Forbidden

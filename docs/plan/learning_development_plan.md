@@ -9,6 +9,7 @@ sources:
   - "Verified Commerce — Scala × 形式手法 学習プロジェクト計画書（元の学習計画）"
   - "k2works/case-study-bouquet-ai-dlc: docs/requirements/bouquet/requirements_definition.md"
   - "k2works/case-study-bouquet-ai-dlc: docs/strategy/inception_deck.md"
+  - "k2works/grokkingfp-excersice: docs/article/scala/、app/scala/（Scala のコーディングガイド）"
 ---
 
 # 学習・開発計画 - 花束問題で学ぶ Scala × 形式手法（AI-DLC 版）
@@ -55,13 +56,38 @@ sources:
 | 実装の形式検証 | Stainless |
 | 設計のモデル検査 | TLA+ / TLC |
 | 並行処理のモデル検査 | SPIN / Promela |
-| テスト | ScalaCheck / MUnit |
-| 副作用管理 | Cats Effect |
+| テスト | ScalaTest / ScalaCheck（scalatestplus） |
+| 副作用管理・ストリーム | Cats Effect / fs2 |
 | API・永続化 | http4s / Doobie / PostgreSQL（拡張目標） |
 | 環境・CI | Docker Compose / GitHub Actions |
+| コーディング規約 | grokkingfp-excersice の Scala ガイド（2.1 節） |
 | 開発の進め方 | AI-DLC（aidlc-workflows）+ claude-code-booster のテンプレート（`aidlc/spaces/default/`） |
 
 Stainless は v0.11 系が出ています。Stainless が対応する Scala 3 のバージョンと sbt プラグインの組み合わせは、第 1 週のウォーキングスケルトンで確かめて固定し、ADR に残します。
+
+### 2.1 Scala のコーディング規約
+
+Scala のコーディングは [grokkingfp-excersice](https://github.com/k2works/grokkingfp-excersice) のガイド（`docs/article/scala/` の解説記事と `app/scala/` の構成）に準拠します。
+
+| 項目 | grokkingfp-excersice の基準 | 本プロジェクトでの扱い |
+| :--- | :--- | :--- |
+| Scala・sbt | Scala 3.6.4、sbt 1.10.11 | 既定はこれに合わせる。Stainless を有効にする `modules/domain` だけは、Stainless が対応する Scala 3 のバージョンを使う場合がある（第 1 週に ADR で決める） |
+| コンパイラオプション | `-unchecked -deprecation -explain` | 全モジュールに付ける |
+| フォーマッタ | scalafmt 3.9.4（`runner.dialect = scala3`、`maxColumn = 120`、`align.preset = most`、`rewrite.rules = [RedundantParens, SortImports, PreferCurlyFors]` ほか） | `.scalafmt.conf` をそのまま写し、CI で `scalafmtCheckAll` を回す |
+| テスト | ScalaTest 3.2.19 + scalatestplus の ScalaCheck | MUnit ではなくこちらを使う。性質ベーステストは `ScalaCheckPropertyChecks` で書く |
+| 副作用 | cats-effect 3.6.0、fs2 3.11.0 | application 層より外で使う |
+| 開発環境 | `nix develop .#scala`（JDK 21、sbt、Scala 3、Metals） | 同じ flake を使う |
+
+書き方の原則（ガイドの各 Part のキーポイント）:
+
+- **純粋関数と参照透過性**（Part I）: ドメイン層の関数は同じ入力に同じ出力を返し、副作用を持たない。これは Stainless で検証できる条件でもある
+- **イミュータブルデータと高階関数**（Part II）: `var` と可変コレクションを使わず、`map`・`filter`・`foldLeft`・`flatMap`・`for` 内包表記で組み立てる
+- **Option・Either と ADT**（Part III）: 例外と `null` を使わず、失敗は `Either[エラーの ADT, A]` で返す。ドメインの型は `case class`（直積型）と `sealed trait`・`enum`（直和型）で表し、パターンマッチは網羅させる
+- **IO で副作用を記述する**（Part IV）: 入出力・時刻・乱数は `IO` に包み、純粋な計算と分ける
+- **並行処理は Ref・Fiber・parSequence**（Part V）: 共有状態は `Ref[IO, A]` に置く。SPIN で検査した排他の設計を、この形で実装する
+- **外部依存は trait で抽象化し、Resource で管理する**（Part VI）: Event Store や DB は `DataAccess` のような trait にし、テストではスタブに差し替える。不変条件はプロパティベーステストで確かめる
+
+Stainless で検証するコードは、Stainless が扱える型（`BigInt`、`stainless.collection.List`、`stainless.lang.Option`・`Either` など）で書きます。考え方は上の原則と同じで、標準ライブラリの型を Stainless の型に置き換えるだけです。
 
 ## 3. AI-DLC での進め方
 
@@ -114,7 +140,7 @@ flowchart LR
 
 | Bolt | 含める Unit | 完了条件 | 確かめたい仮説 |
 | :--- | :--- | :--- | :--- |
-| Bolt 1（ウォーキングスケルトン） | `unit-order` の出荷日算出だけ | `shipDate` が Stainless で証明され、MUnit と一緒に GitHub Actions で回る | Scala 3 + Stainless + sbt + CI の組み合わせが動き、AI の出力品質でゲート密度を決められる |
+| Bolt 1（ウォーキングスケルトン） | `unit-order` の出荷日算出だけ | `shipDate` が Stainless で証明され、ScalaTest・scalafmt と一緒に GitHub Actions で回る | Scala 3 + Stainless + sbt + CI の組み合わせが動き、AI の出力品質でゲート密度を決められる |
 | Bolt 2 | `unit-product` | 値オブジェクトと商品構成が不正な値を作れない | 型で不正な状態を減らせる範囲がわかる |
 | Bolt 3 | `unit-order` | Decider で受注の decide/evolve が動き、INV-02・03・09 を満たす | Decider の形が Stainless の検証対象として扱える |
 | Bolt 4 | `unit-inventory` | 引当と在庫推移が INV-01・06・07・12 を満たす（証明またはテスト） | ロット単位の在庫を Stainless で扱える大きさに保てる |
@@ -128,18 +154,18 @@ flowchart LR
 
 | 週 | 工数 | 学習テーマ | Bolt・Unit | 成果物 | 主な要求 ID |
 | ---: | ---: | :--- | :--- | :--- | :--- |
-| 1 | 7h | Scala 3、case class、enum、Either、Stainless・CI の試行、AI-DLC の Inception | Bolt 1 | 要求 ID 一覧、Unit 分解の承認、出荷日算出の証明、CI | INV-02 |
-| 2 | 7h | 純粋関数、不変データ、関数合成 | Bolt 2 | 単品・商品構成・数量・日付の値オブジェクト、花束 1 つに必要な単品数量の計算 | INV-03 |
-| 3 | 7h | Functional DDD、値オブジェクト、集約 | Bolt 3 | 受注集約（1 受注 = 1 届け先 = 1 商品） | INV-03 |
+| 1 | 7h | Scala 3 の基本構文、純粋関数（Grokking 第 1・2 章）、Stainless・CI の試行、AI-DLC の Inception | Bolt 1 | 要求 ID 一覧、Unit 分解の承認、出荷日算出の証明、CI | INV-02 |
+| 2 | 7h | イミュータブルデータ、高階関数、flatMap・for 内包表記（第 3〜5 章） | Bolt 2 | 単品・商品構成・数量・日付の値オブジェクト、花束 1 つに必要な単品数量の計算 | INV-03 |
+| 3 | 7h | Option・Either・ADT（第 6・7 章）、Functional DDD、値オブジェクト、集約 | Bolt 3 | 受注集約（1 受注 = 1 届け先 = 1 商品） | INV-03 |
 | 4 | 7h | Decider、Command、Event、State | Bolt 3 | 受注の decide/evolve、イベント定義 | INV-09 |
 | 5 | 7h | ScalaCheck、Generator、Shrinking | Bolt 4 | 在庫推移の導出と性質ベーステスト | INV-12・13 |
 | 6 | 7h | Stainless、require、ensuring、SMT | Bolt 4 | ロット引当（期限切れを使わない、総量を保存する）の証明 | INV-01・06・07 |
 | 7 | 7h | Stainless、補題、不変条件の保存 | Bolt 5 | 発注数量・入荷予定日の証明、decide/evolve が不変条件を保存する補題 | INV-04・05 |
 | 8 | 7h | TLA+、TLC、Safety、Liveness | Bolt 6 | 受注 → 出荷・発注 → 入荷・届け日変更のモデル、未確定事項 3・5 の比較 | INV-08・09・11・L-01・L-02 |
 | 9 | 7h | SPIN、Promela、排他制御 | Bolt 6 | 新規受注と届け日変更が同じロットを引き当てる反例と修正 | INV-10・15 |
-| 10 | 7h | Event Sourcing、CQRS、楽観的排他 | Bolt 7 | インメモリ Event Store、在庫推移の Read Model、バージョンによる排他 | INV-13・14 |
-| 11 | 7h | Cats Effect、http4s、Doobie | Bolt 7（拡張） | 受注・在庫推移の API と DB の試作 | — |
-| 12 | 7h | CI、障害テスト、検証結果の整理 | Bolt 7 | 完成プロトタイプ、検証報告書、ふりかえり | 全件 |
+| 10 | 7h | Event Sourcing、CQRS、楽観的排他、IO と fs2 Stream（第 8・9 章） | Bolt 7 | インメモリ Event Store、在庫推移の Read Model、バージョンによる排他 | INV-13・14 |
+| 11 | 7h | Ref・Fiber・parSequence（第 10 章）、Resource・DataAccess の抽象化（第 11 章）、http4s、Doobie | Bolt 7（拡張） | 受注・在庫推移の API と DB の試作 | — |
+| 12 | 7h | CI、スタブとプロパティベーステスト（第 12 章）、障害テスト、検証結果の整理 | Bolt 7 | 完成プロトタイプ、検証報告書、ふりかえり | 全件 |
 
 ### 進捗チェックリスト
 
@@ -160,7 +186,7 @@ flowchart LR
 
 | 時期 | 完了条件 |
 | :--- | :--- |
-| 第 1 週 | ウォーキングスケルトン（Scala 3 + Stainless + MUnit + CI）が動き、バージョンを ADR に固定した |
+| 第 1 週 | ウォーキングスケルトン（Scala 3 + Stainless + ScalaTest + scalafmt + CI）が動き、バージョンを ADR に固定した |
 | 第 4 週 | 純粋関数による商品・受注のモデルが Decider として動く |
 | 第 7 週 | 在庫引当と発注の主要な検証条件が証明される |
 | 第 9 週 | モデル検査で二重引当の反例を再現し、修正後に再検査する |
@@ -255,15 +281,27 @@ trait Decider[S, C, E, Err] {
 }
 
 // 受注の例（unit-order）
-enum OrderCommand:
-  case PlaceOrder(orderId: OrderId, product: ProductId, destination: Destination, deliveryDate: Day, message: String)
-  case ChangeDeliveryDate(orderId: OrderId, newDate: Day)
-  case Ship(orderId: OrderId)
+sealed trait OrderCommand
+object OrderCommand {
+  case class PlaceOrder(orderId: OrderId, product: ProductId, destination: Destination, deliveryDate: Day, message: String)
+      extends OrderCommand
+  case class ChangeDeliveryDate(orderId: OrderId, newDate: Day) extends OrderCommand
+  case class Ship(orderId: OrderId)                             extends OrderCommand
+}
 
-enum OrderEvent:
-  case OrderPlaced(orderId: OrderId, product: ProductId, deliveryDate: Day, shipDate: Day)
-  case DeliveryDateChanged(orderId: OrderId, newDate: Day, newShipDate: Day)
-  case OrderShipped(orderId: OrderId)
+sealed trait OrderEvent
+object OrderEvent {
+  case class OrderPlaced(orderId: OrderId, product: ProductId, deliveryDate: Day, shipDate: Day) extends OrderEvent
+  case class DeliveryDateChanged(orderId: OrderId, newDate: Day, newShipDate: Day)              extends OrderEvent
+  case class OrderShipped(orderId: OrderId)                                                    extends OrderEvent
+}
+
+// 失敗は例外ではなく ADT で返す（Grokking 第 7 章）
+sealed trait OrderError
+object OrderError {
+  case class AlreadyShipped(orderId: OrderId)              extends OrderError
+  case class InsufficientStock(orderId: OrderId, on: Day) extends OrderError
+}
 ```
 
 実際の検証対象には、Stainless が扱える型とコレクションを使います。`evolve` には、適用できるイベントの条件（例：出荷済の受注に `DeliveryDateChanged` は来ない）を事前条件として書きます。
@@ -318,7 +356,8 @@ getting-started-formal-methods/
 
 | 教材 | 対象週 |
 | :--- | :--- |
-| Functional Programming in Scala, Second Edition | 1–2 |
+| Grokking Functional Programming（Michał Płachta）と [grokkingfp-excersice の Scala 解説](https://github.com/k2works/grokkingfp-excersice/tree/main/docs/article/scala) | 1–4・10–12（コーディング規約の正本） |
+| Functional Programming in Scala, Second Edition | 1–2（補助） |
 | Domain Modeling Made Functional（Scott Wlaschin） | 3–4 |
 | Practical TLA+（Hillel Wayne） | 8 |
 | SPIN モデル検査 | 9 |
@@ -350,6 +389,7 @@ AI-DLC のリスク台帳として扱い、Bolt のふりかえりで見直し�
 | R-06 | インフラに時間を取られる | インメモリを基本とし、API・DB は拡張目標とする |
 | R-07 | 要件定義の未確定事項で設計が止まる | 形式モデルで選択肢を比べ、決まるまでは仮の選択を ADR に書いて進める |
 | R-08 | AI が生成した証明・モデルを理解しないまま通す | 承認ゲートで、事前条件・事後条件・不変式を自分の言葉で説明できるまでマージしない |
+| R-09 | grokkingfp-excersice の Scala 3.6.4 と、Stainless が対応する Scala のバージョンが合わない | 第 1 週に確かめ、合わなければ `modules/domain` だけ Stainless の版に合わせる。他のモジュールは 3.6.4 のままにし、ADR に残す |
 
 ## 11. 完了条件
 
@@ -379,7 +419,7 @@ AI-DLC のリスク台帳として扱い、Bolt のふりかえりで見直し�
 2. Scala の型で不正な状態を減らす
 3. TLA+・SPIN で設計を検証する
 4. Stainless で純粋な実装の正当性を検証する
-5. ScalaCheck・MUnit で実装をテストする（TDD の三原則は変えない）
+5. ScalaTest・ScalaCheck で実装をテストする（TDD の三原則は変えない）
 6. 結合テストで外部システムとの接続を確認する
 7. 各承認ゲートで、人が仕様（事前条件・不変式・モデル）を理解して承認する
 
