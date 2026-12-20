@@ -181,8 +181,8 @@ flowchart LR
 
 - [x] 第 1 週の成果物・学習記録をレビュー（Bolt 1 の承認ゲート）
 - [x] 第 2 週の成果物・学習記録をレビュー（Bolt 2 の承認ゲート）
-- [ ] 第 3 週の成果物・学習記録をレビュー
-- [ ] 第 4 週の成果物・学習記録をレビュー
+- [x] 第 3 週の成果物・学習記録をレビュー（Bolt 3 の承認ゲート）
+- [x] 第 4 週の成果物・学習記録をレビュー（Bolt 3 の承認ゲート）
 - [ ] 第 5 週の成果物・学習記録をレビュー
 - [ ] 第 6 週の成果物・学習記録をレビュー
 - [ ] 第 7 週の成果物・学習記録をレビュー
@@ -282,6 +282,8 @@ def allocate(lots: List[Lot], shipDate: BigInt, need: BigInt): List[Lot] = {
 - 「引当済」をどう持つか（ロットから差し引くか、引当イベントとして持つか）は、Bolt 4 の機能設計（3.1）で決めます
 
 ### 7.1 Decider の基本形
+
+> Bolt 3 の実装では、汎用 `trait Decider` ではなく具象の `object OrderDecider` にした（`evolve` の事前条件と trait が Stainless で両立しないため。[ADR 0003](../../adr/bouquet/0003-decider-shape-in-stainless.md)）。`Destination` は識別子（`DestinationId`）、コマンドは `PlaceOrder` と `Ship` で、`ChangeDeliveryDate` は Bolt 6。以下は概念の説明として残す。
 
 ```scala
 // 概念上のインターフェース
