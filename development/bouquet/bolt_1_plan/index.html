@@ -4664,7 +4664,7 @@
 <h3 id="8ci">ステップ 8：CI<a class="headerlink" href="#8ci" title="Permanent link">&para;</a></h3>
 <ul class="task-list">
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <code>.github/workflows/bouquet-scala.yml</code> を足す：JDK 21、sbt、z3 の用意、<code>sbt-stainless</code> の取得、<code>sbt scalafmtCheckAll test</code>、Stainless の検証</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 検証を壊したブランチで CI が赤になることを 1 回確かめる（反例が CI で見える）。→ ローカルでは <code>sbt compile</code> が INVALID で失敗することを確かめた。CI 上での確認は未実施（Bolt 2 の最初に持ち越し）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 検証を壊したブランチで CI が赤になることを 1 回確かめる（反例が CI で見える）。→ Bolt 2 のステップ 0 で確認した（PR 4）</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>[確認]</strong> 新しいワークフローの追加と、外部からの jar・ソルバーの取得先を確認する</li>
 </ul>
 <h3 id="9">ステップ 9：ドキュメントの同期<a class="headerlink" href="#9" title="Permanent link">&para;</a></h3>

@@ -4563,6 +4563,16 @@
 <td style="text-align: left;">日数モデルと暦（<code>LocalDate</code>）の一致は証明ではなく性質ベーステスト（1900〜2200 年）でだけ確かめた</td>
 <td style="text-align: left;">1</td>
 </tr>
+<tr>
+<td style="text-align: left;">INV-03（数量が正である範囲）</td>
+<td style="text-align: left;"><code>bouquet.product.Quantity</code>、<code>Composition.requiredItems</code>（<code>apps/bouquet/domain</code>）</td>
+<td style="text-align: left;">型（<code>require</code> と <code>from</code> の <code>Either</code>）、Stainless 0.11.5（事後条件：行数・単品の並び・数量の総和 = 構成の総和 × 花束数）、ScalaCheck</td>
+<td style="text-align: left;">数量は <code>BigInt</code>。構成は空でなく単品の重複が無い（仮定 A-4・A-5）。数値の上限は設けない（A-6）</td>
+<td style="text-align: left;">Valid（nativez3）。例示テスト・性質テスト緑</td>
+<td style="text-align: left;">仮実装（構成をそのまま返す）で 1 件（花束 2 個・数量 1 の 1 行）</td>
+<td style="text-align: left;">「1 受注 = 1 届け先 = 1 商品」は受注の構造なので Bolt 3。性質テストは数量 1〜1000・行数 1〜8・花束数 1〜100 の範囲だけ</td>
+<td style="text-align: left;">2</td>
+</tr>
 </tbody>
 </table>
 <p>その他の ID は未着手です。</p>

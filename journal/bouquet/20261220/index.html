@@ -4568,6 +4568,15 @@
 <li>承認ゲート（ステップ 10）で、事前条件・事後条件と日数モデルの前提を自分の言葉で説明する</li>
 <li>Bolt 2 では <code>require</code> を使う性質（値オブジェクトの制約）に進む</li>
 </ul>
+<h2 id="bolt-2-2-unit-product">Bolt 2（第 2 週）：unit-product<a class="headerlink" href="#bolt-2-2-unit-product" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>持ち越しの CI 確認</strong>: <code>shipDate</code> を壊すと CI が赤になり、<code>postcondition</code> INVALID と反例 <code>DeliveryDate(Day(0))</code> が見えた。revert して戻した</li>
+<li><strong>スパイク</strong>: <code>scala.util.Either</code> と標準 <code>List</code> は Stainless が抽出できない。<code>stainless.lang.Either</code>・<code>stainless.collection.List</code> に替える。<code>String.length</code> も不可で <code>bigLength()</code>（ADR 0002）</li>
+<li><strong>Red</strong>: 例示テストは <code>Not found: ItemId</code> で失敗。事後条件は、本体が <code>lines</code> を返すだけだと INVALID で反例（花束 2 個、数量 1 の 1 行）が出た</li>
+<li><strong>Green</strong>: <code>scale</code> の再帰で、行数・単品の並び・数量の総和（構成の総和 × 花束数）が Valid になった。非線形の積も nativez3 が通した。補題は要らなかった</li>
+<li><strong>気づき</strong>: 「各数量が正」は証明せず、<code>Quantity</code> の <code>require</code> が肩代わりする。型で守れる性質は事後条件に書かなくてよい</li>
+<li><strong>気づき</strong>: <code>from</code> を通さずに <code>Quantity(0)</code> と書いても Scala のコンパイルは通るが、Stainless の検証で落ちる。実行時は例外になるので、外部入力は必ず <code>from</code> を通す</li>
+</ul>
 
 
 

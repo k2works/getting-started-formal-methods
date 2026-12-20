@@ -4557,7 +4557,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">検証を壊したときに CI が赤になる</td>
-<td style="text-align: left;">CI 上では未確認。ローカルの <code>sbt compile</code> が INVALID で失敗することは確認済み</td>
+<td style="text-align: left;">達成（2026-12-20、Bolt 2 ステップ 0 で確認。PR 4 で <code>shipDate</code> を壊すと <code>postcondition</code> が INVALID になり、反例 <code>DeliveryDate(Day(0))</code> が CI のログに出て赤になった）</td>
 </tr>
 <tr>
 <td style="text-align: left;">承認ゲート（R-08）</td>
@@ -4600,8 +4600,8 @@
 </tr>
 <tr>
 <td style="text-align: left;">CI で検証を壊して赤を確認</td>
-<td style="text-align: left;">ローカルのみ</td>
-<td style="text-align: left;">時間を優先し、Bolt 2 の最初に回す</td>
+<td style="text-align: left;">Bolt 2 のステップ 0 で実施（赤を確認）</td>
+<td style="text-align: left;">時間を優先して持ち越した</td>
 </tr>
 </tbody>
 </table>
