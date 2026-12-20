@@ -1,9 +1,9 @@
 ---
 type: Report
 title: "Bolt 4 終了報告 - ロット在庫と引当"
-description: "Bolt 4 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 5 以降への申し送り。承認ゲート承認待ち。"
+description: "Bolt 4 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 5 以降への申し送り。承認ゲート承認済み。"
 tags: [report, bolt-4, retrospective]
-status: draft
+status: final
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T10:05:00Z }
 sources:
   - resource: bolt_4_plan.md
@@ -20,8 +20,8 @@ sources:
 | 入荷と引当の `decide`・`evolve` が動く | 達成（例示テスト 9 件、性質テスト 8 件、在庫推移のテスト 3 件。全体で 57 件緑） |
 | INV-01・06・07 が Stainless で Valid | 達成（`allocate` の事後条件、`InventoryProperties`。全体 229 件 Valid、unknown 0） |
 | INV-12 が ScalaCheck で確かめられ、証明できた範囲は補題として記録 | 達成（漸化式は Stainless で Valid、畳み込みとの一致は ScalaCheck） |
-| CI が緑 | 最終コミットの結果は PR 6 を確認する（ローカルの `scalafmtCheckAll compile test` は緑） |
-| 承認ゲート（R-08） | 未（[レビュー記録](../../review/bouquet/bolt_4_gate_review.md)の確認待ち） |
+| CI が緑 | 達成（PR 6 の `bouquet-scala` が緑） |
+| 承認ゲート（R-08） | 達成（2026-12-20、k2works が[レビュー記録](../../review/bouquet/bolt_4_gate_review.md)の全項目と A-20 を了承） |
 
 ## 仮説の答え
 

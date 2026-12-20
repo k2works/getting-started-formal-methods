@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 4 計画 - ロット単位の在庫と引当"
 description: "unit-inventory のロット単位の在庫・引当・在庫推移を Decider と純粋関数で実装し、INV-01・06・07・12 を Stainless と ScalaCheck で確かめるまでのステップ計画。2026-12-20 に Plan Approval 済み（仮定 A-13〜A-19 は暫定のとおり）。"
 tags: [plan, bolt, formal-methods, ai-dlc, inventory]
-status: active
+status: done
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T08:40:00Z }
 sources:
   - resource: learning_development_plan.md
@@ -168,9 +168,9 @@ sources:
 
 ### ステップ 14：承認ゲートと終了報告
 
-- [ ] **[確認]** レビュー：`allocate` の事後条件が何を保証するか（総量保存・期限切れ不使用・非負）と、型の不変条件との分担、INV-12 のうち Stainless が保証する範囲と ScalaCheck の生成範囲、並行する引当（INV-10、Bolt 6 に残す）を、自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/bolt_4_gate_review.md`
-- [x] Bolt 4 の終了報告（下書き。ゲート承認後に確定）（ふりかえりを含む）を書き、仮説の答えと Bolt 5 への申し送り（入荷予定の受け渡し、`ReceiveLot` との接続）を決める
-- [ ] 学習・開発計画の進捗チェックリスト「第 5 週」「第 6 週」にチェックを付ける（ゲート承認後）
+- [x] **[確認]** レビュー：`allocate` の事後条件が何を保証するか（総量保存・期限切れ不使用・非負）と、型の不変条件との分担、INV-12 のうち Stainless が保証する範囲と ScalaCheck の生成範囲、並行する引当（INV-10、Bolt 6 に残す）を、自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/bolt_4_gate_review.md`
+- [x] Bolt 4 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 5 への申し送り（入荷予定の受け渡し、`ReceiveLot` との接続）を決める
+- [x] 学習・開発計画の進捗チェックリスト「第 5 週」「第 6 週」にチェックを付ける（ゲート承認後）
 
 ## 4. 新しく作るもの（Plan Approval の対象）
 

@@ -3,7 +3,7 @@ type: Review
 title: "Bolt 4 承認ゲート - ロット在庫の引当・在庫推移と INV-01・06・07・12 の証明レビュー"
 description: "allocate の事後条件が何を保証するか、全域の evolve と型の不変条件の分担、INV-12 のうち Stainless が保証する範囲と ScalaCheck に残した範囲を、レビュー担当が自分の言葉で説明できるかの確認記録。"
 tags: [review, bolt-4, stainless, approval-gate]
-status: draft
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T10:00:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_4_plan.md
@@ -45,13 +45,13 @@ def projectionStep(...): Unit   // 予定在庫の漸化式（INV-12）
 
 ## 確認項目
 
-- [ ] `allocate` の事後条件が保証する 4 つ（総量・引当数量・使える利用可能数量・使えないロット）を、INV-06・07 と対応させて説明できる
-- [ ] `Lot` の `require`（INV-01）と事後条件の分担を説明できる（型で守れるものを事後条件に重ねない）
-- [ ] `evolve` を全域関数にした理由と、失うもの（`decide` の結果の反映は ScalaCheck）を説明できる。ADR 0004 の変更を了承できる
-- [ ] INV-12 のうち、Stainless が保証する範囲（定義と漸化式）と ScalaCheck に残した範囲の違いを説明できる
-- [ ] FEFO が証明されていないことと、その影響範囲を理解した
-- [ ] 機能設計（`unit_inventory_domain_model.md`）と仮定 A-13〜A-20 を、要件定義と照らして確かめた（A-13〜A-19 は計画の承認時に暫定どおりで了承済み。A-20 は実装時に置いた仮定で、確認が要る）
+- [x] `allocate` の事後条件が保証する 4 つ（総量・引当数量・使える利用可能数量・使えないロット）を、INV-06・07 と対応させて説明できる
+- [x] `Lot` の `require`（INV-01）と事後条件の分担を説明できる（型で守れるものを事後条件に重ねない）
+- [x] `evolve` を全域関数にした理由と、失うもの（`decide` の結果の反映は ScalaCheck）を説明できる。ADR 0004 の変更を了承できる
+- [x] INV-12 のうち、Stainless が保証する範囲（定義と漸化式）と ScalaCheck に残した範囲の違いを説明できる
+- [x] FEFO が証明されていないことと、その影響範囲を理解した
+- [x] 機能設計（`unit_inventory_domain_model.md`）と仮定 A-13〜A-20 を、要件定義と照らして確かめた（A-13〜A-19 は計画の承認時に暫定どおりで了承済み。A-20 は実装時に置いた仮定で、確認が要る）
 
 ## 結果
 
-未確認（承認待ち）。
+承認（2026-12-20、k2works。「確定してマージ」）。確認欄の全項目と ADR 0004 の変更、仮定 A-20 を k2works が了承した。
