@@ -3,7 +3,7 @@ type: Report
 title: "Bolt 1 終了報告 - 出荷日算出のウォーキングスケルトン"
 description: "Bolt 1 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 2 以降への申し送り。"
 tags: [report, bolt-1, retrospective]
-status: draft
+status: final
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T07:25:00Z }
 sources:
   - resource: bolt_1_plan.md
@@ -20,7 +20,7 @@ sources:
 | `shipDate` が Stainless で証明される | 達成（INV-02、Valid、nativez3）。仮実装では INVALID と反例が出ることも確認 |
 | ScalaTest・scalafmt と一緒に GitHub Actions で回る | 達成（`bouquet-scala.yml`、PR 2 のチェックが緑） |
 | 検証を壊したときに CI が赤になる | CI 上では未確認。ローカルの `sbt compile` が INVALID で失敗することは確認済み |
-| 承認ゲート（R-08） | 未完了。[レビュー記録](../review/bouquet/bolt_1_gate_review.md)の確認欄は人の確認待ち |
+| 承認ゲート（R-08） | 達成（2026-12-20、k2works が[レビュー記録](../review/bouquet/bolt_1_gate_review.md)の全項目を確認） |
 
 ## 仮説の答え
 

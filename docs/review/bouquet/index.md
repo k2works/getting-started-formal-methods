@@ -13,7 +13,7 @@ bouquet プロジェクトのレビュードキュメントです。
 
 | レビュー | 対象 | 状況 |
 | :--- | :--- | :--- |
-| [Bolt 1 承認ゲート](bolt_1_gate_review.md) | `shipDate` の証明（INV-02） | 確認待ち |
+| [Bolt 1 承認ゲート](bolt_1_gate_review.md) | `shipDate` の証明（INV-02） | 承認済み |
 
 ### 運用成果物
 

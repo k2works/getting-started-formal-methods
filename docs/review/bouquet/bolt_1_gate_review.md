@@ -3,7 +3,7 @@ type: Review
 title: "Bolt 1 承認ゲート - 出荷日算出の証明レビュー"
 description: "shipDate の事後条件と日数モデルの前提を、レビュー担当が自分の言葉で説明できるかを確かめるための記録。説明の下書きと確認項目。"
 tags: [review, bolt-1, stainless, approval-gate]
-status: draft
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T07:25:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_1_plan.md
@@ -34,12 +34,12 @@ def shipDate(delivery: DeliveryDate): ShipDate = {
 
 ## 確認項目
 
-- [ ] `ensuring` の式を、「出荷日は届け日の前日」という業務ルール（BR-02）に結び付けて説明できる
-- [ ] 証明が保証する範囲（日数モデルの上）と、テストでしか確かめていない範囲（暦との一致、1900〜2200 年）の違いを説明できる
-- [ ] 事前条件が無い理由と、届け日の妥当性を Bolt 3 に回す判断に納得できる
-- [ ] ADR 0001 で規約から外れた範囲（`domain` の Scala と sbt の版）を了承できる
+- [x] `ensuring` の式を、「出荷日は届け日の前日」という業務ルール（BR-02）に結び付けて説明できる
+- [x] 証明が保証する範囲（日数モデルの上）と、テストでしか確かめていない範囲（暦との一致、1900〜2200 年）の違いを説明できる
+- [x] 事前条件が無い理由と、届け日の妥当性を Bolt 3 に回す判断に納得できる
+- [x] ADR 0001 で規約から外れた範囲（`domain` の Scala と sbt の版）を了承できる
 - [x] 仮定 A-1（休業日による出荷日の前倒しは無い）を、要件定義と照らして確かめた（2026-12-20 k2works が確認）
 
 ## 結果
 
-未確認（人の確認待ち）。
+承認（2026-12-20、k2works）。確認欄の全項目を k2works が確認した。
