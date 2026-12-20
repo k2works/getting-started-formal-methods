@@ -4,3 +4,4 @@ tla/*_TTrace_*
 spin/pan*
 spin/*.trail
 spin/_spin_nvr.tmp
+.cache/
