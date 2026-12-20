@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 1 計画 - 出荷日算出のウォーキングスケルトン"
 description: "unit-order の出荷日算出（INV-02：出荷日は届け日の前日）を Stainless で証明し、ScalaTest・ScalaCheck・scalafmt と一緒に GitHub Actions で回すまでのステップ計画。2026-12-20 に Plan Approval 済み。"
 tags: [plan, bolt, formal-methods, ai-dlc, walking-skeleton]
-status: active
+status: done
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T07:00:00Z }
 sources:
   - resource: learning_development_plan.md
@@ -57,7 +57,7 @@ sources:
 - [x] Stainless の最新版（調査時点の公式ドキュメントでは 0.11.5、Java 21 以上、sbt 1.7.0 以上）が同梱する Scala 3 のバージョンを、リリースノートと stainless の examples リポジトリで確かめる
 - [x] Scala 3.6.4 で `sbt-stainless` が動くか、小さな `ensuring` 1 つで試す。動かなければ `domain` モジュールだけ Stainless の版に合わせる（R-09）
 - [x] z3 と cvc5 の版を決める（入手できなければ同梱の Princess で動くかを確かめる）
-- [ ] **[確認]** 結果を ADR `docs/adr/bouquet/0001-scala-and-stainless-versions.md` に書き、承認を受ける
+- [x] **[確認]** 結果を ADR `docs/adr/bouquet/0001-scala-and-stainless-versions.md` に書き、承認を受ける
 
 ### ステップ 2：構造 — sbt プロジェクトの骨組み（構造変更のコミット）
 
@@ -67,7 +67,7 @@ sources:
 - [x] `sbt-stainless` の jar（`project/lib/sbt-stainless.jar`）はコミットせず、取得スクリプト（`ops/scripts/` の Gulp タスク）で取ってくる。`.gitignore` に足す
 - [x] `flake.nix` に `scala` シェル（JDK 21、sbt、z3、cvc5、Metals）を足す。→ 既存の `ops/nix/environments/scala/shell.nix` に JDK 21・z3・cvc5 を足した
 - [x] 空のテストで `sbt test` が通ることを確かめてコミットする
-- [ ] **[確認]** ディレクトリ構成（計画 8 章の `apps/bouquet/domain/order/` を sbt の `domain/src/main/scala/bouquet/order/` に読み替える）を確認する
+- [x] **[確認]** ディレクトリ構成（計画 8 章の `apps/bouquet/domain/order/` を sbt の `domain/src/main/scala/bouquet/order/` に読み替える）を確認する
 
 ### ステップ 3：Red — 例示テスト
 
@@ -102,8 +102,8 @@ sources:
 ### ステップ 8：CI
 
 - [x] `.github/workflows/bouquet-scala.yml` を足す：JDK 21、sbt、z3 の用意、`sbt-stainless` の取得、`sbt scalafmtCheckAll test`、Stainless の検証
-- [ ] 検証を壊したブランチで CI が赤になることを 1 回確かめる（反例が CI で見える）。→ ローカルでは `sbt compile` が INVALID で失敗することを確かめた。CI 上での確認は未実施
-- [ ] **[確認]** 新しいワークフローの追加と、外部からの jar・ソルバーの取得先を確認する
+- [ ] 検証を壊したブランチで CI が赤になることを 1 回確かめる（反例が CI で見える）。→ ローカルでは `sbt compile` が INVALID で失敗することを確かめた。CI 上での確認は未実施（Bolt 2 の最初に持ち越し）
+- [x] **[確認]** 新しいワークフローの追加と、外部からの jar・ソルバーの取得先を確認する
 
 ### ステップ 9：ドキュメントの同期
 
@@ -114,9 +114,9 @@ sources:
 
 ### ステップ 10：承認ゲートと終了報告
 
-- [ ] **[確認]** レビュー：`require`・`ensuring` と日数モデルの前提を、自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/`
-- [ ] Bolt 1 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 2 以降の承認ゲートの密度を決める
-- [ ] 学習・開発計画の進捗チェックリスト「第 1 週の成果物・学習記録をレビュー」にチェックを付ける
+- [x] **[確認]** レビュー：`require`・`ensuring` と日数モデルの前提を、自分の言葉で説明できるか（R-08）。記録は `docs/review/bouquet/`
+- [x] Bolt 1 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 2 以降の承認ゲートの密度を決める
+- [x] 学習・開発計画の進捗チェックリスト「第 1 週の成果物・学習記録をレビュー」にチェックを付ける
 
 ## 4. 新しく作るもの（Plan Approval の対象）
 
@@ -132,7 +132,7 @@ CLAUDE.md の「確認必須」に当たるものを、この計画の承認で�
 
 | # | 仮定 | 確かめるステップ |
 | :--- | :--- | :--- |
-| A-1 | 出荷日は届け日の暦日の前日で、休業日による前倒しは無い（BR-02 をそのまま読む） | ステップ 3 の前に要件定義で確かめる。休業日があれば Bolt 3 に回す |
+| A-1 | 出荷日は届け日の暦日の前日で、休業日による前倒しは無い（BR-02 をそのまま読む） | ステップ 3 の前に要件定義で確かめる。休業日があれば Bolt 3 に回す → 2026-12-20 に k2works が了承 |
 | A-2 | Stainless の sbt プラグインは Maven から取れず、GitHub のリリースから jar を取る | ステップ 1 |
 | A-3 | GitHub Actions の Ubuntu ランナーで z3 を apt で入れられる | ステップ 8 |
 
