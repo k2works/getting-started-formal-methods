@@ -1,9 +1,9 @@
 ---
 type: Plan
 title: "Bolt 1 計画 - 出荷日算出のウォーキングスケルトン"
-description: "unit-order の出荷日算出（INV-02：出荷日は届け日の前日）を Stainless で証明し、ScalaTest・ScalaCheck・scalafmt と一緒に GitHub Actions で回すまでのステップ計画。Plan Approval 待ち。"
+description: "unit-order の出荷日算出（INV-02：出荷日は届け日の前日）を Stainless で証明し、ScalaTest・ScalaCheck・scalafmt と一緒に GitHub Actions で回すまでのステップ計画。2026-12-20 に Plan Approval 済み。"
 tags: [plan, bolt, formal-methods, ai-dlc, walking-skeleton]
-status: draft
+status: active
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T07:00:00Z }
 sources:
   - resource: learning_development_plan.md
@@ -54,63 +54,63 @@ sources:
 
 ### ステップ 1：スパイク — Stainless と Scala 3 の版を決める
 
-- [ ] Stainless の最新版（調査時点の公式ドキュメントでは 0.11.5、Java 21 以上、sbt 1.7.0 以上）が同梱する Scala 3 のバージョンを、リリースノートと stainless の examples リポジトリで確かめる
-- [ ] Scala 3.6.4 で `sbt-stainless` が動くか、小さな `ensuring` 1 つで試す。動かなければ `domain` モジュールだけ Stainless の版に合わせる（R-09）
-- [ ] z3 と cvc5 の版を決める（入手できなければ同梱の Princess で動くかを確かめる）
+- [x] Stainless の最新版（調査時点の公式ドキュメントでは 0.11.5、Java 21 以上、sbt 1.7.0 以上）が同梱する Scala 3 のバージョンを、リリースノートと stainless の examples リポジトリで確かめる
+- [x] Scala 3.6.4 で `sbt-stainless` が動くか、小さな `ensuring` 1 つで試す。動かなければ `domain` モジュールだけ Stainless の版に合わせる（R-09）
+- [x] z3 と cvc5 の版を決める（入手できなければ同梱の Princess で動くかを確かめる）
 - [ ] **[確認]** 結果を ADR `docs/adr/bouquet/0001-scala-and-stainless-versions.md` に書き、承認を受ける
 
 ### ステップ 2：構造 — sbt プロジェクトの骨組み（構造変更のコミット）
 
-- [ ] `apps/bouquet/` に `build.sbt`・`project/build.properties`（sbt 1.10.11）・`project/plugins.sbt`（sbt-scalafmt）を作る。最初のモジュールは `domain` だけにする
-- [ ] `.scalafmt.conf` を grokkingfp-excersice の `app/scala/.scalafmt.conf` から写す
-- [ ] `scalacOptions ++= List("-unchecked", "-deprecation", "-explain")`、ScalaTest 3.2.19 と scalatestplus の ScalaCheck を入れる
-- [ ] `sbt-stainless` の jar（`project/lib/sbt-stainless.jar`）はコミットせず、取得スクリプト（`ops/scripts/` の Gulp タスク）で取ってくる。`.gitignore` に足す
-- [ ] `flake.nix` に `scala` シェル（JDK 21、sbt、z3、cvc5、Metals）を足す
-- [ ] 空のテストで `sbt test` が通ることを確かめてコミットする
+- [x] `apps/bouquet/` に `build.sbt`・`project/build.properties`（sbt 1.10.11）。→ 実際は sbt 1.13.2（ADR 0001）。テストは `domain-test` モジュールに分けた・`project/plugins.sbt`（sbt-scalafmt）を作る。最初のモジュールは `domain` だけにする
+- [x] `.scalafmt.conf` を grokkingfp-excersice の `app/scala/.scalafmt.conf` から写す
+- [x] `scalacOptions ++= List("-unchecked", "-deprecation", "-explain")`、ScalaTest 3.2.19 と scalatestplus の ScalaCheck を入れる
+- [x] `sbt-stainless` の jar（`project/lib/sbt-stainless.jar`）はコミットせず、取得スクリプト（`ops/scripts/` の Gulp タスク）で取ってくる。`.gitignore` に足す
+- [x] `flake.nix` に `scala` シェル（JDK 21、sbt、z3、cvc5、Metals）を足す。→ 既存の `ops/nix/environments/scala/shell.nix` に JDK 21・z3・cvc5 を足した
+- [x] 空のテストで `sbt test` が通ることを確かめてコミットする
 - [ ] **[確認]** ディレクトリ構成（計画 8 章の `apps/bouquet/domain/order/` を sbt の `domain/src/main/scala/bouquet/order/` に読み替える）を確認する
 
 ### ステップ 3：Red — 例示テスト
 
-- [ ] `ShipDateSpec`（ScalaTest の `AnyFunSuite`）に次を書き、コンパイルが通らない・失敗することを確かめる
+- [x] `ShipDateSpec`（ScalaTest の `AnyFunSuite`）に次を書き、コンパイルが通らない・失敗することを確かめる
   - INV-02：届け日 2026-12-25 の出荷日は 2026-12-24
   - INV-02：月をまたぐ（2027-01-01 → 2026-12-31）
   - INV-02：うるう年（2028-03-01 → 2028-02-29）
-- [ ] テスト名に要求 ID（INV-02）を入れる
+- [x] テスト名に要求 ID（INV-02）を入れる
 
 ### ステップ 4：Red — 証明の事後条件を先に書く
 
-- [ ] `shipDate` の `ensuring` を先に書き、本体を仮の値（`ShipDate(delivery.day)`）にして、Stainless が Invalid（反例あり）を返すことを確かめる
-- [ ] 反例の出力を学習記録に残す
+- [x] `shipDate` の `ensuring` を先に書き、本体を仮の値（`ShipDate(delivery.day)`）にして、Stainless が Invalid（反例あり）を返すことを確かめる
+- [x] 反例の出力を学習記録に残す
 
 ### ステップ 5：Green — 最小の実装
 
-- [ ] 本体を `ShipDate(Day(delivery.day.value - 1))` にし、Stainless が Valid、ステップ 3 のテストが緑になることを確かめる
-- [ ] `LocalDate` との変換（`fromLocalDate`・`toLocalDate`）をテスト側のヘルパーに置く（`domain` に置くと Stainless の抽出で失敗するため）
+- [x] 本体を `ShipDate(Day(delivery.day.value - 1))` にし、Stainless が Valid、ステップ 3 のテストが緑になることを確かめる
+- [x] `LocalDate` との変換（`fromLocalDate`・`toLocalDate`）をテスト側のヘルパーに置く（`domain` に置くと Stainless の抽出で失敗するため）
 
 ### ステップ 6：性質ベーステスト
 
-- [ ] `ScalaCheckPropertyChecks` で次を書く
+- [x] `ScalaCheckPropertyChecks` で次を書く
   - INV-02：任意の届け日で `shipDate(d).day.value == d.day.value - 1`
   - INV-02（モデルと実装の一致）：任意の `LocalDate` について、日数に変換して出荷日を求めた結果が `minusDays(1)` と一致する
-- [ ] 生成する日付の範囲（例：1900〜2200 年）をテストに書き、未検証範囲として記録する
+- [x] 生成する日付の範囲（例：1900〜2200 年）をテストに書き、未検証範囲として記録する
 
 ### ステップ 7：Refactor とフォーマット
 
-- [ ] 名前（`DeliveryDate`・`ShipDate`・`Day`）をユビキタス言語と照らし、必要なら直す
-- [ ] `sbt scalafmtAll` を当て、`scalafmtCheckAll` が通ることを確かめる（構造変更として別コミット）
+- [x] 名前（`DeliveryDate`・`ShipDate`・`Day`）をユビキタス言語と照らし、必要なら直す
+- [x] `sbt scalafmtAll` を当て、`scalafmtCheckAll` が通ることを確かめる（構造変更として別コミット）
 
 ### ステップ 8：CI
 
-- [ ] `.github/workflows/bouquet-scala.yml` を足す：JDK 21、sbt、z3 の用意、`sbt-stainless` の取得、`sbt scalafmtCheckAll test`、Stainless の検証
-- [ ] 検証を壊したブランチで CI が赤になることを 1 回確かめる（反例が CI で見える）
+- [x] `.github/workflows/bouquet-scala.yml` を足す：JDK 21、sbt、z3 の用意、`sbt-stainless` の取得、`sbt scalafmtCheckAll test`、Stainless の検証
+- [ ] 検証を壊したブランチで CI が赤になることを 1 回確かめる（反例が CI で見える）。→ ローカルでは `sbt compile` が INVALID で失敗することを確かめた。CI 上での確認は未実施
 - [ ] **[確認]** 新しいワークフローの追加と、外部からの jar・ソルバーの取得先を確認する
 
 ### ステップ 9：ドキュメントの同期
 
-- [ ] `.claude/skills/developing-backend/PROJECT.md` のコマンド表（開発環境・テスト・フォーマット確認・Stainless 検証）を確定した値で埋める
-- [ ] `docs/design/bouquet/` に要求 ID 一覧の INV-02 の行（検証対象・前提・結果・未検証範囲）を書く
-- [ ] 学習記録 `docs/journal/bouquet/` に第 1 週分を書く
-- [ ] `docs/development/bouquet/index.md` の Bolt 1 の状態を更新する
+- [x] `.claude/skills/developing-backend/PROJECT.md` のコマンド表（開発環境・テスト・フォーマット確認・Stainless 検証）を確定した値で埋める
+- [x] `docs/design/bouquet/` に要求 ID 一覧の INV-02 の行（検証対象・前提・結果・未検証範囲）を書く
+- [x] 学習記録 `docs/journal/bouquet/` に第 1 週分を書く
+- [x] `docs/development/bouquet/index.md` の Bolt 1 の状態を更新する
 
 ### ステップ 10：承認ゲートと終了報告
 
