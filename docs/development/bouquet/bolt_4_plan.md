@@ -1,9 +1,9 @@
 ---
 type: Plan
 title: "Bolt 4 計画 - ロット単位の在庫と引当"
-description: "unit-inventory のロット単位の在庫・引当・在庫推移を Decider と純粋関数で実装し、INV-01・06・07・12 を Stainless と ScalaCheck で確かめるまでのステップ計画。Plan Approval 待ち（仮定 A-13〜A-19 は暫定）。"
+description: "unit-inventory のロット単位の在庫・引当・在庫推移を Decider と純粋関数で実装し、INV-01・06・07・12 を Stainless と ScalaCheck で確かめるまでのステップ計画。2026-12-20 に Plan Approval 済み（仮定 A-13〜A-19 は暫定のとおり）。"
 tags: [plan, bolt, formal-methods, ai-dlc, inventory]
-status: draft
+status: active
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T08:40:00Z }
 sources:
   - resource: learning_development_plan.md
