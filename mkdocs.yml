@@ -113,6 +113,7 @@ nav:
           - Bolt A 終了報告: article/bouquet-formal-methods/bolt_a_report.md
           - Bolt B 計画: article/bouquet-formal-methods/bolt_b_plan.md
           - Bolt B 終了報告: article/bouquet-formal-methods/bolt_b_report.md
+          - Bolt C 計画: article/bouquet-formal-methods/bolt_c_plan.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
