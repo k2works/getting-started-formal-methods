@@ -43,15 +43,22 @@ object OrderCommand:
   ) extends OrderCommand
   case class Ship(orderId: OrderId) extends OrderCommand
 
+  /** 届け日変更（BUC-04）。`stockEnough` は、変更後の出荷日に花材が足りるか（INV-11）。在庫の判定は在庫側（`projectedStock`）で
+    * 行い、結果だけをここに渡す（ADR 0008）。
+    */
+  case class ChangeDeliveryDate(orderId: OrderId, newDate: DeliveryDate, stockEnough: Boolean) extends OrderCommand
+
 sealed trait OrderEvent
 object OrderEvent:
-  case class OrderPlaced(order: Order)      extends OrderEvent
-  case class OrderShipped(orderId: OrderId) extends OrderEvent
+  case class OrderPlaced(order: Order)                                                           extends OrderEvent
+  case class OrderShipped(orderId: OrderId)                                                      extends OrderEvent
+  case class DeliveryDateChanged(orderId: OrderId, newDate: DeliveryDate, newShipDate: ShipDate) extends OrderEvent
 
 /** コマンドを拒否する理由。 */
 sealed trait OrderError
 object OrderError:
-  case class AlreadyPlaced(orderId: OrderId)                     extends OrderError
-  case class NotPlaced(orderId: OrderId)                         extends OrderError
-  case class AlreadyShipped(orderId: OrderId)                    extends OrderError
-  case class OrderIdMismatch(expected: OrderId, actual: OrderId) extends OrderError
+  case class AlreadyPlaced(orderId: OrderId)                         extends OrderError
+  case class NotPlaced(orderId: OrderId)                             extends OrderError
+  case class AlreadyShipped(orderId: OrderId)                        extends OrderError
+  case class OrderIdMismatch(expected: OrderId, actual: OrderId)     extends OrderError
+  case class InsufficientStock(orderId: OrderId, shipDate: ShipDate) extends OrderError

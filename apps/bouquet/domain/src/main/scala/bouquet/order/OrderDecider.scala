@@ -15,8 +15,9 @@ object OrderDecider:
   def canApply(state: OrderState, event: OrderEvent): Boolean = state match
     case Initial    => event.isInstanceOf[OrderPlaced]
     case Placed(o)  => event match
-        case OrderShipped(id) => id == o.id
-        case _                => false
+        case OrderShipped(id)                => id == o.id
+        case DeliveryDateChanged(id, nd, ns) => id == o.id && ns.day.value + 1 == nd.day.value
+        case _                               => false
     case Shipped(_) => false
 
   /** events を順に適用できるか。 */
@@ -28,7 +29,7 @@ object OrderDecider:
 
   def decide(state: OrderState, command: OrderCommand): Either[OrderError, List[OrderEvent]] = {
     command match
-      case c: PlaceOrder => state match
+      case c: PlaceOrder         => state match
           case Initial => Right(
               List[OrderEvent](
                 OrderPlaced(
@@ -45,12 +46,20 @@ object OrderDecider:
               )
             )
           case _       => Left(AlreadyPlaced(c.orderId))
-      case Ship(id)      => state match
+      case Ship(id)              => state match
           case Initial    => Left(NotPlaced(id))
           case Placed(o)  =>
             if o.id == id then Right(List[OrderEvent](OrderShipped(id)))
             else Left(OrderIdMismatch(o.id, id))
           case Shipped(o) => if o.id == id then Left(AlreadyShipped(id)) else Left(OrderIdMismatch(o.id, id))
+      case c: ChangeDeliveryDate => state match
+          case Initial    => Left(NotPlaced(c.orderId))
+          case Placed(o)  =>
+            if o.id != c.orderId then Left(OrderIdMismatch(o.id, c.orderId))
+            else if !c.stockEnough then Left(InsufficientStock(c.orderId, Shipping.shipDate(c.newDate)))
+            else Right(List[OrderEvent](DeliveryDateChanged(c.orderId, c.newDate, Shipping.shipDate(c.newDate))))
+          case Shipped(o) =>
+            if o.id == c.orderId then Left(AlreadyShipped(c.orderId)) else Left(OrderIdMismatch(o.id, c.orderId))
   }.ensuring(res =>
     res match
       case Right(es) => applicable(state, es)
@@ -60,9 +69,11 @@ object OrderDecider:
   def evolve(state: OrderState, event: OrderEvent): OrderState = {
     require(canApply(state, event))
     (state, event) match
-      case (Initial, OrderPlaced(o))    => Placed(o)
-      case (Placed(o), OrderShipped(_)) => Shipped(o)
-      case _                            => state
+      case (Initial, OrderPlaced(o))                   => Placed(o)
+      case (Placed(o), OrderShipped(_))                => Shipped(o)
+      case (Placed(o), DeliveryDateChanged(_, nd, ns)) =>
+        Placed(Order(o.id, o.customer, o.product, o.quantity, o.destination, nd, ns))
+      case _                                           => state
   }
 
   /** 履歴の再生。証明とテストのためだけに置く。 */
