@@ -116,18 +116,12 @@ final class CommandHandler(store: EventStore, catalog: Map[ProductId, Compositio
 
   private def loadOrder(id: OrderId): IO[(Int, OrderState)] =
     store.load(StreamId.order(id)).map { case (version, events) =>
-      (version, events.foldLeft[OrderState](OrderState.Initial) {
-        case (s, OrderEv(e)) => OrderDecider.evolve(s, e)
-        case (s, _)          => s
-      })
+      (version, Projections.order(events))
     }
 
   private def loadStock(item: ItemId): IO[(Int, Stock)] =
     store.load(StreamId.stock(item)).map { case (version, events) =>
-      (version, events.foldLeft(Stock(stainless.collection.List[Lot]())) {
-        case (s, StockEv(e)) => InventoryDecider.evolve(s, e)
-        case (s, _)          => s
-      })
+      (version, Projections.stock(events))
     }
 
   private def loadStocks(lines: List[CompositionLine]): IO[List[(CompositionLine, Int, Stock)]] =
