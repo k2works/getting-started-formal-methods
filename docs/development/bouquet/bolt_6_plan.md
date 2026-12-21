@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "Bolt 6 計画 - TLA+ と SPIN による受注・発注・届け日変更の検査"
-description: "unit-shipment・unit-delivery-change を、TLA+ と SPIN で INV-08・09・10・11・15 と L-01・L-02 を検査し、反例を設計と Decider の修正につなげるまでのステップ計画。Plan Approval 待ち。"
+description: "unit-shipment・unit-delivery-change を、TLA+ と SPIN で INV-08・09・10・11・15 と L-01・L-02 を検査し、反例を設計と Decider の修正につなげるまでのステップ計画。2026-12-21 に Plan Approval 済み（仮定 A-27〜A-32 は暫定どおり）。"
 tags: [plan, bolt, formal-methods, ai-dlc, tla-plus, spin, shipment, delivery-change]
 status: done
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T12:30:00Z }
