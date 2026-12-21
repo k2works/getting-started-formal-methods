@@ -32,6 +32,15 @@ D <-- T
 
 ## 準備
 
+先に次を入れておきます（実装の確認に使った版です）。
+
+| 道具 | 版 | 用途 |
+| :-- | :-- | :-- |
+| JDK | 21 | sbt と Stainless |
+| sbt | 1.13.2 | ビルド（版は `apps/bouquet/project/build.properties` が決める） |
+| z3 | 4.8.12 | Stainless のソルバ（`apt install z3` など） |
+| Node.js | 26 以上 | Stainless の配布物の取得（`gulp`） |
+
 リポジトリを複製し、Stainless の配布物を取得して、検証とテストを実行します。版の組み合わせには落とし穴があるので、詰まったら付録 A を見てください。
 
 ```bash
@@ -43,7 +52,7 @@ cd apps/bouquet
 sbt domain/compile domainTest/test
 ```
 
-`domain/compile` の中で Stainless が走ります。期待する結果は、次の 2 行（件数は記録ファイルの値です）です。
+`domain/compile` の中で Stainless が走ります。期待する結果は、次の 2 行です（件数は記録ファイルの値です）。`total:` の行は、Stainless が 2 回走るため 2 回出ることがあります。どちらも同じ件数です。
 
 ```text
 total: 428  valid: 428 ... invalid: 0    unknown: 0
