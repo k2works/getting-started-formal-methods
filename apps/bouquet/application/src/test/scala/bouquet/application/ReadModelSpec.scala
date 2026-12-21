@@ -3,7 +3,7 @@ package bouquet.application
 import bouquet.application.Fixtures.*
 import bouquet.inventory.*
 import bouquet.order.*
-import cats.effect.IO
+import cats.effect.{Deferred, IO}
 import cats.effect.unsafe.implicits.global
 import org.scalacheck.Gen
 import org.scalatest.funsuite.AnyFunSuite
@@ -109,16 +109,26 @@ class ReadModelSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
   test("Read Model は fs2 の Stream で追従できる：追記のたびに新しい View が流れる") {
     val store   = freshStore
     val handler = newHandler(store)
+    val placed  = (v: View) => v.orders.get(OrderId(BigInt(1))).exists(_.isInstanceOf[OrderState.Placed])
+    // 最初のビューが流れたことを待ってから追記する（実行環境の速さに結果が左右されないようにする）。受注済のビューが流れたら止める。
     val program =
       for
-        fiber <- ReadModel.updates(store, orderIds, List(item), 10.millis).take(2).compile.toList.start
+        first <- Deferred[IO, Unit]
+        fiber <- ReadModel
+                   .updates(store, orderIds, List(item), 10.millis)
+                   .evalTap(_ => first.complete(()).void)
+                   .takeThrough(v => !placed(v))
+                   .compile
+                   .toList
+                   .start
+        _     <- first.get.timeout(10.seconds)
         _     <- handler.receiveLot(CommandId("lot"), lot(1, 5))
-        _     <- IO.sleep(50.millis)
         _     <- handler.placeOrder(CommandId("c1"), place(1, quantity = 2))
-        views <- fiber.joinWithNever
+        views <- fiber.joinWithNever.timeout(10.seconds)
       yield views
     val views   = program.unsafeRunSync()
-    assert(views.size == 2)
+    assert(views.size >= 2)
     assert(views.head != views.last)
-    assert(views.last.orders(OrderId(BigInt(1))).isInstanceOf[OrderState.Placed])
+    assert(placed(views.last))
+    assert(views.zip(views.tail).forall((a, b) => a != b)) // 変わったときだけ流れる
   }
