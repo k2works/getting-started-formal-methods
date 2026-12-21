@@ -3,7 +3,7 @@ type: ADR
 title: "ADR 0007 - 未確定事項 3・5・9 は現状維持にする"
 description: "キャンセルなし・在庫不足の注文は受け付けない・入荷は 1 回、を当面の決定にする。TLA+ の比較で、変えるときに要る前提を記録する。"
 tags: [adr, tla-plus, bolt-6, open-issues]
-status: draft
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-21T01:20:00Z }
 sources:
   - resource: ../../design/bouquet/verification_models.md

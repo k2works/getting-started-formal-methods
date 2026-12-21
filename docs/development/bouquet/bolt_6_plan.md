@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 6 計画 - TLA+ と SPIN による受注・発注・届け日変更の検査"
 description: "unit-shipment・unit-delivery-change を、TLA+ と SPIN で INV-08・09・10・11・15 と L-01・L-02 を検査し、反例を設計と Decider の修正につなげるまでのステップ計画。Plan Approval 待ち。"
 tags: [plan, bolt, formal-methods, ai-dlc, tla-plus, spin, shipment, delivery-change]
-status: draft
+status: done
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T12:30:00Z }
 sources:
   - resource: learning_development_plan.md
@@ -80,7 +80,7 @@ Bolt 1〜5 は Scala と Stainless で「1 つの Decider の中」を確かめ�
 
 - [x] `docs/design/bouquet/verification_models.md` に、状態・動作・公平性・範囲（単品 2・ロット 3・受注 3・日数 4）と Scala の型との対応表を書く
 - [x] 仮定 A-27〜A-32（5 章）を一覧にして、回答を受ける
-- [ ] **[確認]** 機能設計と仮定への回答、および CI の新設（`bouquet-verification.yml`）を承認してもらう（ここでモデルを書き始める）
+- [x] **[確認]** 機能設計と仮定への回答、および CI の新設（`bouquet-verification.yml`）を承認してもらう（ここでモデルを書き始める）
 
 #### ステップ 3：Red — 性質を先に書いて反例を見る（INV-08・09・11）
 
@@ -105,7 +105,7 @@ Bolt 1〜5 は Scala と Stainless で「1 つの Decider の中」を確かめ�
   - 未確定事項 5（在庫不足の受注）：「受け付けない」と「受け付けて発注で補う」で、INV-06・11 と L-01 がどう変わるか
   - 未確定事項 9（分割入荷）：入荷を複数回にしたとき、発注の状態（`一部入荷`の要否）、INV-04（倍数が分割後も保たれるか）、L-02 がどうなるか（Bolt 5 の申し送り）
 - [x] 結果を表にまとめる（選択肢 × 性質、成り立つ / 反例 / 追加の仮定）。推奨を 1 つ示すが、決めない
-- [ ] **[確認]** 比較表を見てもらい、仮の選択（A-27〜A-29）を確認する。決定は人が行い、結果を ADR 0007 に書く。case-study-bouquet-ai-dlc の要件定義への反映は、依頼のメモとしてまとめる
+- [x] **[確認]** 比較表を見てもらい、仮の選択（A-27〜A-29）を確認する。決定は人が行い、結果を ADR 0007 に書く。case-study-bouquet-ai-dlc の要件定義への反映は、依頼のメモとしてまとめる
 
 ### Unit B：SPIN モデルと実装への反映（`unit-delivery-change`・`unit-shipment`、第 9 週）
 
@@ -138,7 +138,7 @@ Bolt 1〜5 は Scala と Stainless で「1 つの Decider の中」を確かめ�
 
 #### ステップ 11：承認ゲートと終了報告
 
-- [ ] **[確認]** レビュー：INV-08・11 の TLA+ の反例が何を意味していたか、公平性の仮定が L-01・L-02 に何をもたらすか、SPIN の二重引当が起きる実行を、自分の言葉で説明できるか（R-08）。モデルの範囲（単品 2・ロット 3・受注 3・日数 4）で保証されることと、されないことを言えるか。記録は `docs/review/bouquet/bolt_6_gate_review.md`
+- [x] **[確認]** レビュー：INV-08・11 の TLA+ の反例が何を意味していたか、公平性の仮定が L-01・L-02 に何をもたらすか、SPIN の二重引当が起きる実行を、自分の言葉で説明できるか（R-08）。モデルの範囲（単品 2・ロット 3・受注 3・日数 4）で保証されることと、されないことを言えるか。記録は `docs/review/bouquet/bolt_6_gate_review.md`
 - [ ] Bolt 6 の終了報告（ふりかえりを含む）を書き、仮説の答えと Bolt 7 への申し送り（楽観的排他の要件、INV-14、検証報告書に書く未検証範囲）を決める
 
 遅れた場合の削り方：第 8 週の終わりに進み具合を確かめ、遅れていれば、(1) ステップ 6 の未確定事項 3（キャンセル）の比較を削る（R-01。他の 2 つは残す）、(2) ステップ 8 の (b) ロック変数案と、出荷（P3）を足した 3 プロセス版を削る、(3) ステップ 9 の `unit-shipment` の `consumption` の Stainless 証明を ScalaCheck のみにする。これらは再承認が要る計画変更には当たりません。INV-10 の反例と修正（ステップ 7・8 の (a)）、INV-08 の証明は削りません。

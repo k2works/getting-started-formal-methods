@@ -1,9 +1,9 @@
 ---
 type: Report
 title: "Bolt 6 終了報告 - TLA+・SPIN による検査と届け日変更"
-description: "Bolt 6 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 7 への申し送り。承認ゲート待ち。"
+description: "Bolt 6 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 7 への申し送り。承認ゲート通過（2026-12-21）。"
 tags: [report, bolt-6, retrospective]
-status: draft
+status: done
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-21T01:20:00Z }
 sources:
   - resource: bolt_6_plan.md
@@ -24,7 +24,7 @@ sources:
 | 未確定事項 3・5・9 の比較表 | 達成（決定：現状維持、ADR 0007） |
 | 反例が ScalaCheck のテストになり、`ChangeDeliveryDate` が INV-08 を証明できる | 達成（Stainless 404 件 Valid、テスト 91 件緑） |
 | CI が緑 | PR で確認する（`bouquet-verification.yml` を新設）。ローカルでは `run-tla.sh`・`run-spin.sh` が全構成で期待どおり |
-| 承認ゲート（R-08） | 待ち（[レビュー記録](../../review/bouquet/bolt_6_gate_review.md)） |
+| 承認ゲート（R-08） | 承認（[レビュー記録](../../review/bouquet/bolt_6_gate_review.md)） |
 
 ## 仮説の答え
 

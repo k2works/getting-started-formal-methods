@@ -18,7 +18,7 @@ bouquet プロジェクトのレビュードキュメントです。
 | [Bolt 2 承認ゲート](bolt_2_gate_review.md) | 値オブジェクトと `requiredItems` の証明（INV-03） | 承認済み |
 | [Bolt 4 承認ゲート](bolt_4_gate_review.md) | ロット在庫の引当・在庫推移と INV-01・06・07・12 | 承認済み |
 | [Bolt 5 承認ゲート](bolt_5_gate_review.md) | 発注・入荷と INV-04・05 の証明 | レビュー待ち |
-| [Bolt 6 承認ゲート](bolt_6_gate_review.md) | TLA+・SPIN の検査、届け日変更と INV-08・10・11・15・L-01・L-02 | レビュー待ち |
+| [Bolt 6 承認ゲート](bolt_6_gate_review.md) | TLA+・SPIN の検査、届け日変更と INV-08・10・11・15・L-01・L-02 | 承認済み |
 
 ### 運用成果物
 

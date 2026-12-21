@@ -3,7 +3,7 @@ type: ADR
 title: "ADR 0008 - 届け日変更の Decider と、二重引当を防ぐ排他の要件"
 description: "届け日変更は在庫の判定結果を渡す形にし、出荷済は型の遷移で拒否する。二重引当は判断の原子性（楽観的排他）で防ぐ。"
 tags: [adr, decider, spin, bolt-6]
-status: draft
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-21T01:20:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_6_plan.md
@@ -18,7 +18,7 @@ sources:
 
 ## ステータス
 
-提案（Bolt 6 の承認ゲートで確認する）
+2026-12-21 承認（Bolt 6 の承認ゲート）
 
 ## コンテキスト
 
