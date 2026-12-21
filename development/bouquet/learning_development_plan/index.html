@@ -5410,9 +5410,9 @@
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 7 週の成果物・学習記録をレビュー（Bolt 5 の承認ゲート）</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 8 週の成果物・学習記録をレビュー（Bolt 6 の承認ゲート）</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 9 週の成果物・学習記録をレビュー（Bolt 6 の承認ゲート）</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 10 週の成果物・学習記録をレビュー</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 11 週の成果物・学習記録をレビュー</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 第 12 週の成果物・学習記録をレビュー</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 10 週の成果物・学習記録をレビュー（Bolt 7 の承認ゲートで承認、2026-12-21）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 11 週の成果物・学習記録をレビュー（Bolt 7 の承認ゲートで承認、2026-12-21）</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 第 12 週の成果物・学習記録をレビュー（Bolt 7 の承認ゲートで承認、2026-12-21）</li>
 </ul>
 <h2 id="5">5. マイルストーン<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
 <table>
@@ -5819,15 +5819,18 @@ NoDoubleAllocation == \A l \in Lots : reserved[l] &lt;= stock[l]   \* INV-10
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <code>aidlc/</code> のテンプレートを <code>/aidlc knowledge sync</code> で登録し、承認ゲートで読まれていることを確かめた</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Scala で純粋なドメインモデル（商品・受注・在庫・発注）を実装した</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Decider による業務ロジックを実装した</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> ScalaCheck で在庫推移とイベント再生の性質をテストした</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> ScalaCheck で在庫推移とイベント再生の性質をテストした</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Stainless で在庫引当・出荷日・発注の主要な不変条件を証明した</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> TLA+ で受注・発注・届け日変更のプロセスをモデル検査した</li>
 <li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> SPIN で二重引当の反例を発見・修正した</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> Event Sourcing で状態と在庫推移を復元した</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> CI でテスト・検証を自動化した</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> 検証報告書に未検証範囲を明記した</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> Event Sourcing で状態と在庫推移を復元した</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> CI でテスト・検証を自動化した</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> 検証報告書に未検証範囲を明記した</li>
 </ul>
 <h2 id="12_1">12. 検証報告書テンプレート<a class="headerlink" href="#12_1" title="Permanent link">&para;</a></h2>
+<blockquote>
+<p>検証報告書は <a href="../verification_report/">verification_report.md</a>（Bolt 7）。以下はテンプレート。</p>
+</blockquote>
 <table>
 <thead>
 <tr>

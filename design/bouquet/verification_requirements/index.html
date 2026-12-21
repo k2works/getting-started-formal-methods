@@ -4644,14 +4644,14 @@
 <td style="text-align: left;">4</td>
 </tr>
 <tr>
-<td style="text-align: left;">INV-13（予行：在庫）</td>
-<td style="text-align: left;"><code>InventoryDecider.replay</code>、<code>InventoryPropertySpec</code></td>
-<td style="text-align: left;">ScalaCheck</td>
-<td style="text-align: left;">履歴は <code>decide</code> が返したイベントの列</td>
-<td style="text-align: left;">性質テスト緑（<code>replay</code> の結果が実際の状態と一致し、何度やっても同じ）</td>
+<td style="text-align: left;">INV-13（同じ初期状態とイベント列から同じ状態と在庫推移を復元できる）</td>
+<td style="text-align: left;"><code>Projections</code>（純粋な畳み込み）、<code>ReadModel</code>・<code>View</code>（<code>apps/bouquet/application</code>）、<code>ReadModelSpec</code>、<code>InventoryPropertySpec</code>（Bolt 4 の <code>replay</code>）</td>
+<td style="text-align: left;">ScalaCheck（ストアから復元した状態が domain の <code>replay</code> と一致、2 回に分けた畳み込みが一致、同じストアから何度復元しても同じ。変異（畳み込み順の逆転）で 3 件落ちた）</td>
+<td style="text-align: left;">イベントは Decider が返したもの。復元は <code>evolve</code> の全域性に依存</td>
+<td style="text-align: left;">性質テスト緑</td>
 <td style="text-align: left;">—</td>
-<td style="text-align: left;">イベントストア・永続化は Bolt 7。Decider の外</td>
-<td style="text-align: left;">4</td>
+<td style="text-align: left;">コマンド列 0〜12・受注 ID 1〜3・数量 1〜4・届け日 101〜140・入荷ロット 1〜3。永続化（DB）からの復元は未実施（Bolt 7 は インメモリのみ）。Stainless では未証明</td>
+<td style="text-align: left;">7</td>
 </tr>
 </tbody>
 </table>
@@ -4665,7 +4665,11 @@
 | INV-15（デッドロックなし） | <code>Reserve.pml</code>（<code>MODE=2</code>・<code>3</code>） | SPIN 6.5.2（invalid end state） | ロットを昇順に取る | 昇順は違反なし、逆順（MODE=3）は invalid end state | ロットを逆順に取る届け日変更と、昇順の新規受注が互いのロックを待つ | 2 ロット・3 プロセスのみ。ロック以外の待ち（I/O）は対象外 | 6 |
 | L-01（受注済はいずれ出荷済になる） | <code>Bouquet.tla</code>（<code>OrderEventuallyShipped</code>、<code>Bouquet_L.cfg</code>） | TLC（弱公平：<code>Tick</code>・<code>Ship</code>・<code>Arrive</code>） | 出荷日の当日に出荷する運用（<code>GuardTick</code>、A-33）、届け日変更は 1 件あたり 1 回まで（A-35） | 反例なし（105,387 状態） | 公平性なし、<code>GuardTick</code> なし、変更回数の上限なしのそれぞれで反例（C-03〜05） | 同上。時間は離散日 | 6 |
 | L-02（発注済はいずれ入荷済になる） | <code>Bouquet.tla</code>（<code>PurchaseEventuallyArrives</code>） | TLC（弱公平） | 入荷は入荷予定日以降にいつでもできる | 反例なし（105,387 状態）。分割入荷は残りの入荷が公平なとき | 公平性なしで反例。変更回数の上限なしでも、日が進まず反例 | 入荷が遅れる上限（期限）は未モデル | 6 |
-| 出荷対象・消費（BR-03・A-32） | <code>Shipment.shippableOn</code>・<code>consumption</code> | Stainless（<code>allShipOn</code>、数量の総和）、ScalaCheck | 受注済の受注だけを渡す。在庫への反映は Bolt 7 | Valid・テスト緑 | — | 在庫の消費の反映は未実装 | 6 |</p>
+| 出荷対象・消費（BR-03・A-32） | <code>Shipment.shippableOn</code>・<code>consumption</code> | Stainless（<code>allShipOn</code>、数量の総和）、ScalaCheck | 受注済の受注だけを渡す。在庫への反映は Bolt 7 | Valid・テスト緑 | — | 在庫の消費の反映は Bolt 7（<code>StockConsumed</code>。下の INV-07 の言い換え） | 6 |
+| INV-07（出庫後の言い換え：総量が出庫分だけ減る） | <code>Allocation.consume</code>・<code>consumePicks</code>・<code>release</code>・<code>releasePicks</code>、<code>InventoryDecider.evolve</code>（<code>StockReleased</code>・<code>StockConsumed</code>）、<code>ReleaseConsumeSpec</code>、<code>ReadModelSpec</code> | Stainless 0.11.5（<code>consume</code>：総量 = 元の総量 − 消費した数量、消費した数量 ≤ 要求；<code>release</code>：総量が変わらない）、ScalaCheck（引当→消費で総量が数量だけ減り利用可能は変わらない、引当→解放で元に戻る、アプリ全体で 総量 = 入荷合計 − 消費合計） | <code>evolve</code> は全域関数。消費・解放は引当済の範囲で行う | Valid（428 件、無効 0・不明 0）。性質テスト緑 | — | 消費・解放の対象ロットを履歴から求める <code>ActivePicks</code> は Stainless の外（殻）。ScalaCheck のみ | 7 |
+| INV-10（実装側：楽観的排他） | <code>InMemoryEventStore.append</code>（複数ストリームの期待バージョンを 1 回の <code>Ref.modify</code> で検査）、<code>CommandHandler</code>、<code>CommandHandlerSpec</code> | 例示の並行テスト（2 つの受注が同じ在庫を同じバージョンで読んでから追記する。ゲートで順序を固定）、変異テスト | SPIN の MODE=1（atomic）と同じ形。在庫は単品ごとに 1 ストリーム（A-37） | 排他あり：片方だけ成功し、もう片方は再読み込みして <code>InsufficientStock</code>。排他なし（<code>NaiveStore</code>）：どちらも成功し、StockAllocated が 2 つ決まる（SPIN MODE=0 の反例の再現）。期待バージョンを無視する変異で 6 件落ちた | 排他なしの仮実装 | 並行テストは 2 並行と、受注 10 件の小さな負荷のみ。実プロセス間・永続化ストアでの競合は未検証。ストアの実装が複数あるときの同値性は未確認 | 7 |
+| INV-08・11（実装側：結合） | <code>CommandHandler.changeDeliveryDate</code>、<code>CommandHandlerSpec</code> | 結合テスト（例示）、変異テスト（<code>stockEnough</code> を常に <code>true</code> にする変異で INV-11 のテストが落ちた） | 旧引当を解放してから新しい出荷日で引き当てる（A-44 を解消）。現在日（A-30）と変更回数 1 回（A-35）は殻で検査 | テスト緑 | — | 変更回数の上限値は人の回答待ち（暫定 1 回）。Decider の性質（Stainless）と、殻の検査（テストのみ）が別の層 | 7 |
+| INV-14（コマンドの再送で二重に処理されない） | <code>EventStore.processed</code>・<code>append</code>（<code>commandId</code> の記録）、<code>CommandHandler</code>、<code>BouquetResend.tla</code>（<code>AppliedAtMostOnce</code>）、<code>IdempotencySpec</code>、<code>ResilienceSpec</code> | TLC（<code>Resend_Guarded</code>・<code>Resend_Idem</code>：反例なし。<code>Resend_Loose</code>：変更上限 2 で記録なしだと反例）、ScalaCheck（各コマンドを 1〜3 回再送しても、イベント列が 1 回送った場合と同じ。記録を外す変異で落ちた）、例示（応答の消失後の再送は Duplicate） | 現状は domain の守り（出荷済・変更 1 回・重複受注）で再送が拒否される。上限を緩めたとき（Loose）に commandId の記録が効く | TLC：Guarded と Idem は 25 状態で反例なし、Loose は反例あり。性質テスト緑 | <code>Resend_Loose</code>（変更上限 2・記録なし）：同じ変更コマンドの再送で効果が 2 回起きる | TLA+：受注 2・コマンド 4 種のみ、再送の間に別のコマンドが入る順序は TLA+ の範囲（受注 2）。拒否されたコマンドは記録せず、状態が変わった後の再送は新しい判断になる（A-39 の緩和）。記録の保持期間は無期限 | 7 |</p>
 
 
 

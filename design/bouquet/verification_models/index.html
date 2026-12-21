@@ -4765,6 +4765,29 @@
 <p>推奨：(3) キャンセルを扱うなら L-01' と INV-16 を足してから採用する。(5) は「受け付けない」のまま（基本モデル）。(9) は当面「1 回で入荷」のままにし、分割が現実に起きるなら、残りの入荷の期限を決めてから採用する。</p>
 <h2 id="5">5. 仮定<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
 <p>仮定 A-27〜A-35 は <a href="../../../development/bouquet/bolt_6_plan/">Bolt 6 計画</a> の 5 章を正とします。A-27〜A-29 は <a href="../../../adr/bouquet/0007-open-issues-3-5-9/">ADR 0007</a>（現状維持）で決まりました。A-33〜A-35 は反例から出た仮定で、A-35（届け日変更の回数の上限）は要件定義への追記を依頼します。</p>
+<h2 id="ci-bolt-7">CI で動くジョブ（Bolt 7）<a class="headerlink" href="#ci-bolt-7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">ジョブ</th>
+<th style="text-align: left;">内容</th>
+<th style="text-align: left;">いつ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>bouquet-scala.yml</code></td>
+<td style="text-align: left;"><code>sbt scalafmtCheckAll scalafmtSbtCheck compile test</code>。Stainless の検証（<code>domain</code>）、<code>domain-test</code>・<code>application</code> のテスト（並行テストの 200 回繰り返しを含む）</td>
+<td style="text-align: left;">PR と main（<code>apps/bouquet/**</code> の変更）</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bouquet-verification.yml</code></td>
+<td style="text-align: left;"><code>run-tla.sh</code>（<code>Bouquet</code>・<code>BouquetResend</code> の全構成、約 10 分）と <code>run-spin.sh</code></td>
+<td style="text-align: left;">PR と main（<code>apps/bouquet/verification/**</code> の変更）</td>
+</tr>
+</tbody>
+</table>
+<p>TLC の構成ごとの並列実行は、実行時間が 30 分の上限に収まっているので見送った（Bolt 7 のふりかえりの宿題に残す）。</p>
 
 
 
