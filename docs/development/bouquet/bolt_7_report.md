@@ -43,7 +43,7 @@ sources:
 | 旧引当の解放は扱わない（A-44） | 解放を domain に足した | 解放しないと、自分の引当で在庫を使い切った受注が届け日変更できない。`StockReleased` を足し、Stainless で証明した |
 | 発注ストリーム（`purchase`）を Read Model に | つないでいない（A-46） | 優先順位。予定在庫の入荷予定・出庫予定は空 |
 | TLC の構成ごとの並列実行 | 見送り | 30 分の上限に収まっている |
-| `aidlc/` の知識の同期（計画 11 章） | 未実施 | `/aidlc knowledge sync` は別途 |
+| `aidlc/` の知識の同期（計画 11 章） | Bolt 7 の外で実施 | `aidlc/spaces/default/knowledge/documents/bouquet/` に ADR・仮定・検証結果・学びの 4 文書を置き、索引と `project.md` を更新した。`/aidlc knowledge sync`（文書カタログへの登録）は aidlc-workflows 側で行う |
 
 ## ふりかえり
 
