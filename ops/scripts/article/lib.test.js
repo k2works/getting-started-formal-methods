@@ -1,0 +1,124 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  extractSnippet,
+  renderTemplate,
+  hashSources,
+  checkRecord,
+  parseSbtLog,
+} from './lib.js';
+
+const SOURCE = [
+  'object Shipping {',
+  '  // article:begin shipDate',
+  '  def shipDate(d: Int): Int = {',
+  '    d - 1',
+  '  }',
+  '  // article:end shipDate',
+  '}',
+].join('\n');
+
+test('extractSnippet: マーカーの間の行を、共通のインデントを外して返す', () => {
+  assert.equal(
+    extractSnippet(SOURCE, 'shipDate'),
+    ['def shipDate(d: Int): Int = {', '  d - 1', '}'].join('\n'),
+  );
+});
+
+test('extractSnippet: 名前がなければ、名前を含むエラーにする', () => {
+  assert.throws(() => extractSnippet(SOURCE, 'nothing'), /nothing/);
+});
+
+test('extractSnippet: 同じ名前が 2 回あればエラーにする', () => {
+  const dup = `${SOURCE}\n${SOURCE}`;
+  assert.throws(() => extractSnippet(dup, 'shipDate'), /shipDate/);
+});
+
+test('extractSnippet: end がなければエラーにする', () => {
+  const broken = SOURCE.replace('  // article:end shipDate\n', '');
+  assert.throws(() => extractSnippet(broken, 'shipDate'), /end/);
+});
+
+const readFile = (p) => {
+  if (p === 'a/Shipping.scala') return SOURCE;
+  throw new Error(`not found: ${p}`);
+};
+
+test('renderTemplate: {{コード:パス#名前}} を実装の原文に置き換える', () => {
+  const out = renderTemplate('前\n{{コード:a/Shipping.scala#shipDate}}\n後', {
+    readFile,
+    record: {},
+  });
+  assert.equal(out, '前\ndef shipDate(d: Int): Int = {\n  d - 1\n}\n後');
+});
+
+test('renderTemplate: {{記録:a.b}} を記録ファイルの値に置き換える', () => {
+  const out = renderTemplate('件数は {{記録:stainless.valid}} 件', {
+    readFile,
+    record: { stainless: { valid: 428 } },
+  });
+  assert.equal(out, '件数は 428 件');
+});
+
+test('renderTemplate: 記録にないキーはエラーにする', () => {
+  assert.throws(
+    () => renderTemplate('{{記録:stainless.nothing}}', { readFile, record: { stainless: {} } }),
+    /stainless\.nothing/,
+  );
+});
+
+test('renderTemplate: 読めないファイルはエラーにする', () => {
+  assert.throws(
+    () => renderTemplate('{{コード:b/None.scala#x}}', { readFile, record: {} }),
+    /b\/None\.scala/,
+  );
+});
+
+test('hashSources: 内容が変わるとハッシュが変わり、同じなら同じ', () => {
+  const files = { 'x.scala': 'a', 'y.scala': 'b' };
+  const read = (p) => files[p];
+  const h1 = hashSources(['x.scala', 'y.scala'], read);
+  assert.equal(h1, hashSources(['x.scala', 'y.scala'], read));
+  files['y.scala'] = 'c';
+  assert.notEqual(h1, hashSources(['x.scala', 'y.scala'], read));
+});
+
+test('checkRecord: 実装のハッシュが記録と違えば、古いと報告する', () => {
+  const problems = checkRecord({ sourceHash: 'old' }, 'new');
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /古い/);
+});
+
+test('checkRecord: 同じなら問題なし', () => {
+  assert.deepEqual(checkRecord({ sourceHash: 'same' }, 'same'), []);
+});
+
+const LOG = [
+  '[info] ║ total: 428  valid: 428  (230 from cache, 198 trivial) invalid: 0    unknown: 0    time:    0.12   ║',
+  '[info] Total number of tests run: 95',
+  '[info] Tests: succeeded 95, failed 0, canceled 0, ignored 0, pending 0',
+  '[info] All tests passed.',
+].join('\n');
+
+test('parseSbtLog: Stainless の件数とテストの成功数を読む', () => {
+  assert.deepEqual(parseSbtLog(LOG), {
+    stainless: { total: 428, valid: 428, invalid: 0, unknown: 0 },
+    tests: { succeeded: 95, failed: 0 },
+  });
+});
+
+test('parseSbtLog: Stainless の要約がなければエラーにする', () => {
+  assert.throws(() => parseSbtLog('[info] Tests: succeeded 1, failed 0'), /Stainless/);
+});
+
+test('parseSbtLog: テストの要約がなければエラーにする', () => {
+  assert.throws(() => parseSbtLog('total: 1  valid: 1  invalid: 0 unknown: 0'), /テスト/);
+});
+
+test('renderTemplate: {{出力:パス}} をファイルの内容（末尾の改行なし）に置き換える', () => {
+  const out = renderTemplate('```text\n{{出力:a/out.txt}}\n```', {
+    readFile: (p) => (p === 'a/out.txt' ? 'line1\nline2\n' : ''),
+    record: {},
+  });
+  assert.equal(out, '```text\nline1\nline2\n```');
+});

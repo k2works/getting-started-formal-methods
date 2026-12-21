@@ -1,0 +1,46 @@
+name: bouquet 記事の検査
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'docs/article/bouquet-formal-methods/**'
+      - 'ops/scripts/article/**'
+      - 'apps/bouquet/**'
+      - '.github/workflows/bouquet-article.yml'
+  pull_request:
+    paths:
+      - 'docs/article/bouquet-formal-methods/**'
+      - 'ops/scripts/article/**'
+      - 'apps/bouquet/**'
+      - '.github/workflows/bouquet-article.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check-article:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # 差し込み・検査の仕組み自体のテスト
+      - name: Test the article scripts
+        run: node --test ops/scripts/article/*.test.js
+
+      # 記録ファイル・テンプレート・実装の一致（Stainless とテストは bouquet-scala.yml が回す）
+      - name: Check the articles
+        run: npx gulp article:check

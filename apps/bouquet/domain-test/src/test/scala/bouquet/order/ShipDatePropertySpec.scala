@@ -20,6 +20,7 @@ class ShipDatePropertySpec extends AnyFunSuite with ScalaCheckPropertyChecks:
 
   private val deliveryDates: Gen[LocalDate] = Gen.choose(minDay, maxDay).map(LocalDate.ofEpochDay)
 
+  // article:begin ship-date-property
   test("INV-02: 任意の届け日について、出荷日の日数は届け日の日数より 1 小さい") {
     forAll(deliveryDates) { delivery =>
       val day = toDay(delivery)
@@ -32,3 +33,4 @@ class ShipDatePropertySpec extends AnyFunSuite with ScalaCheckPropertyChecks:
       assert(shipDateOf(delivery) == delivery.minusDays(1))
     }
   }
+  // article:end ship-date-property

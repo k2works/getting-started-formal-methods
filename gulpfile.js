@@ -13,6 +13,7 @@ import vaultTasks from './ops/scripts/vault.js';
 import sshTasks from './ops/scripts/ssh.js';
 import sonarLocalTasks from './ops/scripts/sonar_local.js';
 import okfTasks from './ops/scripts/okf.js';
+import articleTasks from './ops/scripts/article/tasks.js';
 import stainlessTasks from './ops/scripts/stainless.js';
 
 // Load gulp tasks from script modules
@@ -23,6 +24,7 @@ vaultTasks(gulp);
 sshTasks(gulp);
 sonarLocalTasks(gulp);
 okfTasks(gulp);
+articleTasks(gulp);
 stainlessTasks(gulp);
 
 export const spec = gulp.series('mkdocs:serve', 'mkdocs:open');

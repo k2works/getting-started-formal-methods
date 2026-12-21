@@ -1,0 +1,99 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { renderTemplate, hashSources, checkRecord, parseSbtLog } from './lib.js';
+
+// ============================================
+// 設定
+// ============================================
+
+/** 連載の置き場所 */
+const ARTICLE_DIR = process.env.ARTICLE_DIR || path.join('docs', 'article', 'bouquet-formal-methods');
+
+/** テンプレート（`*.md.tmpl`）の置き場所。生成物は ARTICLE_DIR の直下に `*.md` で出す */
+const TEMPLATE_DIR = path.join(ARTICLE_DIR, '_templates');
+
+/** CI の実行結果の記録。記事の数値はここからだけ取る */
+const RECORD_FILE = path.join(ARTICLE_DIR, 'results', 'bouquet.json');
+
+/** 記事の元になる実装・テストのディレクトリ。変わると記録は古くなる */
+const SOURCE_DIRS = [
+  path.join('apps', 'bouquet', 'domain', 'src'),
+  path.join('apps', 'bouquet', 'domain-test', 'src'),
+];
+
+const readFile = (p) => fs.readFileSync(p, 'utf8');
+
+function listFiles(dir, ext) {
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => {
+      const full = path.join(dir, e.name);
+      return e.isDirectory() ? listFiles(full, ext) : full.endsWith(ext) ? [full] : [];
+    })
+    .sort();
+}
+
+const sourceHash = () =>
+  hashSources(SOURCE_DIRS.flatMap((d) => listFiles(d, '.scala')), readFile);
+
+const loadRecord = () => JSON.parse(readFile(RECORD_FILE));
+
+/** テンプレートごとの、生成先のパスと内容 */
+function renderAll() {
+  const record = loadRecord();
+  return listFiles(TEMPLATE_DIR, '.md.tmpl').map((tmpl) => ({
+    out: path.join(ARTICLE_DIR, path.basename(tmpl, '.tmpl')),
+    content: renderTemplate(readFile(tmpl), { readFile, record }),
+  }));
+}
+
+export default function (gulp) {
+  gulp.task('article:build', (done) => {
+    for (const { out, content } of renderAll()) {
+      fs.writeFileSync(out, content);
+      console.log(`生成: ${out}`);
+    }
+    done();
+  });
+
+  gulp.task('article:check', (done) => {
+    const problems = [];
+    const record = loadRecord();
+    problems.push(...checkRecord(record, sourceHash()));
+    if (record.stainless.invalid !== 0 || record.stainless.unknown !== 0) {
+      problems.push(`Stainless に invalid または unknown があります: ${JSON.stringify(record.stainless)}`);
+    }
+    if (record.tests.failed !== 0) problems.push(`失敗したテストが ${record.tests.failed} 件あります`);
+    for (const { out, content } of renderAll()) {
+      if (!fs.existsSync(out) || readFile(out) !== content) {
+        problems.push(`${out} が、テンプレートと実装から生成した内容と違います（手で編集したか、実装が変わりました）。\`gulp article:build\` で再生成してください`);
+      }
+    }
+    if (problems.length > 0) {
+      problems.forEach((p) => console.error(`NG: ${p}`));
+      done(new Error(`記事の検査に失敗しました（${problems.length} 件）`));
+      return;
+    }
+    console.log('OK: 記事の検査に成功しました');
+    done();
+  });
+
+  // 例: sbt ... domain/compile domainTest/test > /tmp/run.log && gulp article:record --sbt-log=/tmp/run.log
+  gulp.task('article:record', (done) => {
+    const arg = process.argv.find((a) => a.startsWith('--sbt-log='));
+    if (!arg) {
+      done(new Error('--sbt-log=<sbt のログ> を指定してください'));
+      return;
+    }
+    const parsed = parseSbtLog(readFile(arg.slice('--sbt-log='.length)));
+    const record = {
+      recordedAt: new Date().toISOString(),
+      sourceHash: sourceHash(),
+      ...parsed,
+    };
+    fs.mkdirSync(path.dirname(RECORD_FILE), { recursive: true });
+    fs.writeFileSync(RECORD_FILE, `${JSON.stringify(record, null, 2)}\n`);
+    console.log(`記録: ${RECORD_FILE}`);
+    done();
+  });
+}
