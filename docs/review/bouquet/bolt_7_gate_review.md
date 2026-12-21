@@ -1,9 +1,9 @@
 ---
 type: Review
 title: "Bolt 7 承認ゲート - Event Sourcing・楽観的排他・検証報告書のレビュー"
-description: "楽観的排他、冪等性、検証報告書を、レビュー担当が自分の言葉で説明できるかの確認。承認待ち。"
+description: "楽観的排他、冪等性、検証報告書を、レビュー担当が自分の言葉で説明できるかの確認。承認済み（2026-12-21）。"
 tags: [review, bolt-7, event-sourcing, approval-gate]
-status: draft
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-21T04:40:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_7_plan.md
@@ -38,3 +38,7 @@ sources:
 ## 結果
 
 承認待ち。
+
+## 判定
+
+2026-12-21、ユーザーが「承認」と回答した。ADR 0009・0010、仮定 A-44〜A-46、API・DB の試作の見送りを含む。

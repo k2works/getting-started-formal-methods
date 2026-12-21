@@ -3,7 +3,7 @@ type: Plan
 title: "Bolt 7 計画 - Event Sourcing・楽観的排他・検証報告書"
 description: "application モジュール（インメモリ Event Store・Read Model・楽観的排他・コマンド再送の冪等性）を作り、INV-13・14 を確かめ、CI と検証報告書で全要求 ID の結果と未検証範囲を整理するまでのステップ計画。2026-12-21 に Plan Approval 済み（外部ライブラリ・仮定 A-36〜A-43 は暫定のとおり）。"
 tags: [plan, bolt, formal-methods, ai-dlc, event-sourcing, cqrs, verification-report]
-status: in-progress
+status: done
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-21T03:00:00Z }
 sources:
   - resource: learning_development_plan.md
@@ -82,7 +82,7 @@ Bolt 1〜6 で、純粋な Decider（`decide`・`evolve`）と、TLA+・SPIN に
 - [x] `docs/design/bouquet/event_sourcing.md` に、ストリームの切り方、バージョン、`EventStore` の trait、コマンドハンドラの流れ（PlantUML のシーケンス図）、冪等性、Read Model の対応表を書く
 - [x] 届け日変更の結合方法 (a)(b)(c) を比べる（SPIN の `MODE=1` との対応、失敗時の補償の要否、テストのしやすさ）。ADR 0009 に推奨を書く
 - [x] 仮定 A-36〜A-42（5 章）を一覧にして、回答を受ける（計画の承認時に暫定どおりで了承。2026-12-21）
-- [ ] **[確認]** 機能設計・ADR 0009・仮定への回答を承認してもらう
+- [x] **[確認]** 機能設計・ADR 0009・仮定への回答を承認してもらう
 
 #### ステップ 3：Red — 楽観的排他の性質を先に書く（INV-10 の実装側）
 
@@ -100,7 +100,7 @@ Bolt 1〜6 で、純粋な Decider（`decide`・`evolve`）と、TLA+・SPIN に
 
 - [x] 性質テストを先に書く（Red）：任意の有効なコマンド列から作ったイベント列を、(a) 状態に畳み込む、(b) ストアに追記して読み出して畳み込む、(c) 途中で分けて 2 回畳み込む、の結果が同じ。在庫推移（`projectedStock`）も同じ
 - [x] `OrderView`・`StockView` の純粋な畳み込みを実装し、`fs2.Stream` で購読して更新する殻を足す（Part IV・V の `Stream`）
-- [ ] **[確認]** 第 10 週の成果物（ストア、排他のテスト、Read Model、INV-13）をレビューしてもらう（進捗チェックリストの第 10 週）
+- [x] **[確認]** 第 10 週の成果物（ストア、排他のテスト、Read Model、INV-13）をレビューしてもらう（進捗チェックリストの第 10 週）
 
 ### Unit B：結合・並行・拡張（第 11 週）
 
@@ -123,7 +123,7 @@ Bolt 1〜6 で、純粋な Decider（`decide`・`evolve`）と、TLA+・SPIN に
 - [x] `EventStore` のスタブ（追記の失敗・遅延・競合を注入）で、殻が二重にイベントを作らない・失敗を握りつぶさないことを確かめる
 - [x] `parSequence` で多数のコマンドを同時に流す負荷の小さい例示（受注 10・ロット 3）で、INV-01（負にならない）と総量の保存（INV-07 の言い換え）が崩れないこと
 - [x] **見送り**：API・DB の試作（http4s・Doobie・PostgreSQL）は、**ステップ 5 のレビュー時点の進み具合で着手を決める**（拡張目標、R-01・R-06）。着手するなら、`DoobieEventStore` を `EventStore` の別実装として足し、Docker Compose の PostgreSQL に対して同じ仕様テスト（ステップ 3）を流す。確認ゲートは外部ライブラリ（http4s・Doobie・PostgreSQL の JDBC ドライバ）の導入と、DB スキーマ（イベントテーブル）の承認
-- [ ] **[確認]** 第 11 週の成果物をレビューしてもらう（進捗チェックリストの第 11 週）。API・DB に着手するかを、ここで決める
+- [x] **[確認]** 第 11 週の成果物をレビューしてもらう（進捗チェックリストの第 11 週）。API・DB に着手するかを、ここで決める
 
 ### Unit C：CI・検証報告書・ふりかえり（第 12 週）
 
@@ -131,7 +131,7 @@ Bolt 1〜6 で、純粋な Decider（`decide`・`evolve`）と、TLA+・SPIN に
 
 - [x] `bouquet-scala.yml` に `application` のテストを足す。並行テストが CI で不安定にならないか（繰り返し 20 回）を確かめる
 - [x] `bouquet-verification.yml`（TLC・SPIN）と合わせ、PR と main でどのジョブが動くかを `docs/design/bouquet/verification_models.md` に書く。実行時間（TLC 全構成 約 9.5 分）を踏まえ、構成ごとの並列実行を試す（Bolt 6 のふりかえりの宿題）
-- [ ] **[確認]** CI の変更（`.github/workflows`）を承認してもらう
+- [x] **[確認]** CI の変更（`.github/workflows`）を承認してもらう
 
 #### ステップ 10：検証報告書
 
@@ -142,14 +142,14 @@ Bolt 1〜6 で、純粋な Decider（`decide`・`evolve`）と、TLA+・SPIN に
 
 #### ステップ 11：持ち越しの片づけと同期
 
-- [ ] **要件定義への反映（Bolt 6 からの持ち越し）**：case-study-bouquet-ai-dlc の `docs/requirements/bouquet/requirements_definition.md`（未確定事項）に、未確定事項 3・5・9 の決定（ADR 0007）と、未確定事項 4 への追記（A-35：届け日変更の回数の上限、A-30：変更後の出荷日は現在日以降）を反映する。5 章の A-43 のとおり、**別リポジトリへの変更なので、このステップで改めて承認を受けて**から、別の PR として出す
+- [x] **要件定義への反映（Bolt 6 からの持ち越し）**：case-study-bouquet-ai-dlc の `docs/requirements/bouquet/requirements_definition.md`（未確定事項）に、未確定事項 3・5・9 の決定（ADR 0007）と、未確定事項 4 への追記（A-35：届け日変更の回数の上限、A-30：変更後の出荷日は現在日以降）を反映する。5 章の A-43 のとおり、**別リポジトリへの変更なので、このステップで改めて承認を受けて**から、別の PR として出す
 - [x] `docs/design/bouquet/unit_*_domain_model.md`・`verification_requirements.md`・`index.md`・学習・開発計画（進捗チェックリスト・完了条件・12 章）を更新する
-- [ ] 計画 11 章の完了条件（`aidlc/` の知識の同期を含む）を 1 つずつ確かめ、満たせないものは理由と残りを終了報告に書く
+- [x] 計画 11 章の完了条件（`aidlc/` の知識の同期を含む）を 1 つずつ確かめ、満たせないものは理由と残りを終了報告に書く（`aidlc/` の知識の同期は持ち越し。終了報告に記載）
 
 #### ステップ 12：承認ゲートと終了報告
 
-- [ ] **[確認]** レビュー：(1) 楽観的排他が SPIN の二重引当をどう防ぐか、バージョン競合のときに何が起きるかを自分の言葉で説明できるか、(2) 冪等性がないと再送で何が壊れるか（TLA+ の反例）、(3) 検証報告書を見て、何が保証され、何が保証されないかを言えるか（R-08）。記録は `docs/review/bouquet/bolt_7_gate_review.md`
-- [ ] Bolt 7 の終了報告（ふりかえりを含む）と、12 週間全体のふりかえり（仮説の答えを Bolt 1〜7 通して）を書く
+- [x] **[確認]** レビュー：(1) 楽観的排他が SPIN の二重引当をどう防ぐか、バージョン競合のときに何が起きるかを自分の言葉で説明できるか、(2) 冪等性がないと再送で何が壊れるか（TLA+ の反例）、(3) 検証報告書を見て、何が保証され、何が保証されないかを言えるか（R-08）。記録は `docs/review/bouquet/bolt_7_gate_review.md`
+- [x] Bolt 7 の終了報告（ふりかえりを含む）と、12 週間全体のふりかえり（仮説の答えを Bolt 1〜7 通して）を書く
 
 遅れた場合の削り方：第 10 週の終わりに進み具合を確かめ、遅れていれば、(1) ステップ 8 の API・DB の試作を削る（拡張目標。R-01・R-06）、(2) ステップ 6 の `StockConsumed` の Stainless 証明を ScalaCheck のみにする、(3) ステップ 7 の TLA+ の小構成を削り、ScalaCheck のみにして未検証範囲に書く、(4) ステップ 8 の `Resource`・購読の管理を最小にする。これらは再承認が要る計画変更には当たりません。楽観的排他（ステップ 3〜4）、INV-13、検証報告書は削りません。
 

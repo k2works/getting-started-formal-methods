@@ -23,7 +23,7 @@ Bolt がイテレーションに当たります。Bolt はUnit（または依存
 | Bolt 4 | `unit-inventory`（ロット在庫・引当） | [bolt_4_plan.md](bolt_4_plan.md) | [bolt_4_report.md](bolt_4_report.md) | 5–6 | 完了 |
 | Bolt 5 | `unit-purchase`（発注・入荷） | [bolt_5_plan.md](bolt_5_plan.md) | [bolt_5_report.md](bolt_5_report.md) | 7 | 完了 |
 | Bolt 6 | `unit-shipment`・`unit-delivery-change`（TLA+・SPIN） | [bolt_6_plan.md](bolt_6_plan.md) | [bolt_6_report.md](bolt_6_report.md) | 8–9 | 完了 |
-| Bolt 7 | 横断（Event Sourcing・楽観的排他・検証報告書） | [bolt_7_plan.md](bolt_7_plan.md) | [bolt_7_report.md](bolt_7_report.md) | 10–12 | 承認ゲート待ち |
+| Bolt 7 | 横断（Event Sourcing・楽観的排他・検証報告書） | [bolt_7_plan.md](bolt_7_plan.md) | [bolt_7_report.md](bolt_7_report.md) | 10–12 | 完了 |
 
 Bolt を始めるときに計画の列を更新します。
 

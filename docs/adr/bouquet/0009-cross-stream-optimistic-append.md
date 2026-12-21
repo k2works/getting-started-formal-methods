@@ -3,7 +3,7 @@ type: ADR
 title: "ADR 0009 - 届け日変更・受注の結合は、複数ストリームのバージョンをまとめて検査する追記にする"
 description: "受注と単品ごとの在庫は別ストリーム。判断の原子性は、複数ストリームの期待バージョンを 1 回の更新で検査して追記することで実現する（案 c）。"
 tags: [adr, event-sourcing, optimistic-concurrency, bolt-7]
-status: proposed
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-21T03:30:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_7_plan.md
@@ -17,7 +17,7 @@ sources:
 
 ## ステータス
 
-提案（Bolt 7 計画の承認時に案 (c) を推奨として示した。承認ゲートで確認する）
+承認（2026-12-21、Bolt 7 の承認ゲート）
 
 ## コンテキスト
 

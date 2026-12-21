@@ -3,7 +3,7 @@ type: ADR
 title: "ADR 0010 - application モジュールは domain と同じ LARA 版 Scala でビルドする"
 description: "cats-effect 3.6.0・fs2 3.11.0 は LARA 版 Scala 3.11.0-RC1 nightly でコンパイル・実行できた。application は domainTest と同じ設定にする。"
 tags: [adr, build, scala, cats-effect, bolt-7]
-status: proposed
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-21T03:30:00Z }
 sources:
   - resource: 0001-scala-and-stainless-versions.md
@@ -16,7 +16,7 @@ sources:
 
 ## ステータス
 
-提案（外部ライブラリの導入は 2026-12-21 に承認済み。ビルド構成はゲートで確認する）
+承認（2026-12-21、Bolt 7 の承認ゲート。外部ライブラリの導入は計画の承認時に承認済み）
 
 ## コンテキスト
 

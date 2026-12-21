@@ -1,7 +1,7 @@
 ---
 type: Report
 title: "Bolt 7 終了報告 - Event Sourcing・楽観的排他・検証報告書"
-description: "Bolt 7 の達成状況、仮説の答え、計画からの差分、ふりかえり、12 週間全体のふりかえり。承認ゲート待ち。"
+description: "Bolt 7 の達成状況、仮説の答え、計画からの差分、ふりかえり、12 週間全体のふりかえり。承認済み。"
 tags: [report, bolt-7, retrospective]
 status: draft
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-21T04:40:00Z }
@@ -24,7 +24,7 @@ sources:
 | 並行に同じロットを引き当てるテストで二重引当が起きない | 達成（排他ありで片方のみ成功、`NaiveStore` では二重。200 回繰り返しても毎回同じ） |
 | CI が緑 | PR で確認する（`bouquet-scala.yml`・`bouquet-verification.yml`。ローカルは `scalafmtCheckAll`・`test` が緑、TLC の `Resend_*` が期待どおり） |
 | 検証報告書に全件の結果と未検証範囲 | 達成（[verification_report.md](verification_report.md)） |
-| 承認ゲート（R-08） | 承認待ち（[レビュー記録](../../review/bouquet/bolt_7_gate_review.md)） |
+| 承認ゲート（R-08） | 承認済み（2026-12-21、[レビュー記録](../../review/bouquet/bolt_7_gate_review.md)） |
 
 ## 仮説の答え
 
