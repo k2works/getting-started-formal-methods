@@ -49,6 +49,7 @@ object Composition:
       case Cons(h, t) => Cons(h.item, itemIds(t))
   }
 
+  // article:begin scale
   /** 各行の数量を花束の個数倍にする。 */
   def scale(lines: List[CompositionLine], bouquets: Quantity): List[CompositionLine] = {
     lines match
@@ -59,6 +60,7 @@ object Composition:
       itemIds(res) == itemIds(lines) &&
       totalQuantity(res) == totalQuantity(lines) * bouquets.value
   )
+  // article:end scale
 
   /** 花束を bouquets 個作るために必要な単品ごとの数量。 */
   def requiredItems(composition: Composition, bouquets: Quantity): List[CompositionLine] =

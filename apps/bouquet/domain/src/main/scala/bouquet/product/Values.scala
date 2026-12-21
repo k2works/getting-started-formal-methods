@@ -7,6 +7,7 @@ final case class ItemId(value: BigInt)
 final case class ProductId(value: BigInt)
 final case class SupplierId(value: BigInt)
 
+// article:begin quantity
 /** 数量。INV-03: 数量は正である。生成は from を通す（外部入力は Either で受ける）。 */
 final case class Quantity(value: BigInt):
   require(value > 0)
@@ -14,6 +15,7 @@ final case class Quantity(value: BigInt):
 object Quantity:
   def from(value: BigInt): Either[ProductError, Quantity] =
     if value > 0 then Right(Quantity(value)) else Left(ProductError.NonPositiveQuantity)
+// article:end quantity
 
 /** 品質維持日数：入荷後に花束へ使える日数（1 以上）。 */
 final case class ShelfLifeDays(value: BigInt):
