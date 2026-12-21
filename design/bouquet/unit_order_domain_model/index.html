@@ -4672,6 +4672,14 @@
 </tr>
 </tbody>
 </table>
+<h2 id="bolt-6">届け日変更（Bolt 6）<a class="headerlink" href="#bolt-6" title="Permanent link">&para;</a></h2>
+<ul>
+<li>コマンド <code>ChangeDeliveryDate(orderId, newDate, stockEnough)</code>、イベント <code>DeliveryDateChanged(orderId, newDate, newShipDate)</code>、エラー <code>InsufficientStock(orderId, shipDate)</code>。<code>stockEnough</code> は、変更後の出荷日に花材が足りるかを在庫側（<code>projectedStock</code>）が判定した結果（ADR 0008）</li>
+<li><code>decide</code>：<code>Placed</code> かつ <code>stockEnough</code> のときだけ <code>DeliveryDateChanged</code>（新しい出荷日 = 新しい届け日の前日）。<code>Shipped</code> では常に <code>AlreadyShipped</code>（INV-08）。不足は <code>InsufficientStock</code>（INV-11）</li>
+<li><code>evolve</code>：<code>Placed</code> の受注の届け日と出荷日だけを変える。商品・数量・届け先・識別子は変えない（<code>changeDateKeepsOrderIdentity</code>）</li>
+<li>検証：INV-08（<code>shippedOrderRejectsDateChange</code>）、INV-11（<code>changeDateOnlyWhenStockEnough</code>）を Stainless で証明。TLA+・SPIN との対応は <a href="../verification_models/">検証モデル</a></li>
+<li>仮定：変更後の出荷日が現在日以上か（A-30）、変更回数の上限（A-35）は <code>decide</code> の外（<code>application</code> で扱う。Bolt 7）</li>
+</ul>
 <h2 id="_3">未検証範囲<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <ul>
 <li>届け日の妥当性（過去日・先すぎる日）は検査しない（A-9）</li>

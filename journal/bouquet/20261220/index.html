@@ -4604,6 +4604,16 @@
 <li><strong>学び</strong>: 型の <code>require</code> に不変条件を寄せると、状態遷移の保存の証明が消える。事後条件では「受理 ⇔ 条件」まで書くと、過剰な拒否も防げる</li>
 <li><strong>次回</strong>: Bolt 6 は <code>unit-shipment</code>・<code>unit-delivery-change</code>。発注の状態遷移を TLA+ に渡し、分割入荷（未確定事項 9）と L-02 を扱う</li>
 </ul>
+<h2 id="bolt-6-89-tla-spin">Bolt 6（第 8・9 週）：TLA+ と SPIN、届け日変更<a class="headerlink" href="#bolt-6-89-tla-spin" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>やったこと</strong>: TLA+ で受注・出荷・発注・入荷・届け日変更を 1 つのモデルにし、SPIN で二重引当とデッドロックを調べ、届け日変更を <code>OrderDecider</code> に足した</li>
+<li><strong>Red の記録</strong>: 検査を外したフラグで、INV-08（出荷後の届け日変更。3 ステップ）、INV-11（足りない出荷日への前倒し）、SPIN の二重引当（読み取りと書き込みの間の割り込み）、ロック順序のデッドロックが反例になった</li>
+<li><strong>一番の学び</strong>: 公平性を置いても L-01 が成り立たなかった。届け日変更を繰り返せると、出荷できる瞬間が断続的になって WF が効かない。変更回数の上限が要る（未確定事項 4 の論点）。反例を読んで初めて気づく種類の漏れだった</li>
+<li><strong>学び</strong>: Liveness は「日が進む」ことに依存する。ガードで日を止めると、止まった間は入荷（L-02）も起きない。性質どうしの前提がつながっている</li>
+<li><strong>TLA+ と SPIN の違い</strong>: TLA+ では 1 ステップに書いた引当が、SPIN で非原子的に書くとすぐ壊れた。モデルの粒度が結論を決める。実装では「1 回の判断を原子的にする」要件になる（ADR 0008）</li>
+<li><strong>詰まったところ</strong>: TLC の全構成の実行が約 9.5 分かかった。CI では main への push だけに全構成を回す</li>
+<li><strong>次回</strong>: Bolt 7 は Event Sourcing とバージョンによる排他、検証報告書。TLA+・SPIN の範囲（単品 1 種、ロット 2〜3）を未検証範囲に書く</li>
+</ul>
 
 
 
