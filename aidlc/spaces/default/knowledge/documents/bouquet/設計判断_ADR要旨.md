@@ -4,7 +4,7 @@
 
 | ADR | 決定 | Bolt | 状態 | 覚えておくこと |
 | :--- | :--- | :--- | :--- | :--- |
-| 0001 | Stainless 0.11.5 に合わせ、domain は LARA 版 Scala 3.11.0-RC1 nightly、sbt 1.13.2 | 1 | 提案のまま（ファイル status: draft） | 通常の Scala 3.6.4 では Stainless が動かない。版を動かすときは `apps/bouquet` の小さなスパイクで先に確かめる |
+| 0001 | Stainless 0.11.5 に合わせ、domain は LARA 版 Scala 3.11.0-RC1 nightly、sbt 1.13.2 | 1 | 承認（2026-12-21） | 通常の Scala 3.6.4 では Stainless が動かない。版を動かすときは `apps/bouquet` の小さなスパイクで先に確かめる |
 | 0002 | domain は stainless の `Either`・`List` を使い、境界で標準型に変換する | 2 | 承認 | 検証対象は Stainless が扱える型（`BigInt` など）で書く |
 | 0003 | Decider は汎用 trait にせず、具象 object と補題で書く | 3 | 承認 | 汎用 trait は `evolve` の事前条件と両立しない。`decide` の事後条件に `applicable` を置く |
 | 0004 | ロットは available と reserved を持ち、順序（FEFO）を仮定せずに引き当てる。`evolve` は全域関数 | 4 | 承認 | 順序は ScalaCheck で確かめ証明の前提にしない。大きな holds にまとめず帰納の補題を分ける |
