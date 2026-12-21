@@ -40,10 +40,10 @@ class ReadModelSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
     seq.zipWithIndex.foreach { case (step, i) =>
       val id = CommandId(s"c$i")
       val r  = step match
-        case Receive(l, n)    => handler.receiveLot(id, lot(l, n))
+        case Receive(l, n)      => handler.receiveLot(id, lot(l, n))
         case PlaceStep(o, q, d) => handler.placeOrder(id, place(o, q, d))
-        case ShipStep(o)      => handler.ship(id, OrderId(BigInt(o)))
-        case ChangeStep(o, d) => handler.changeDeliveryDate(id, OrderId(BigInt(o)), delivery(d), today)
+        case ShipStep(o)        => handler.ship(id, OrderId(BigInt(o)))
+        case ChangeStep(o, d)   => handler.changeDeliveryDate(id, OrderId(BigInt(o)), delivery(d), today)
       r.unsafeRunSync()
     }
 
@@ -51,7 +51,7 @@ class ReadModelSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
 
   test("INV-13: ストアのイベントから復元した状態は、domain の replay と一致する（受注・在庫）") {
     forAll(sequences) { seq =>
-      val store = freshStore
+      val store  = freshStore
       run(store, seq)
       orderIds.foreach { id =>
         val events = store.load(StreamId.order(id)).unsafeRunSync()._2
@@ -81,8 +81,8 @@ class ReadModelSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
     forAll(sequences) { seq =>
       val store = freshStore
       run(store, seq)
-      val v1 = ReadModel.build(store, orderIds, List(item)).unsafeRunSync()
-      val v2 = ReadModel.build(store, orderIds, List(item)).unsafeRunSync()
+      val v1    = ReadModel.build(store, orderIds, List(item)).unsafeRunSync()
+      val v2    = ReadModel.build(store, orderIds, List(item)).unsafeRunSync()
       assert(v1 == v2)
       (80 to 140 by 10).foreach { d =>
         assert(v1.projectedStock(item, Day(BigInt(d))) == v2.projectedStock(item, Day(BigInt(d))))
@@ -95,9 +95,13 @@ class ReadModelSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
       val store    = freshStore
       run(store, seq)
       val events   = stockEvents(store)
-      val received = events.collect { case StoredEvent.StockEv(InventoryEvent.LotReceived(l)) => l.available + l.reserved }.sum
+      val received = events.collect { case StoredEvent.StockEv(InventoryEvent.LotReceived(l)) =>
+        l.available + l.reserved
+      }.sum
       val view     = ReadModel.build(store, orderIds, List(item)).unsafeRunSync()
-      val consumed = events.collect { case StoredEvent.StockEv(InventoryEvent.StockConsumed(_, picks)) => picks.toScala.map(_.quantity.value).sum }.sum
+      val consumed = events.collect { case StoredEvent.StockEv(InventoryEvent.StockConsumed(_, picks)) =>
+        picks.toScala.map(_.quantity.value).sum
+      }.sum
       assert(Allocation.totalOf(view.stock(item).lots) == received - consumed)
     }
   }
@@ -113,7 +117,7 @@ class ReadModelSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
         _     <- handler.placeOrder(CommandId("c1"), place(1, quantity = 2))
         views <- fiber.joinWithNever
       yield views
-    val views = program.unsafeRunSync()
+    val views   = program.unsafeRunSync()
     assert(views.size == 2)
     assert(views.head != views.last)
     assert(views.last.orders(OrderId(BigInt(1))).isInstanceOf[OrderState.Placed])

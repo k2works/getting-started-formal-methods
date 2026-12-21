@@ -90,7 +90,9 @@ object Allocation:
           val (rest, took) = consume(t, pick)
           (Cons(l, rest), took)
   }.ensuring(res =>
-    res._1.size == lots.size && res._2 >= 0 && res._2 <= pick.quantity.value && totalOf(res._1) == totalOf(lots) - res._2
+    res._1.size == lots.size && res._2 >= 0 && res._2 <= pick.quantity.value && totalOf(
+      res._1
+    ) == totalOf(lots) - res._2
   )
 
   /** picks をすべて消費する。消費した数量の合計を返す。 */

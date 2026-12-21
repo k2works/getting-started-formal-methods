@@ -81,7 +81,7 @@ Bolt 1〜6 で、純粋な Decider（`decide`・`evolve`）と、TLA+・SPIN に
 
 - [x] `docs/design/bouquet/event_sourcing.md` に、ストリームの切り方、バージョン、`EventStore` の trait、コマンドハンドラの流れ（PlantUML のシーケンス図）、冪等性、Read Model の対応表を書く
 - [x] 届け日変更の結合方法 (a)(b)(c) を比べる（SPIN の `MODE=1` との対応、失敗時の補償の要否、テストのしやすさ）。ADR 0009 に推奨を書く
-- [ ] 仮定 A-36〜A-42（5 章）を一覧にして、回答を受ける
+- [x] 仮定 A-36〜A-42（5 章）を一覧にして、回答を受ける（計画の承認時に暫定どおりで了承。2026-12-21）
 - [ ] **[確認]** 機能設計・ADR 0009・仮定への回答を承認してもらう
 
 #### ステップ 3：Red — 楽観的排他の性質を先に書く（INV-10 の実装側）
@@ -98,52 +98,52 @@ Bolt 1〜6 で、純粋な Decider（`decide`・`evolve`）と、TLA+・SPIN に
 
 #### ステップ 5：Read Model と復元（INV-13）
 
-- [ ] 性質テストを先に書く（Red）：任意の有効なコマンド列から作ったイベント列を、(a) 状態に畳み込む、(b) ストアに追記して読み出して畳み込む、(c) 途中で分けて 2 回畳み込む、の結果が同じ。在庫推移（`projectedStock`）も同じ
-- [ ] `OrderView`・`StockView` の純粋な畳み込みを実装し、`fs2.Stream` で購読して更新する殻を足す（Part IV・V の `Stream`）
+- [x] 性質テストを先に書く（Red）：任意の有効なコマンド列から作ったイベント列を、(a) 状態に畳み込む、(b) ストアに追記して読み出して畳み込む、(c) 途中で分けて 2 回畳み込む、の結果が同じ。在庫推移（`projectedStock`）も同じ
+- [x] `OrderView`・`StockView` の純粋な畳み込みを実装し、`fs2.Stream` で購読して更新する殻を足す（Part IV・V の `Stream`）
 - [ ] **[確認]** 第 10 週の成果物（ストア、排他のテスト、Read Model、INV-13）をレビューしてもらう（進捗チェックリストの第 10 週）
 
 ### Unit B：結合・並行・拡張（第 11 週）
 
 #### ステップ 6：届け日変更の結合と出庫の反映
 
-- [ ] **先に結合テストを書く（Red）**：出荷済の受注の届け日変更は `AlreadyShipped`、変更後の出荷日に足りなければ `InsufficientStock`、足りるなら `DeliveryDateChanged`（INV-08・11）。判定と確定の間に別の引当が入ったら `VersionConflict` になること（ステップ 3 の再現）
-- [ ] ADR 0009 で決めた方法で、在庫の判定から `stockEnough` を導出して `decide` に渡す結合を実装する
-- [ ] `domain` に `StockConsumed`（出庫）を足し、INV-07 を「出庫後は総量が出庫分だけ減る」に言い換えて Stainless で証明する。終わらなければ補題に分け、5 分で打ち切って再挑戦は 1 回（ADR 0004 の流れ）。`domain` の変更が `application` に及ぼす影響を CI で確かめる
-- [ ] 届け日変更の回数の上限（A-35）と、変更後の出荷日が現在日以降（A-30）を `application` の入力検査として入れる。上限の回数は暫定 1 回（TLA+ の構成と同じ）。回答を A-35 の確認にまとめる
+- [x] **先に結合テストを書く（Red）**：出荷済の受注の届け日変更は `AlreadyShipped`、変更後の出荷日に足りなければ `InsufficientStock`、足りるなら `DeliveryDateChanged`（INV-08・11）。判定と確定の間に別の引当が入ったら `VersionConflict` になること（ステップ 3 の再現）
+- [x] ADR 0009 で決めた方法で、在庫の判定から `stockEnough` を導出して `decide` に渡す結合を実装する
+- [x] `domain` に `StockConsumed`（出庫）を足し、INV-07 を「出庫後は総量が出庫分だけ減る」に言い換えて Stainless で証明する。終わらなければ補題に分け、5 分で打ち切って再挑戦は 1 回（ADR 0004 の流れ）。`domain` の変更が `application` に及ぼす影響を CI で確かめる
+- [x] 届け日変更の回数の上限（A-35）と、変更後の出荷日が現在日以降（A-30）を `application` の入力検査として入れる。上限の回数は暫定 1 回（TLA+ の構成と同じ）。回答を A-35 の確認にまとめる
 
 #### ステップ 7：コマンドの再送（INV-14）と TLA+ の小構成
 
-- [ ] TLA+：`Bouquet.tla` に `Resend`（直前のコマンドを再送する）を足した構成で、`Ship`・`ChangeDate` の二重処理が起きないことを、まず**冪等性の仕組みを外した版で反例を出して（Red）**から、`commandId` の記録を入れて通す（Green）。範囲（単品 1・受注 2・日数 4）を記録する
-- [ ] Scala：同じ `commandId` のコマンドを任意の回数・順序で再送しても、イベント列が 1 回分だけであることを ScalaCheck で確かめる
-- [ ] 範囲外（再送の間に別のコマンドが入る順序の全探索は TLA+ の範囲のみ）を未検証範囲に書く
+- [x] TLA+：`Bouquet.tla` に `Resend`（直前のコマンドを再送する）を足した構成で、`Ship`・`ChangeDate` の二重処理が起きないことを、まず**冪等性の仕組みを外した版で反例を出して（Red）**から、`commandId` の記録を入れて通す（Green）。範囲（単品 1・受注 2・日数 4）を記録する
+- [x] Scala：同じ `commandId` のコマンドを任意の回数・順序で再送しても、イベント列が 1 回分だけであることを ScalaCheck で確かめる
+- [x] 範囲外（再送の間に別のコマンドが入る順序の全探索は TLA+ の範囲のみ）を未検証範囲に書く
 
 #### ステップ 8：並行・Resource・失敗の注入（第 11 週の拡張）
 
-- [ ] `Resource` で Event Store とバックグラウンドの購読（Read Model の更新）を管理し、終了時に確実に止まることをテストする（Part VI）
-- [ ] `EventStore` のスタブ（追記の失敗・遅延・競合を注入）で、殻が二重にイベントを作らない・失敗を握りつぶさないことを確かめる
-- [ ] `parSequence` で多数のコマンドを同時に流す負荷の小さい例示（受注 10・ロット 3）で、INV-01（負にならない）と総量の保存（INV-07 の言い換え）が崩れないこと
-- [ ] API・DB の試作（http4s・Doobie・PostgreSQL）は、**ステップ 5 のレビュー時点の進み具合で着手を決める**（拡張目標、R-01・R-06）。着手するなら、`DoobieEventStore` を `EventStore` の別実装として足し、Docker Compose の PostgreSQL に対して同じ仕様テスト（ステップ 3）を流す。確認ゲートは外部ライブラリ（http4s・Doobie・PostgreSQL の JDBC ドライバ）の導入と、DB スキーマ（イベントテーブル）の承認
+- [x] `Resource` で Event Store とバックグラウンドの購読（Read Model の更新）を管理し、終了時に確実に止まることをテストする（Part VI）
+- [x] `EventStore` のスタブ（追記の失敗・遅延・競合を注入）で、殻が二重にイベントを作らない・失敗を握りつぶさないことを確かめる
+- [x] `parSequence` で多数のコマンドを同時に流す負荷の小さい例示（受注 10・ロット 3）で、INV-01（負にならない）と総量の保存（INV-07 の言い換え）が崩れないこと
+- [x] **見送り**：API・DB の試作（http4s・Doobie・PostgreSQL）は、**ステップ 5 のレビュー時点の進み具合で着手を決める**（拡張目標、R-01・R-06）。着手するなら、`DoobieEventStore` を `EventStore` の別実装として足し、Docker Compose の PostgreSQL に対して同じ仕様テスト（ステップ 3）を流す。確認ゲートは外部ライブラリ（http4s・Doobie・PostgreSQL の JDBC ドライバ）の導入と、DB スキーマ（イベントテーブル）の承認
 - [ ] **[確認]** 第 11 週の成果物をレビューしてもらう（進捗チェックリストの第 11 週）。API・DB に着手するかを、ここで決める
 
 ### Unit C：CI・検証報告書・ふりかえり（第 12 週）
 
 #### ステップ 9：CI の整備
 
-- [ ] `bouquet-scala.yml` に `application` のテストを足す。並行テストが CI で不安定にならないか（繰り返し 20 回）を確かめる
-- [ ] `bouquet-verification.yml`（TLC・SPIN）と合わせ、PR と main でどのジョブが動くかを `docs/design/bouquet/verification_models.md` に書く。実行時間（TLC 全構成 約 9.5 分）を踏まえ、構成ごとの並列実行を試す（Bolt 6 のふりかえりの宿題）
+- [x] `bouquet-scala.yml` に `application` のテストを足す。並行テストが CI で不安定にならないか（繰り返し 20 回）を確かめる
+- [x] `bouquet-verification.yml`（TLC・SPIN）と合わせ、PR と main でどのジョブが動くかを `docs/design/bouquet/verification_models.md` に書く。実行時間（TLC 全構成 約 9.5 分）を踏まえ、構成ごとの並列実行を試す（Bolt 6 のふりかえりの宿題）
 - [ ] **[確認]** CI の変更（`.github/workflows`）を承認してもらう
 
 #### ステップ 10：検証報告書
 
-- [ ] `docs/development/bouquet/verification_report.md`（新規）を、計画 12 章のテンプレートで書く。要求 ID（INV-01〜15・L-01・L-02）ごとに、対象・前提・ツールとバージョン・結果・証跡または反例・未検証範囲を書く。`verification_requirements.md` の行と一致させる
-- [ ] 「保証されること」と「保証されないこと」を分けて書く：Stainless は `domain` の純粋な関数の範囲、TLA+ は単品 1・受注 3・ロット 3・日数 4、SPIN はロット 2・受注 2、ScalaCheck は生成した範囲、殻（`application`）は例示と並行テストのみ。未確定事項 3・5・9 の決定と、それが前提の性質（L-01 など）を書く
-- [ ] 反例の一覧（C-01〜C-05 など）を、「どの前提が足りなかったか」と「どう直したか」の表にする
-- [ ] 学習記録 `docs/journal/bouquet/` に第 10〜12 週分を書く（Event Sourcing、楽観的排他と SPIN の対応、Ref・Fiber、検証の範囲を言葉にすること）
+- [x] `docs/development/bouquet/verification_report.md`（新規）を、計画 12 章のテンプレートで書く。要求 ID（INV-01〜15・L-01・L-02）ごとに、対象・前提・ツールとバージョン・結果・証跡または反例・未検証範囲を書く。`verification_requirements.md` の行と一致させる
+- [x] 「保証されること」と「保証されないこと」を分けて書く：Stainless は `domain` の純粋な関数の範囲、TLA+ は単品 1・受注 3・ロット 3・日数 4、SPIN はロット 2・受注 2、ScalaCheck は生成した範囲、殻（`application`）は例示と並行テストのみ。未確定事項 3・5・9 の決定と、それが前提の性質（L-01 など）を書く
+- [x] 反例の一覧（C-01〜C-05 など）を、「どの前提が足りなかったか」と「どう直したか」の表にする
+- [x] 学習記録 `docs/journal/bouquet/` に第 10〜12 週分を書く（Event Sourcing、楽観的排他と SPIN の対応、Ref・Fiber、検証の範囲を言葉にすること）
 
 #### ステップ 11：持ち越しの片づけと同期
 
 - [ ] **要件定義への反映（Bolt 6 からの持ち越し）**：case-study-bouquet-ai-dlc の `docs/requirements/bouquet/requirements_definition.md`（未確定事項）に、未確定事項 3・5・9 の決定（ADR 0007）と、未確定事項 4 への追記（A-35：届け日変更の回数の上限、A-30：変更後の出荷日は現在日以降）を反映する。5 章の A-43 のとおり、**別リポジトリへの変更なので、このステップで改めて承認を受けて**から、別の PR として出す
-- [ ] `docs/design/bouquet/unit_*_domain_model.md`・`verification_requirements.md`・`index.md`・学習・開発計画（進捗チェックリスト・完了条件・12 章）を更新する
+- [x] `docs/design/bouquet/unit_*_domain_model.md`・`verification_requirements.md`・`index.md`・学習・開発計画（進捗チェックリスト・完了条件・12 章）を更新する
 - [ ] 計画 11 章の完了条件（`aidlc/` の知識の同期を含む）を 1 つずつ確かめ、満たせないものは理由と残りを終了報告に書く
 
 #### ステップ 12：承認ゲートと終了報告

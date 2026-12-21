@@ -24,7 +24,7 @@ sources:
 | 単品 | `ItemId`（Bolt 2） | — | 型 |
 | 入荷日・品質維持期限 | `Day`（Bolt 1） | 期限 = 入荷日 + 品質維持日数（A-13）。計算は `ReceiveLot` を作る側 | 型 |
 | 利用可能 | `Lot.available` | 引当されていない数量 | `require` |
-| 引当済 | `Lot.reserved` | 受注に引き当てた数量（消費の前。使用済は Bolt 6） | `require` |
+| 引当済 | `Lot.reserved` | 受注に引き当てた数量（消費の前。出荷で消費、届け日変更で解放。Bolt 7） | `require` |
 | 引当した内訳 | `Pick(lot: LotId, quantity: Quantity)` | 数量は正 | 型（`Quantity`） |
 | 出荷日に使える在庫 | `usableOn(lot, shipDate)` | `arrivedOn <= shipDate <= expiresOn`（A-13・A-17） | 関数（INV-06） |
 | 廃棄対象 | 状態として持たない | 期限を過ぎたロットは `usableOn` が偽になるだけ（A-18） | — |
@@ -38,7 +38,8 @@ sources:
 @startuml
 [*] --> available : ReceiveLot / LotReceived
 available --> reserved : Allocate / StockAllocated
-reserved --> [*] : 出荷の消費（Bolt 6）
+reserved --> available : Release / StockReleased（届け日変更。Bolt 7）
+reserved --> [*] : Consume / StockConsumed（出荷。Bolt 7）
 available --> [*] : 品質維持期限を過ぎる（usableOn が偽になる）
 @enduml
 ```
@@ -90,3 +91,9 @@ available --> [*] : 品質維持期限を過ぎる（usableOn が偽になる）
 - 発注・入荷の登録は Bolt 5。入荷予定は値として受けるだけ
 - 複数単品をまたぐ引当（`Composition.requiredItems` の各行を引く）は作っていない。受注との連携は Bolt 6 で決める
 - 仮定 A-20（出庫予定に引当済の受注を含め、廃棄予定は `available` だけ）は、実装時に置いた暫定。要件定義に根拠が無いので、確認を依頼する
+
+## Bolt 7 の追加：解放と消費
+
+- `Release(orderId, picks)` → `StockReleased`：届け日変更のとき、受注の現在の引当を `reserved` から `available` へ戻す。総量は変わらない（Stainless で証明）
+- `Consume(orderId, picks)` → `StockConsumed`：出荷のとき、`reserved` を消費する（在庫から出ていく）。**総量が消費した数量だけ減る**（INV-07 の言い換え。Stainless で証明）。引当済の範囲で消費する全域関数
+- どの pick が受注の現在の引当かは、在庫ストリームの履歴から `application` の `ActivePicks` が求める（最後の引当で、解放・消費されていないもの）

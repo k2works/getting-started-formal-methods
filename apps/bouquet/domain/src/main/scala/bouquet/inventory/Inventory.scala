@@ -27,8 +27,8 @@ sealed trait InventoryEvent
 object InventoryEvent:
   final case class LotReceived(lot: Lot)                                              extends InventoryEvent
   final case class StockAllocated(orderId: OrderId, shipDate: Day, picks: List[Pick]) extends InventoryEvent
-  final case class StockReleased(orderId: OrderId, picks: List[Pick])                  extends InventoryEvent
-  final case class StockConsumed(orderId: OrderId, picks: List[Pick])                  extends InventoryEvent
+  final case class StockReleased(orderId: OrderId, picks: List[Pick])                 extends InventoryEvent
+  final case class StockConsumed(orderId: OrderId, picks: List[Pick])                 extends InventoryEvent
 
 sealed trait InventoryError
 object InventoryError:

@@ -10,8 +10,8 @@ import org.scalatest.funsuite.AnyFunSuite
 /** EventStore の仕様。実装より先に書いた（Bolt 7 ステップ 3）。 */
 class EventStoreSpec extends AnyFunSuite:
 
-  private val a = StreamId("order-1")
-  private val b = StreamId("order-2")
+  private val a                        = StreamId("order-1")
+  private val b                        = StreamId("order-2")
   private def ev(id: Int): StoredEvent = OrderEv(OrderEvent.OrderShipped(OrderId(BigInt(id))))
 
   private def newStore: EventStore = InMemoryEventStore.create.unsafeRunSync()

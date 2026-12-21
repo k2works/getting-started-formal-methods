@@ -22,10 +22,11 @@ class ReleaseConsumeSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
   private def allocated(s: Stock, shipDate: Int, amount: Int): (Stock, List[Pick]) =
     InventoryDecider.decide(s, allocate(1, shipDate, amount)) match
       case Right(Cons(e @ StockAllocated(_, _, picks), _)) => (InventoryDecider.evolve(s, e), picks)
-      case other                                                => fail(s"引当できるはずが $other")
+      case other                                           => fail(s"引当できるはずが $other")
 
-  private val lots: Gen[Seq[Lot]] =
-    Gen.choose(1, 3).flatMap(n => Gen.sequence[Seq[Lot], Lot]((1 to n).map(i => Gen.choose(1, 20).map(a => lot(i, a, 130)))))
+  private val lots: Gen[Seq[Lot]] = Gen.choose(1, 3).flatMap(n =>
+    Gen.sequence[Seq[Lot], Lot]((1 to n).map(i => Gen.choose(1, 20).map(a => lot(i, a, 130))))
+  )
 
   test("解放：引当した pick を解放すると、引当前の在庫に戻る") {
     forAll(lots, Gen.choose(1, 10), Gen.choose(90, 130)) { (ls, amount, day) =>
@@ -51,11 +52,11 @@ class ReleaseConsumeSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
   }
 
   test("消費・解放は全域関数：引当済より多い pick でも、数量は負にならない") {
-    val s0    = stock(lot(1, 5, 130))
+    val s0      = stock(lot(1, 5, 130))
     val (s1, _) = allocated(s0, 100, 2)
-    val big   = List(Pick(LotId(BigInt(1)), Quantity(BigInt(50))))
-    val c     = InventoryDecider.evolve(s1, StockConsumed(order, big))
-    val r     = InventoryDecider.evolve(s1, StockReleased(order, big))
+    val big     = List(Pick(LotId(BigInt(1)), Quantity(BigInt(50))))
+    val c       = InventoryDecider.evolve(s1, StockConsumed(order, big))
+    val r       = InventoryDecider.evolve(s1, StockReleased(order, big))
     assert(c.lots.toScala.forall(l => l.available >= 0 && l.reserved >= 0))
     assert(r.lots.toScala.forall(l => l.available >= 0 && l.reserved >= 0))
     assert(total(c) == BigInt(3)) // 引当済 2 だけが消費される
@@ -65,6 +66,12 @@ class ReleaseConsumeSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
   test("デシジョン：Release・Consume コマンドはそのイベントを返す") {
     val picks = List(Pick(LotId(BigInt(1)), Quantity(BigInt(1))))
     val s     = stock(lot(1, 5, 130))
-    assert(InventoryDecider.decide(s, InventoryCommand.Release(order, picks)) == Right(List[InventoryEvent](StockReleased(order, picks))))
-    assert(InventoryDecider.decide(s, InventoryCommand.Consume(order, picks)) == Right(List[InventoryEvent](StockConsumed(order, picks))))
+    assert(InventoryDecider.decide(
+      s,
+      InventoryCommand.Release(order, picks)
+    ) == Right(List[InventoryEvent](StockReleased(order, picks))))
+    assert(InventoryDecider.decide(
+      s,
+      InventoryCommand.Consume(order, picks)
+    ) == Right(List[InventoryEvent](StockConsumed(order, picks))))
   }

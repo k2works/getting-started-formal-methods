@@ -8,7 +8,7 @@ import bouquet.product.ItemId
 final case class StreamId(value: String)
 
 object StreamId:
-  def order(id: OrderId): StreamId = StreamId(s"order-${id.value}")
+  def order(id: OrderId): StreamId  = StreamId(s"order-${id.value}")
   def stock(item: ItemId): StreamId = StreamId(s"stock-${item.value}")
 
 /** コマンドの識別子。呼び出し側が付け、再送でも同じ値にする（INV-14、仮定 A-39）。 */

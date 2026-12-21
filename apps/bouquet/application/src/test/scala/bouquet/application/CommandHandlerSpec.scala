@@ -38,15 +38,15 @@ class CommandHandlerSpec extends AnyFunSuite:
   test("INV-14: 同じ commandId の再送は Duplicate で、二重に引き当てない") {
     val (store, handler) = setup(5)
     handler.placeOrder(CommandId("c1"), place(1, quantity = 2)).unsafeRunSync()
-    val r = handler.placeOrder(CommandId("c1"), place(1, quantity = 2)).unsafeRunSync()
+    val r                = handler.placeOrder(CommandId("c1"), place(1, quantity = 2)).unsafeRunSync()
     assert(r == Left(AppError.Duplicate(CommandId("c1"))))
     assert(reservedTotal(store) == BigInt(2))
   }
 
   test("INV-10: 同じ在庫を同時に引き当てる 2 つの受注は、片方だけが成功する（楽観的排他）") {
-    val inner            = freshStore
-    val latch            = CountDownLatch[IO](2).unsafeRunSync()
-    val store            = new GatedStore(inner, StreamId.stock(item), latch)
+    val inner   = freshStore
+    val latch   = CountDownLatch[IO](2).unsafeRunSync()
+    val store   = new GatedStore(inner, StreamId.stock(item), latch)
     // 在庫の準備はゲートの外（inner）で行う。ゲートは受注の判断のための読み取りだけを数える
     newHandler(inner).receiveLot(CommandId("lot"), lot(1, 5)).unsafeRunSync()
     val handler = newHandler(store)
@@ -56,7 +56,7 @@ class CommandHandlerSpec extends AnyFunSuite:
       handler.placeOrder(CommandId("c2"), place(2, quantity = 5))
     ).parSequence.unsafeRunSync()
     assert(results.count(_.isRight) == 1)
-    val loser = results.collectFirst { case Left(e) => e }.get
+    val loser   = results.collectFirst { case Left(e) => e }.get
     assert(loser.isInstanceOf[AppError.StockRejected])
     assert(reservedTotal(inner) == BigInt(5))
     assert(allocationEvents(inner) == 1)
@@ -73,7 +73,7 @@ class CommandHandlerSpec extends AnyFunSuite:
       handler.placeOrder(CommandId("c2"), place(2, quantity = 5))
     ).parSequence.unsafeRunSync()
     assert(results.count(_.isRight) == 2) // 両方成功してしまう
-    assert(allocationEvents(inner) == 2) // 在庫 5 に対して 5 の引当が 2 つ決まった（二重引当）
+    assert(allocationEvents(inner) == 2)  // 在庫 5 に対して 5 の引当が 2 つ決まった（二重引当）
   }
 
   test("競合が続くと、3 回再試行したあと Conflict を返す") {
@@ -86,7 +86,7 @@ class CommandHandlerSpec extends AnyFunSuite:
     val (_, handler) = setup(5)
     handler.placeOrder(CommandId("c1"), place(1)).unsafeRunSync()
     assert(handler.ship(CommandId("c2"), OrderId(BigInt(1))).unsafeRunSync() == Right(()))
-    val r = handler.changeDeliveryDate(CommandId("c3"), OrderId(BigInt(1)), delivery(102), today).unsafeRunSync()
+    val r            = handler.changeDeliveryDate(CommandId("c3"), OrderId(BigInt(1)), delivery(102), today).unsafeRunSync()
     assert(r == Left(AppError.OrderRejected(OrderError.AlreadyShipped(OrderId(BigInt(1))))))
   }
 
@@ -94,7 +94,7 @@ class CommandHandlerSpec extends AnyFunSuite:
     val (store, handler) = setup(5)
     handler.placeOrder(CommandId("c1"), place(1, quantity = 5, deliveryDay = 101)).unsafeRunSync()
     // 品質維持期限（130）を過ぎる出荷日（149）へ変更する
-    val r = handler.changeDeliveryDate(CommandId("c2"), OrderId(BigInt(1)), delivery(150), today).unsafeRunSync()
+    val r                = handler.changeDeliveryDate(CommandId("c2"), OrderId(BigInt(1)), delivery(150), today).unsafeRunSync()
     assert(r.left.exists(_.isInstanceOf[AppError.OrderRejected]))
     assert(orderEvents(store, 1)._1 == 1)
   }
@@ -102,7 +102,12 @@ class CommandHandlerSpec extends AnyFunSuite:
   test("届け日変更が通ると、DeliveryDateChanged が書かれる") {
     val (store, handler) = setup(10)
     handler.placeOrder(CommandId("c1"), place(1, quantity = 2, deliveryDay = 101)).unsafeRunSync()
-    assert(handler.changeDeliveryDate(CommandId("c2"), OrderId(BigInt(1)), delivery(103), today).unsafeRunSync() == Right(()))
+    assert(handler.changeDeliveryDate(
+      CommandId("c2"),
+      OrderId(BigInt(1)),
+      delivery(103),
+      today
+    ).unsafeRunSync() == Right(()))
     assert(orderEvents(store, 1)._1 == 2)
   }
 
@@ -120,7 +125,12 @@ class CommandHandlerSpec extends AnyFunSuite:
   test("届け日変更は、旧引当を解放してから新しい出荷日で引き当てる（引当済は変わらない・A-44）") {
     val (store, handler) = setup(5)
     handler.placeOrder(CommandId("c1"), place(1, quantity = 2, deliveryDay = 101)).unsafeRunSync()
-    assert(handler.changeDeliveryDate(CommandId("c2"), OrderId(BigInt(1)), delivery(103), today).unsafeRunSync() == Right(()))
+    assert(handler.changeDeliveryDate(
+      CommandId("c2"),
+      OrderId(BigInt(1)),
+      delivery(103),
+      today
+    ).unsafeRunSync() == Right(()))
     assert(reservedTotal(store) == BigInt(2))
     assert(stockTotal(store) == BigInt(5))
   }
@@ -128,22 +138,33 @@ class CommandHandlerSpec extends AnyFunSuite:
   test("自分の引当だけで在庫を使い切っていても、届け日変更ができる（旧引当を解放して判定する）") {
     val (store, handler) = setup(5)
     handler.placeOrder(CommandId("c1"), place(1, quantity = 5, deliveryDay = 101)).unsafeRunSync()
-    assert(handler.changeDeliveryDate(CommandId("c2"), OrderId(BigInt(1)), delivery(103), today).unsafeRunSync() == Right(()))
+    assert(handler.changeDeliveryDate(
+      CommandId("c2"),
+      OrderId(BigInt(1)),
+      delivery(103),
+      today
+    ).unsafeRunSync() == Right(()))
     assert(reservedTotal(store) == BigInt(5))
   }
 
   test("A-35: 届け日変更は 1 受注につき 1 回まで") {
     val (_, handler) = setup(5)
     handler.placeOrder(CommandId("c1"), place(1, quantity = 1)).unsafeRunSync()
-    assert(handler.changeDeliveryDate(CommandId("c2"), OrderId(BigInt(1)), delivery(103), today).unsafeRunSync() == Right(()))
-    val r = handler.changeDeliveryDate(CommandId("c3"), OrderId(BigInt(1)), delivery(104), today).unsafeRunSync()
+    assert(handler.changeDeliveryDate(
+      CommandId("c2"),
+      OrderId(BigInt(1)),
+      delivery(103),
+      today
+    ).unsafeRunSync() == Right(()))
+    val r            = handler.changeDeliveryDate(CommandId("c3"), OrderId(BigInt(1)), delivery(104), today).unsafeRunSync()
     assert(r == Left(AppError.ChangeLimitReached(OrderId(BigInt(1)), 1)))
   }
 
   test("A-30: 変更後の出荷日が現在日より前なら拒否する") {
     val (store, handler) = setup(5)
     handler.placeOrder(CommandId("c1"), place(1, quantity = 1)).unsafeRunSync()
-    val r = handler.changeDeliveryDate(CommandId("c2"), OrderId(BigInt(1)), delivery(103), Day(BigInt(200))).unsafeRunSync()
+    val r                =
+      handler.changeDeliveryDate(CommandId("c2"), OrderId(BigInt(1)), delivery(103), Day(BigInt(200))).unsafeRunSync()
     assert(r.left.exists(_.isInstanceOf[AppError.ShipDateInPast]))
     assert(orderEvents(store, 1)._1 == 1)
   }

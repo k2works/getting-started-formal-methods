@@ -30,47 +30,48 @@ final class CommandHandler(
 
   // ---- 公開するコマンド ----
 
-  def receiveLot(commandId: CommandId, lot: Lot): IO[Result] =
-    retrying(commandId) {
-      loadStock(lot.item).flatMap { case (version, _, stock) =>
-        val plan = fromDecider(InventoryDecider.decide(stock, InventoryCommand.ReceiveLot(lot)), AppError.StockRejected(_))(StockEv(_))
-          .map(es => List(Append(StreamId.stock(lot.item), version, es)))
-        run(commandId, plan)
-      }
+  def receiveLot(commandId: CommandId, lot: Lot): IO[Result] = retrying(commandId) {
+    loadStock(lot.item).flatMap { case (version, _, stock) =>
+      val plan = fromDecider(
+        InventoryDecider.decide(stock, InventoryCommand.ReceiveLot(lot)),
+        AppError.StockRejected(_)
+      )(StockEv(_))
+        .map(es => List(Append(StreamId.stock(lot.item), version, es)))
+      run(commandId, plan)
     }
+  }
 
-  def placeOrder(commandId: CommandId, command: OrderCommand.PlaceOrder): IO[Result] =
-    retrying(commandId) {
-      catalog.get(command.product) match
-        case None              => IO.pure(Left(AppError.UnknownProduct(command.product)))
-        case Some(composition) =>
-          val lines = Composition.requiredItems(composition, command.quantity).toScala
-          for
-            loaded <- loadOrder(command.orderId)
-            stocks <- loadStocks(lines)
-            result <- run(commandId, planPlace(command, loaded, stocks))
-          yield result
-    }
+  def placeOrder(commandId: CommandId, command: OrderCommand.PlaceOrder): IO[Result] = retrying(commandId) {
+    catalog.get(command.product) match
+      case None              => IO.pure(Left(AppError.UnknownProduct(command.product)))
+      case Some(composition) =>
+        val lines = Composition.requiredItems(composition, command.quantity).toScala
+        for
+          loaded <- loadOrder(command.orderId)
+          stocks <- loadStocks(lines)
+          result <- run(commandId, planPlace(command, loaded, stocks))
+        yield result
+  }
 
   /** 出荷：受注を出荷済にし、引当済を消費する（在庫から出ていく）。 */
-  def ship(commandId: CommandId, orderId: OrderId): IO[Result] =
-    retrying(commandId) {
-      loadOrder(orderId).flatMap { case (version, _, state) =>
-        val shipped = fromDecider(OrderDecider.decide(state, OrderCommand.Ship(orderId)), AppError.OrderRejected(_))(OrderEv(_))
-        state match
-          case OrderState.Placed(order) =>
-            withComposition(order.product, order.quantity) { lines =>
-              loadStocks(lines).flatMap { stocks =>
-                val plan = for
+  def ship(commandId: CommandId, orderId: OrderId): IO[Result] = retrying(commandId) {
+    loadOrder(orderId).flatMap { case (version, _, state) =>
+      val shipped =
+        fromDecider(OrderDecider.decide(state, OrderCommand.Ship(orderId)), AppError.OrderRejected(_))(OrderEv(_))
+      state match
+        case OrderState.Placed(order) => withComposition(order.product, order.quantity) { lines =>
+            loadStocks(lines).flatMap { stocks =>
+              val plan =
+                for
                   orderEvents <- shipped
                   consumes    <- stocks.traverse(l => consumeAppend(l, orderId))
                 yield Append(StreamId.order(orderId), version, orderEvents) :: consumes
-                run(commandId, plan)
-              }
+              run(commandId, plan)
             }
-          case _                        => run(commandId, shipped.map(es => List(Append(StreamId.order(orderId), version, es))))
-      }
+          }
+        case _                        => run(commandId, shipped.map(es => List(Append(StreamId.order(orderId), version, es))))
     }
+  }
 
   /** 届け日変更。旧引当を解放してから、新しい出荷日で引き当て直す（INV-10 は同じ追記の中の期待バージョンで守る）。
     * 足りるか（stockEnough）は、在庫の Decider が引当を認めるかで導出する。現在日（A-30）と回数の上限（A-35）は殻で検査する。
@@ -82,17 +83,20 @@ final class CommandHandler(
           case OrderState.Placed(order) =>
             val newShip = Shipping.shipDate(newDate).day
             val changes = events.count { case OrderEv(_: OrderEvent.DeliveryDateChanged) => true; case _ => false }
-            if changes >= maxDeliveryChanges then IO.pure(Left(AppError.ChangeLimitReached(orderId, maxDeliveryChanges)))
+            if changes >= maxDeliveryChanges then
+              IO.pure(Left(AppError.ChangeLimitReached(orderId, maxDeliveryChanges)))
             else if newShip.value < today.value then IO.pure(Left(AppError.ShipDateInPast(orderId, newShip, today)))
             else
               withComposition(order.product, order.quantity) { lines =>
                 loadStocks(lines).flatMap { stocks =>
                   val reallocations = stocks.traverse(l => reallocateAppend(l, orderId, newShip))
                   val command       = OrderCommand.ChangeDeliveryDate(orderId, newDate, reallocations.isRight)
-                  val plan = for
-                    orderEvents  <- fromDecider(OrderDecider.decide(state, command), AppError.OrderRejected(_))(OrderEv(_))
-                    stockAppends <- reallocations
-                  yield Append(StreamId.order(orderId), version, orderEvents) :: stockAppends
+                  val plan          =
+                    for
+                      orderEvents  <-
+                        fromDecider(OrderDecider.decide(state, command), AppError.OrderRejected(_))(OrderEv(_))
+                      stockAppends <- reallocations
+                    yield Append(StreamId.order(orderId), version, orderEvents) :: stockAppends
                   run(commandId, plan)
                 }
               }
@@ -126,16 +130,16 @@ final class CommandHandler(
       orderId: OrderId,
       shipDay: Day,
       before: List[StoredEvent]
-  ): Either[AppError, Append] =
-    fromDecider(
-      InventoryDecider.decide(stock, InventoryCommand.Allocate(orderId, shipDay, l.line.quantity)),
-      AppError.StockRejected(_)
-    )(StockEv(_)).map(es => Append(StreamId.stock(l.line.item), l.version, before ++ es))
+  ): Either[AppError, Append] = fromDecider(
+    InventoryDecider.decide(stock, InventoryCommand.Allocate(orderId, shipDay, l.line.quantity)),
+    AppError.StockRejected(_)
+  )(StockEv(_)).map(es => Append(StreamId.stock(l.line.item), l.version, before ++ es))
 
   /** 旧引当を解放した在庫に対して、新しい出荷日で引き当てる。 */
   private def reallocateAppend(l: Loaded, orderId: OrderId, shipDay: Day): Either[AppError, Append] =
     val picks    = ActivePicks.of(l.events, orderId)
-    val release  = if picks.isEmpty then Nil else List[StoredEvent](StockEv(InventoryEvent.StockReleased(orderId, SList(picks*))))
+    val release  =
+      if picks.isEmpty then Nil else List[StoredEvent](StockEv(InventoryEvent.StockReleased(orderId, SList(picks*))))
     val released = Projections.foldStock(l.stock, release)
     allocateAppend(l, released, orderId, shipDay, release)
 
@@ -154,28 +158,27 @@ final class CommandHandler(
   private def retrying(commandId: CommandId)(attempt: => IO[Result]): IO[Result] =
     def go(left: Int): IO[Result] =
       // 処理済の commandId は判断し直さない（INV-14）。追記の側でも検査しているので、すれ違っても二重にはならない
-      store.processed(commandId).flatMap(done => if done then IO.pure(Left(AppError.Duplicate(commandId))) else attempt).flatMap {
+      store.processed(commandId).flatMap(done =>
+        if done then IO.pure(Left(AppError.Duplicate(commandId))) else attempt
+      ).flatMap {
         case Left(AppError.Conflict(_)) if left > 0 => go(left - 1)
         case other                                  => IO.pure(other)
       }
     go(maxRetries)
 
-  private def run(commandId: CommandId, plan: Either[AppError, List[Append]]): IO[Result] =
-    plan match
-      case Left(error)    => IO.pure(Left(error))
-      case Right(appends) =>
-        store.append(commandId, appends).map {
-          case Right(())                              => Right(())
-          case Left(c: AppendError.VersionConflict)   => Left(AppError.Conflict(c))
-          case Left(AppendError.DuplicateCommand(id)) => Left(AppError.Duplicate(id))
-        }
+  private def run(commandId: CommandId, plan: Either[AppError, List[Append]]): IO[Result] = plan match
+    case Left(error)    => IO.pure(Left(error))
+    case Right(appends) => store.append(commandId, appends).map {
+        case Right(())                              => Right(())
+        case Left(c: AppendError.VersionConflict)   => Left(AppError.Conflict(c))
+        case Left(AppendError.DuplicateCommand(id)) => Left(AppError.Duplicate(id))
+      }
 
   private def withComposition(product: ProductId, quantity: Quantity)(
       f: List[CompositionLine] => IO[Result]
-  ): IO[Result] =
-    catalog.get(product) match
-      case None              => IO.pure(Left(AppError.UnknownProduct(product)))
-      case Some(composition) => f(Composition.requiredItems(composition, quantity).toScala)
+  ): IO[Result] = catalog.get(product) match
+    case None              => IO.pure(Left(AppError.UnknownProduct(product)))
+    case Some(composition) => f(Composition.requiredItems(composition, quantity).toScala)
 
   private def loadOrder(id: OrderId): IO[(Int, List[StoredEvent], OrderState)] =
     store.load(StreamId.order(id)).map { case (version, events) => (version, events, Projections.order(events)) }
@@ -189,17 +192,15 @@ final class CommandHandler(
   /** Stainless の Either・List を Scala のものへ（ADR 0002 の境界）。イベントは StoredEvent に包む。 */
   private def fromDecider[E, A](result: SEither[E, SList[A]], wrap: E => AppError)(
       toStored: A => StoredEvent
-  ): Either[AppError, List[StoredEvent]] =
-    result match
-      case SLeft(e)   => Left(wrap(e))
-      case SRight(es) => Right(es.toScala.map(toStored))
+  ): Either[AppError, List[StoredEvent]] = result match
+    case SLeft(e)   => Left(wrap(e))
+    case SRight(es) => Right(es.toScala.map(toStored))
 
 /** 受注の現在の引当：在庫ストリームの履歴から、その受注の最後の引当で、まだ解放も消費もされていないもの。 */
 object ActivePicks:
-  def of(events: List[StoredEvent], orderId: OrderId): List[Pick] =
-    events.foldLeft(List.empty[Pick]) {
-      case (_, StockEv(InventoryEvent.StockAllocated(id, _, picks))) if id == orderId => picks.toScala
-      case (_, StockEv(InventoryEvent.StockReleased(id, _))) if id == orderId         => Nil
-      case (_, StockEv(InventoryEvent.StockConsumed(id, _))) if id == orderId         => Nil
-      case (current, _)                                                               => current
-    }
+  def of(events: List[StoredEvent], orderId: OrderId): List[Pick] = events.foldLeft(List.empty[Pick]) {
+    case (_, StockEv(InventoryEvent.StockAllocated(id, _, picks))) if id == orderId => picks.toScala
+    case (_, StockEv(InventoryEvent.StockReleased(id, _))) if id == orderId         => Nil
+    case (_, StockEv(InventoryEvent.StockConsumed(id, _))) if id == orderId         => Nil
+    case (current, _)                                                               => current
+  }

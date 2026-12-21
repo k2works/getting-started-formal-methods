@@ -15,10 +15,13 @@ import org.scalatestplus.scalacheck.ScalaCheckPropertyChecks
 class IdempotencySpec extends AnyFunSuite with ScalaCheckPropertyChecks:
 
   private val commands: Gen[CommandId => CommandHandler => cats.effect.IO[Either[AppError, Unit]]] = Gen.oneOf(
-    for id <- Gen.choose(1, 3); n <- Gen.choose(1, 8) yield (c: CommandId) => (h: CommandHandler) => h.receiveLot(c, lot(id, n)),
-    for o <- Gen.choose(1, 3); q <- Gen.choose(1, 4); d <- Gen.choose(101, 140) yield (c: CommandId) => (h: CommandHandler) => h.placeOrder(c, place(o, q, d)),
+    for id <- Gen.choose(1, 3); n <- Gen.choose(1, 8)
+    yield (c: CommandId) => (h: CommandHandler) => h.receiveLot(c, lot(id, n)),
+    for o <- Gen.choose(1, 3); q <- Gen.choose(1, 4); d <- Gen.choose(101, 140)
+    yield (c: CommandId) => (h: CommandHandler) => h.placeOrder(c, place(o, q, d)),
     Gen.choose(1, 3).map(o => (c: CommandId) => (h: CommandHandler) => h.ship(c, OrderId(BigInt(o)))),
-    for o <- Gen.choose(1, 3); d <- Gen.choose(101, 140) yield (c: CommandId) => (h: CommandHandler) => h.changeDeliveryDate(c, OrderId(BigInt(o)), delivery(d), today)
+    for o <- Gen.choose(1, 3); d <- Gen.choose(101, 140)
+    yield (c: CommandId) => (h: CommandHandler) => h.changeDeliveryDate(c, OrderId(BigInt(o)), delivery(d), today)
   )
 
   private def snapshot(store: EventStore): Map[StreamId, List[StoredEvent]] =
