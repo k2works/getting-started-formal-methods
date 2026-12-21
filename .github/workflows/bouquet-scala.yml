@@ -1,0 +1,60 @@
+name: bouquet (Scala・Stainless)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/bouquet/**'
+      - 'ops/scripts/stainless.js'
+      - '.github/workflows/bouquet-scala.yml'
+  pull_request:
+    paths:
+      - 'apps/bouquet/**'
+      - 'ops/scripts/stainless.js'
+      - '.github/workflows/bouquet-scala.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Use Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: sbt
+          cache-dependency-path: |
+            apps/bouquet/build.sbt
+            apps/bouquet/project/build.properties
+            apps/bouquet/project/plugins.sbt
+
+      - name: Install sbt
+        uses: sbt/setup-sbt@v1
+
+      - name: Install z3
+        run: sudo apt-get update -q && sudo apt-get install -y -q z3 && z3 --version
+
+      - name: Use Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # sbt-stainless の取得 → scalafmt の確認 → compile（Stainless の検証）→ テスト
+      - name: Verify and test
+        run: npx gulp bouquet:ci

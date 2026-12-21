@@ -12,6 +12,17 @@ bouquet プロジェクトの設計ドキュメントです。
 | フロントエンドアーキテクチャ | UI 構成、状態管理、画面遷移を整理 | 未作成 |
 | インフラストラクチャ | 実行環境、ネットワーク、デプロイ構成を整理 | 未作成 |
 
+### 検証
+
+| ドキュメント | 概要 | 状況 |
+| :--- | :--- | :--- |
+| [要求 ID 一覧と検証状況](verification_requirements.md) | 不変条件ごとの検証対象・結果・未検証範囲 | 作成中（INV-02・03） |
+| [unit-product のドメインモデル](unit_product_domain_model.md) | 単品・商品構成の用語と型の対応、不正な値を防ぐ層の分担 | 作成中 |
+| [unit-order のドメインモデル](unit_order_domain_model.md) | 受注の用語と型の対応、状態遷移、decide・evolve、検証した性質 | 作成中 |
+| [unit-inventory のドメインモデル](unit_inventory_domain_model.md) | ロット・引当・在庫推移の用語と型の対応、decide・evolve、検証の予定 | 作成中 |
+| [unit-purchase のドメインモデル](unit_purchase_domain_model.md) | 発注・入荷の用語と型の対応、状態遷移、decide・evolve、在庫への受け渡し | 作成中 |
+| [Event Sourcing・CQRS の設計](event_sourcing.md) | ストリーム、EventStore、コマンドハンドラ、冪等性、Read Model | 作成中 |
+
 ### モデル設計
 
 | ドキュメント | 概要 | 状況 |
