@@ -8,8 +8,10 @@ import java.time.LocalDate
   */
 object DaySupport:
 
+  // article:begin day-support
   def toDay(date: LocalDate): Day = Day(BigInt(date.toEpochDay))
 
   def toLocalDate(day: Day): LocalDate = LocalDate.ofEpochDay(day.value.toLong)
 
   def shipDateOf(delivery: LocalDate): LocalDate = toLocalDate(Shipping.shipDate(DeliveryDate(toDay(delivery))).day)
+  // article:end day-support
