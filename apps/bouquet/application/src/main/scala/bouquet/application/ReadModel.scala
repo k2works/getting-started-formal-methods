@@ -4,7 +4,7 @@ import bouquet.application.StoredEvent.*
 import bouquet.inventory.*
 import bouquet.order.*
 import bouquet.product.ItemId
-import cats.effect.IO
+import cats.effect.{IO, Ref, Resource}
 import cats.syntax.traverse.*
 import fs2.Stream
 import scala.concurrent.duration.FiniteDuration
@@ -50,3 +50,11 @@ object ReadModel:
   /** ビューを一定間隔で作り直し、変わったときだけ流す（購読の殻。fs2 の Stream）。 */
   def updates(store: EventStore, orderIds: List[OrderId], items: List[ItemId], every: FiniteDuration): Stream[IO, View] =
     Stream.repeatEval(build(store, orderIds, items)).meteredStartImmediately(every).changes(using cats.kernel.Eq.fromUniversalEquals[View])
+
+  /** 購読の殻：Resource を開いている間だけ、バックグラウンドでビューを更新する。閉じると更新を止める（fiber を取り消す）。 */
+  def follow(store: EventStore, orderIds: List[OrderId], items: List[ItemId], every: FiniteDuration): Resource[IO, Ref[IO, View]] =
+    for
+      initial <- Resource.eval(build(store, orderIds, items))
+      ref     <- Resource.eval(Ref.of[IO, View](initial))
+      _       <- updates(store, orderIds, items, every).evalMap(ref.set).compile.drain.background
+    yield ref

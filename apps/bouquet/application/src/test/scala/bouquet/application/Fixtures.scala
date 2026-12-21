@@ -30,6 +30,9 @@ object Fixtures:
       DeliveryDate(Day(BigInt(deliveryDay)))
     )
 
+  /** 現在日（仮定 A-41：殻が持ち、値で渡す）。 */
+  val today: Day = Day(BigInt(50))
+
   def delivery(day: Int): DeliveryDate = DeliveryDate(Day(BigInt(day)))
 
   def newHandler(store: EventStore): CommandHandler = new CommandHandler(store, catalog)

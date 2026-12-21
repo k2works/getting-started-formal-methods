@@ -17,10 +17,18 @@ object InventoryCommand:
   /** 出荷日に使えるロットから quantity を引き当てる。 */
   final case class Allocate(orderId: OrderId, shipDate: Day, quantity: Quantity) extends InventoryCommand
 
+  /** 届け日変更：引当済を利用可能へ戻す。picks は、その受注の現在の引当（呼び出し側が履歴から求める）。 */
+  final case class Release(orderId: OrderId, picks: List[Pick]) extends InventoryCommand
+
+  /** 出荷：引当済を消費する（在庫から出ていく）。 */
+  final case class Consume(orderId: OrderId, picks: List[Pick]) extends InventoryCommand
+
 sealed trait InventoryEvent
 object InventoryEvent:
   final case class LotReceived(lot: Lot)                                              extends InventoryEvent
   final case class StockAllocated(orderId: OrderId, shipDate: Day, picks: List[Pick]) extends InventoryEvent
+  final case class StockReleased(orderId: OrderId, picks: List[Pick])                  extends InventoryEvent
+  final case class StockConsumed(orderId: OrderId, picks: List[Pick])                  extends InventoryEvent
 
 sealed trait InventoryError
 object InventoryError:

@@ -43,7 +43,7 @@ class ReadModelSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
         case Receive(l, n)    => handler.receiveLot(id, lot(l, n))
         case PlaceStep(o, q, d) => handler.placeOrder(id, place(o, q, d))
         case ShipStep(o)      => handler.ship(id, OrderId(BigInt(o)))
-        case ChangeStep(o, d) => handler.changeDeliveryDate(id, OrderId(BigInt(o)), delivery(d))
+        case ChangeStep(o, d) => handler.changeDeliveryDate(id, OrderId(BigInt(o)), delivery(d), today)
       r.unsafeRunSync()
     }
 
@@ -90,14 +90,15 @@ class ReadModelSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
     }
   }
 
-  test("INV-07・12: 出庫が無い間、在庫の総量は入荷したロットの合計と等しい。予定在庫は総量と期限切れから導かれる") {
+  test("INV-07（言い換え）: 在庫の総量は、入荷したロットの合計から、出庫（消費）した数量を引いたものに等しい") {
     forAll(sequences) { seq =>
       val store    = freshStore
       run(store, seq)
       val events   = stockEvents(store)
       val received = events.collect { case StoredEvent.StockEv(InventoryEvent.LotReceived(l)) => l.available + l.reserved }.sum
       val view     = ReadModel.build(store, orderIds, List(item)).unsafeRunSync()
-      assert(Allocation.totalOf(view.stock(item).lots) == received)
+      val consumed = events.collect { case StoredEvent.StockEv(InventoryEvent.StockConsumed(_, picks)) => picks.toScala.map(_.quantity.value).sum }.sum
+      assert(Allocation.totalOf(view.stock(item).lots) == received - consumed)
     }
   }
 

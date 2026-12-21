@@ -1,7 +1,7 @@
 package bouquet.application
 
 import bouquet.inventory.InventoryError
-import bouquet.order.OrderError
+import bouquet.order.{Day, OrderError, OrderId}
 import bouquet.product.ProductId
 
 /** application が返すエラー。業務ルールの拒否は domain のエラーをそのまま包む。 */
@@ -14,3 +14,7 @@ object AppError:
   final case class Conflict(error: AppendError.VersionConflict) extends AppError
   /** 同じ commandId は処理済（INV-14）。 */
   final case class Duplicate(commandId: CommandId)          extends AppError
+  /** 届け日変更の回数の上限（仮定 A-35。上限が無いと L-01 に反例）。 */
+  final case class ChangeLimitReached(orderId: OrderId, limit: Int) extends AppError
+  /** 変更後の出荷日が現在日より前（仮定 A-30）。 */
+  final case class ShipDateInPast(orderId: OrderId, shipDate: Day, today: Day) extends AppError
