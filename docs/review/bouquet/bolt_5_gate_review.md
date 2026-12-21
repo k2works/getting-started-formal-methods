@@ -3,7 +3,7 @@ type: Review
 title: "Bolt 5 承認ゲート - 発注・入荷と INV-04・05 の証明レビュー"
 description: "placeOrder の事後条件が何を保証するか、型の require との分担、evolve が不変条件を保つ理由、分割入荷が未検証であることを、レビュー担当が自分の言葉で説明できるかの確認記録。"
 tags: [review, bolt-5, stainless, approval-gate]
-status: draft
+status: approved
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T10:55:00Z }
 sources:
   - resource: ../../development/bouquet/bolt_5_plan.md
@@ -41,13 +41,13 @@ def evolve(state: List[PurchaseOrder], event: PurchaseEvent): List[PurchaseOrder
 
 ## 確認項目
 
-- [ ] `placeOrder` の事後条件（受理 ⇔ INV-04・05、過剰に拒否しない）を説明できる
-- [ ] `PurchaseOrder` の `require` と事後条件の分担を説明できる。ADR 0005 を了承できる
-- [ ] `evolve` が不変条件を保つ理由（`copy` と `require`、`markReceived` の補題）を説明できる
-- [ ] 分割入荷・入荷日のずれ（A-23）・L-02 が未検証で、Bolt 6 に残ることを理解した
-- [ ] 機能設計（`unit_purchase_domain_model.md`）と仮定 A-21〜A-26 を、要件定義と照らして確かめた（計画の承認時に暫定どおりで了承済み）
-- [ ] 実装を先に書いた逸脱（Red はテストでなく事後条件で確認）を評価した
+- [x] `placeOrder` の事後条件（受理 ⇔ INV-04・05、過剰に拒否しない）を説明できる
+- [x] `PurchaseOrder` の `require` と事後条件の分担を説明できる。ADR 0005 を了承できる
+- [x] `evolve` が不変条件を保つ理由（`copy` と `require`、`markReceived` の補題）を説明できる
+- [x] 分割入荷・入荷日のずれ（A-23）・L-02 が未検証で、Bolt 6 に残ることを理解した
+- [x] 機能設計（`unit_purchase_domain_model.md`）と仮定 A-21〜A-26 を、要件定義と照らして確かめた（計画の承認時に暫定どおりで了承済み）
+- [x] 実装を先に書いた逸脱（Red はテストでなく事後条件で確認）を評価した
 
 ## 結果
 
-レビュー待ち。
+承認（2026-12-20、k2works。「マージ」「確定」）。確認欄の全項目と ADR 0005、実装を先に書いた逸脱の扱いを k2works が了承した。逸脱への対処（Red は事後条件でもよいとするルール改定）は Bolt 6 の計画で決める。

@@ -1,9 +1,9 @@
 ---
 type: Report
 title: "Bolt 5 終了報告 - 発注と入荷"
-description: "Bolt 5 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 6 への申し送り。承認ゲート待ち。"
+description: "Bolt 5 の達成状況、仮説の答え、計画からの差分、ふりかえり、Bolt 6 への申し送り。承認ゲート承認済み。"
 tags: [report, bolt-5, retrospective]
-status: draft
+status: final
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-20T10:55:00Z }
 sources:
   - resource: bolt_5_plan.md
@@ -20,8 +20,8 @@ sources:
 | 発注・入荷の `decide`・`evolve` が動く | 達成（例示テスト 15 件、性質テスト 4 件。全体で 75 件緑） |
 | INV-04・05 が Stainless で Valid | 達成（全体 340 件 Valid、unknown 0。補題なし） |
 | 発注から `Incoming` と `Lot` が導出でき ScalaCheck で確かめられる | 達成（`incomingOf` の数量合計は Stainless でも証明） |
-| CI が緑 | PR 7 の `bouquet-scala` で確認する（ローカルでは scalafmt・compile・test 緑） |
-| 承認ゲート（R-08） | 待ち（[レビュー記録](../../review/bouquet/bolt_5_gate_review.md)） |
+| CI が緑 | 達成（PR 7 の `bouquet-scala` が緑） |
+| 承認ゲート（R-08） | 達成（2026-12-20、k2works が[レビュー記録](../../review/bouquet/bolt_5_gate_review.md)の全項目と ADR 0005 を了承） |
 
 ## 仮説の答え
 
