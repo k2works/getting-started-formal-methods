@@ -8,6 +8,7 @@ final case class OrderId(value: BigInt)
 final case class CustomerId(value: BigInt)
 final case class DestinationId(value: BigInt)
 
+// article:begin order-type
 /** 受注。
   *
   * BR-01（1 受注 = 1 届け先 = 1 商品）は、product・destination が 1 つずつの型で表す。 INV-02（出荷日は届け日の前日）は型の不変条件にする。 INV-03（注文数量は正）は
@@ -23,16 +24,20 @@ final case class Order(
     shipDate: ShipDate
 ):
   require(shipDate.day.value + 1 == deliveryDate.day.value)
+// article:end order-type
 
+// article:begin order-state
 /** 受注の状態。状態モデル：[*] → 受注済 → 出荷済。Initial は [*]（まだ受け付けていない）。 */
 sealed trait OrderState
 object OrderState:
   case object Initial              extends OrderState
   case class Placed(order: Order)  extends OrderState
   case class Shipped(order: Order) extends OrderState
+// article:end order-state
 
 sealed trait OrderCommand
 object OrderCommand:
+  // article:begin order-commands
   case class PlaceOrder(
       orderId: OrderId,
       customer: CustomerId,
@@ -42,6 +47,7 @@ object OrderCommand:
       deliveryDate: DeliveryDate
   ) extends OrderCommand
   case class Ship(orderId: OrderId) extends OrderCommand
+  // article:end order-commands
 
   /** 届け日変更（BUC-04）。`stockEnough` は、変更後の出荷日に花材が足りるか（INV-11）。在庫の判定は在庫側（`projectedStock`）で
     * 行い、結果だけをここに渡す（ADR 0008）。
@@ -50,10 +56,13 @@ object OrderCommand:
 
 sealed trait OrderEvent
 object OrderEvent:
+  // article:begin order-events
   case class OrderPlaced(order: Order)                                                           extends OrderEvent
   case class OrderShipped(orderId: OrderId)                                                      extends OrderEvent
+  // article:end order-events
   case class DeliveryDateChanged(orderId: OrderId, newDate: DeliveryDate, newShipDate: ShipDate) extends OrderEvent
 
+// article:begin order-errors
 /** コマンドを拒否する理由。 */
 sealed trait OrderError
 object OrderError:
@@ -62,3 +71,4 @@ object OrderError:
   case class AlreadyShipped(orderId: OrderId)                        extends OrderError
   case class OrderIdMismatch(expected: OrderId, actual: OrderId)     extends OrderError
   case class InsufficientStock(orderId: OrderId, shipDate: ShipDate) extends OrderError
+// article:end order-errors

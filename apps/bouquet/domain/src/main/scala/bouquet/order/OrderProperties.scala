@@ -22,6 +22,7 @@ object OrderProperties:
       case Left(_)                            => true
   }.holds
 
+  // article:begin only-placed-can-ship
   /** INV-09（前半）：出荷できるのは受注済の受注だけである。 */
   def onlyPlacedCanShip(state: OrderState, id: OrderId): Boolean = {
     OrderDecider.decide(state, Ship(id)) match
@@ -30,7 +31,9 @@ object OrderProperties:
           case _         => false
       case Left(_)  => true
   }.holds
+  // article:end only-placed-can-ship
 
+  // article:begin no-reship
   /** INV-09（後半の 1 手分）：出荷した直後の状態に、もう一度 Ship は通らない。 */
   def noReshipRightAfterShip(order: Order): Boolean = {
     OrderDecider.decide(Placed(order), Ship(order.id)) match
@@ -38,7 +41,9 @@ object OrderProperties:
         OrderDecider.decide(OrderDecider.replay(Placed(order), es), Ship(order.id)).isLeft
       case Left(_)   => true
   }.holds
+  // article:end no-reship
 
+  // article:begin shipped-count
   def shippedCount(events: List[OrderEvent]): BigInt = {
     events match
       case Nil()                    => BigInt(0)
@@ -51,7 +56,9 @@ object OrderProperties:
     case Initial    => BigInt(1)
     case Placed(_)  => BigInt(1)
     case Shipped(_) => BigInt(0)
+  // article:end shipped-count
 
+  // article:begin shipped-at-most-once
   /** INV-09（履歴全体）：適用できるイベント列の中の OrderShipped は、状態に応じた上限（初期・受注済は 1、出荷済は 0）を超えない。 */
   def shippedAtMostOnce(state: OrderState, events: List[OrderEvent]): Boolean = {
     require(OrderDecider.applicable(state, events))
@@ -60,6 +67,7 @@ object OrderProperties:
       case Cons(h, t) => shippedAtMostOnce(OrderDecider.evolve(state, h), t)
     shippedCount(events) <= shipBudget(state)
   }.holds
+  // article:end shipped-at-most-once
 
   /** INV-08：出荷済の受注には、どの届け日変更も通らない（足りる場合でも）。 */
   def shippedOrderRejectsDateChange(order: Order, c: ChangeDeliveryDate): Boolean = {

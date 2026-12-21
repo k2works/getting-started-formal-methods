@@ -23,9 +23,11 @@ class ShipOrderSpec extends AnyFunSuite:
     assert(OrderDecider.decide(Initial, Ship(id)) == Left(NotPlaced(id)))
   }
 
+  // article:begin ship-twice-test
   test("INV-09: 出荷済の受注は 2 回目の出荷ができない") {
     assert(OrderDecider.decide(Shipped(orderOf(c)), Ship(id)) == Left(AlreadyShipped(id)))
   }
+  // article:end ship-twice-test
 
   test("INV-09: 別の受注の Ship は OrderIdMismatch") {
     val other = OrderId(BigInt(99))
@@ -36,8 +38,10 @@ class ShipOrderSpec extends AnyFunSuite:
     assert(OrderDecider.evolve(placed(c), OrderShipped(id)) == Shipped(orderOf(c)))
   }
 
+  // article:begin ship-sequence-test
   test("INV-09: 受付 → 出荷 → 出荷 の順に送ると、2 回目の出荷は拒否され OrderShipped は 1 回だけ") {
     val (state, events) = runCommands(Seq(c, Ship(id), Ship(id)))
     assert(state == Shipped(orderOf(c)))
     assert(events == Seq(OrderPlaced(orderOf(c)), OrderShipped(id)))
   }
+  // article:end ship-sequence-test

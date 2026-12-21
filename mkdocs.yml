@@ -106,9 +106,13 @@ nav:
           - 概要: article/bouquet-formal-methods/index.md
           - 序 花束問題と保証の地図: article/bouquet-formal-methods/chapter-00.md
           - 第 1 章 環境と最初の証明: article/bouquet-formal-methods/chapter-01.md
+          - 第 2 章 値オブジェクトと Either: article/bouquet-formal-methods/chapter-02.md
+          - 第 3 章 Decider と状態遷移: article/bouquet-formal-methods/chapter-03.md
           - 計画（outline）: article/bouquet-formal-methods/outline.md
           - Bolt A 計画: article/bouquet-formal-methods/bolt_a_plan.md
           - Bolt A 終了報告: article/bouquet-formal-methods/bolt_a_report.md
+          - Bolt B 計画: article/bouquet-formal-methods/bolt_b_plan.md
+          - Bolt B 終了報告: article/bouquet-formal-methods/bolt_b_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
