@@ -1,0 +1,23 @@
+PlaceOrderSpec:
+- INV-02: 初期状態の PlaceOrder は OrderPlaced を返し、出荷日は届け日の前日になる
+- BR-01: 受注は商品・届け先を 1 つずつ持つ（コマンドの値がそのまま入る）
+- evolve: 初期状態に OrderPlaced を適用すると受注済になる
+- A-11: すでに受け付けた受注に同じ PlaceOrder を送ると AlreadyPlaced
+- A-11: 出荷済の受注に PlaceOrder を送っても AlreadyPlaced
+- INV-03: 数量 0・負の数は Quantity.from が Left なので PlaceOrder を作れない
+ShipOrderSpec:
+- INV-09: 受注済の受注は出荷できる
+- INV-09: まだ受け付けていない受注は出荷できない
+- INV-09: 出荷済の受注は 2 回目の出荷ができない
+- INV-09: 別の受注の Ship は OrderIdMismatch
+- evolve: 受注済に OrderShipped を適用すると出荷済になる
+- INV-09: 受付 → 出荷 → 出荷 の順に送ると、2 回目の出荷は拒否され OrderShipped は 1 回だけ
+OrderPropertySpec:
+- INV-09: 任意のコマンド列で、OrderShipped は 1 回を超えて出ない
+- INV-09: OrderShipped が出るなら、その前に同じ受注の OrderPlaced が出ている
+- INV-02・INV-03・BR-01: 受付が通ったとき、出荷日は届け日の前日で、数量は正で、コマンドの値を 1 つずつ持つ
+- 決定性: 同じコマンド列を 2 回流すと同じ状態・同じイベントになる（INV-13 の予行）
+- INV-08: 任意のコマンド列で、OrderShipped の後に同じ受注の DeliveryDateChanged は出ない
+- INV-02: 届け日変更を含む任意のコマンド列で、状態の受注の出荷日は届け日の前日のまま
+- INV-11: 花材が足りないコマンドだけを送ると、DeliveryDateChanged は 1 つも出ない
+Tests: succeeded 29, failed 0, canceled 0, ignored 0, pending 0

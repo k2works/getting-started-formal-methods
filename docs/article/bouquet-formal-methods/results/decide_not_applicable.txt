@@ -1,0 +1,7 @@
+-- Error: domain/src/main/scala/bouquet/order/OrderDecider.scala:51:45 
+51 |      case Right(es) => applicable(state, es)
+   |                        ^
+   |VC 'postcondition' @ 51:25: INVALID
+   |Found counter-example:
+   |  command: OrderCommand -> PlaceOrder(OrderId(BigInt("2")), CustomerId(BigInt("11")), ProductId(BigInt("12")), Quantity(BigInt("1")), DestinationId(BigInt("13")), DeliveryDate(Day(BigInt("14"))))
+   |  state: OrderState     -> Initial()

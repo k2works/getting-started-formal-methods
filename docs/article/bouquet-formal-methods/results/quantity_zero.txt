@@ -1,0 +1,6 @@
+-- Error: domain/src/main/scala/bouquet/product/Values.scala:43:52 
+43 |  def zeroQuantity(): Quantity = Quantity(BigInt(0))
+   |                                 ^
+   |                              VC 'class invariant: inv' @ 43:34: INVALID
+   |                              Found counter-example:
+   |                                (Empty model)

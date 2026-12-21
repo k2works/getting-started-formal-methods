@@ -1,0 +1,4 @@
+-- Error: domain/src/main/scala/bouquet/product/Values.scala:44:110 
+44 |  def fromScala(value: BigInt): scala.util.Either[ProductError, Quantity] =
+   |  ^
+   |Scala API `scala.util.Either` is not directly supported, please use `stainless.lang.Either` instead.
