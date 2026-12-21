@@ -108,6 +108,7 @@ nav:
           - 第 1 章 環境と最初の証明: article/bouquet-formal-methods/chapter-01.md
           - 計画（outline）: article/bouquet-formal-methods/outline.md
           - Bolt A 計画: article/bouquet-formal-methods/bolt_a_plan.md
+          - Bolt A 終了報告: article/bouquet-formal-methods/bolt_a_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
