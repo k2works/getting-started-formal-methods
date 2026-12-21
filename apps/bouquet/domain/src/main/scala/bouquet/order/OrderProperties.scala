@@ -60,3 +60,27 @@ object OrderProperties:
       case Cons(h, t) => shippedAtMostOnce(OrderDecider.evolve(state, h), t)
     shippedCount(events) <= shipBudget(state)
   }.holds
+
+  /** INV-08：出荷済の受注には、どの届け日変更も通らない（足りる場合でも）。 */
+  def shippedOrderRejectsDateChange(order: Order, c: ChangeDeliveryDate): Boolean = {
+    OrderDecider.decide(Shipped(order), c).isLeft
+  }.holds
+
+  /** INV-11：届け日変更が通るのは、変更後の出荷日に花材が足りる場合だけ。通ったあとの出荷日は新しい届け日の前日。 */
+  def changeDateOnlyWhenStockEnough(state: OrderState, c: ChangeDeliveryDate): Boolean = {
+    OrderDecider.decide(state, c) match
+      case Right(Cons(DeliveryDateChanged(_, nd, ns), Nil())) => c.stockEnough &&
+        nd == c.newDate &&
+        ns.day.value + 1 == nd.day.value
+      case Right(_)                                           => false
+      case Left(_)                                            => true
+  }.holds
+
+  /** 届け日変更は、受注の商品・数量・届け先・識別子を変えない（BR-01、INV-03）。 */
+  def changeDateKeepsOrderIdentity(order: Order, e: DeliveryDateChanged): Boolean = {
+    require(OrderDecider.canApply(Placed(order), e))
+    OrderDecider.evolve(Placed(order), e) match
+      case Placed(o) => o.id == order.id && o.product == order.product && o.quantity == order.quantity &&
+        o.destination == order.destination && o.shipDate.day.value + 1 == o.deliveryDate.day.value
+      case _         => false
+  }.holds

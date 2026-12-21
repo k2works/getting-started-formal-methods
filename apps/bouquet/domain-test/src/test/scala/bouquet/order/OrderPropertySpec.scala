@@ -30,8 +30,19 @@ class OrderPropertySpec extends AnyFunSuite with ScalaCheckPropertyChecks:
 
   private val shipCommands: Gen[OrderCommand] = orderIds.map(id => Ship(OrderId(BigInt(id))))
 
+  private val changeCommands: Gen[OrderCommand] =
+    for
+      id     <- orderIds
+      day    <- Gen.choose(-25567, 84006)
+      enough <- Gen.oneOf(true, false)
+    yield ChangeDeliveryDate(OrderId(BigInt(id)), DeliveryDate(Day(BigInt(day))), enough)
+
   private val commandSequences: Gen[List[OrderCommand]] =
     Gen.choose(0, 10).flatMap(n => Gen.listOfN(n, Gen.oneOf(placeCommands, shipCommands)))
+
+  /** 届け日変更を含むコマンド列（Bolt 6）。 */
+  private val commandSequencesWithChange: Gen[List[OrderCommand]] =
+    Gen.choose(0, 10).flatMap(n => Gen.listOfN(n, Gen.oneOf(placeCommands, shipCommands, changeCommands)))
 
   test("INV-09: 任意のコマンド列で、OrderShipped は 1 回を超えて出ない") {
     forAll(commandSequences) { commands =>
@@ -66,5 +77,38 @@ class OrderPropertySpec extends AnyFunSuite with ScalaCheckPropertyChecks:
   test("決定性: 同じコマンド列を 2 回流すと同じ状態・同じイベントになる（INV-13 の予行）") {
     forAll(commandSequences) { commands =>
       assert(runCommands(commands) == runCommands(commands))
+    }
+  }
+
+  test("INV-08: 任意のコマンド列で、OrderShipped の後に同じ受注の DeliveryDateChanged は出ない") {
+    forAll(commandSequencesWithChange) { commands =>
+      val (_, events) = runCommands(commands)
+      events.zipWithIndex.foreach {
+        case (DeliveryDateChanged(id, _, _), i) => assert(!events.take(i).exists {
+            case OrderShipped(sid) => sid == id; case _ => false
+          })
+        case _                                  => ()
+      }
+    }
+  }
+
+  test("INV-02: 届け日変更を含む任意のコマンド列で、状態の受注の出荷日は届け日の前日のまま") {
+    forAll(commandSequencesWithChange) { commands =>
+      val (state, _) = runCommands(commands)
+      state match
+        case Placed(o)  => assert(o.shipDate.day.value + 1 == o.deliveryDate.day.value)
+        case Shipped(o) => assert(o.shipDate.day.value + 1 == o.deliveryDate.day.value)
+        case Initial    => succeed
+    }
+  }
+
+  test("INV-11: 花材が足りないコマンドだけを送ると、DeliveryDateChanged は 1 つも出ない") {
+    val withoutEnough = commandSequencesWithChange.map(_.map {
+      case c: ChangeDeliveryDate => c.copy(stockEnough = false)
+      case other                 => other
+    })
+    forAll(withoutEnough) { commands =>
+      val (_, events) = runCommands(commands)
+      assert(!events.exists(_.isInstanceOf[DeliveryDateChanged]))
     }
   }
