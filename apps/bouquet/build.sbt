@@ -14,7 +14,7 @@ val testDependencies = Seq(
 )
 
 lazy val root = (project in file("."))
-  .aggregate(domain, domainTest)
+  .aggregate(domain, domainTest, application)
   .settings(name := "bouquet")
 
 // 検証対象の純粋なドメイン層
@@ -36,6 +36,26 @@ lazy val domainTest = (project in file("domain-test"))
     // Stainless でコンパイルした定義には @experimental（qualifiedTypes）が付くため、使う側も experimental にする
     scalacOptions += "-experimental",
     libraryDependencies ++= testDependencies,
+    excludeDependencies ++= Seq(
+      ExclusionRule("org.scala-lang", "scala3-library_3"),
+      ExclusionRule("org.scala-lang", "scala-library")
+    ),
+    publish / skip    := true
+  )
+
+// 副作用の殻（Event Store・コマンドハンドラ・Read Model）。domain に依存し、domain は application を知らない。
+// domain の TASTy を読むため、domainTest と同じ LARA 版の Scala・オプションにする（ADR 0010）。
+lazy val application = (project in file("application"))
+  .dependsOn(domain)
+  .settings(
+    name              := "bouquet-application",
+    scalaVersion      := stainlessScalaVersion,
+    scalaOrganization := "ch.epfl.lara",
+    scalacOptions += "-experimental",
+    libraryDependencies ++= Seq(
+      "org.typelevel" %% "cats-effect" % "3.6.0",
+      "co.fs2"        %% "fs2-core"    % "3.11.0"
+    ) ++ testDependencies,
     excludeDependencies ++= Seq(
       ExclusionRule("org.scala-lang", "scala3-library_3"),
       ExclusionRule("org.scala-lang", "scala-library")

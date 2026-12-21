@@ -1,9 +1,9 @@
 ---
 type: Plan
 title: "Bolt 7 計画 - Event Sourcing・楽観的排他・検証報告書"
-description: "application モジュール（インメモリ Event Store・Read Model・楽観的排他・コマンド再送の冪等性）を作り、INV-13・14 を確かめ、CI と検証報告書で全要求 ID の結果と未検証範囲を整理するまでのステップ計画。Plan Approval 待ち。"
+description: "application モジュール（インメモリ Event Store・Read Model・楽観的排他・コマンド再送の冪等性）を作り、INV-13・14 を確かめ、CI と検証報告書で全要求 ID の結果と未検証範囲を整理するまでのステップ計画。2026-12-21 に Plan Approval 済み（外部ライブラリ・仮定 A-36〜A-43 は暫定のとおり）。"
 tags: [plan, bolt, formal-methods, ai-dlc, event-sourcing, cqrs, verification-report]
-status: draft
+status: in-progress
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-21T03:00:00Z }
 sources:
   - resource: learning_development_plan.md
@@ -73,14 +73,14 @@ Bolt 1〜6 で、純粋な Decider（`decide`・`evolve`）と、TLA+・SPIN に
 
 #### ステップ 1：スパイク — LARA 版 Scala 上の cats-effect・fs2
 
-- [ ] `apps/bouquet/application`（新規モジュール）を `domainTest` と同じ設定で作り、cats-effect 3.6.0・fs2 3.11.0 で `IO` と `Ref` の最小例がコンパイル・実行できることを確かめる。依存の取得（このクラウド環境の Maven ミラー）も確かめる
-- [ ] 動かなければ代替を ADR に書く（例：`application` だけ Scala 3.6.4 とし、`domain` の TASTy を読めるかを試す。読めないときは、`domain` の出力をソースとして共有する案）
-- [ ] **[確認]** ビルド構成（モジュール新設、cats-effect・fs2 の追加）を承認してもらう（外部ライブラリの導入は確認必須）
+- [x] `apps/bouquet/application`（新規モジュール）を `domainTest` と同じ設定で作り、cats-effect 3.6.0・fs2 3.11.0 で `IO` と `Ref` の最小例がコンパイル・実行できることを確かめる。依存の取得（このクラウド環境の Maven ミラー）も確かめる
+- [x] 動かなければ代替（動いたので不要。ADR 0010）を ADR に書く（例：`application` だけ Scala 3.6.4 とし、`domain` の TASTy を読めるかを試す。読めないときは、`domain` の出力をソースとして共有する案）
+- [x] **[確認]** ビルド構成（モジュール新設、cats-effect・fs2 の追加）を承認してもらう（外部ライブラリの導入は確認必須）
 
 #### ステップ 2：機能設計 — ストリーム・結合方法・冪等性の確認
 
-- [ ] `docs/design/bouquet/event_sourcing.md` に、ストリームの切り方、バージョン、`EventStore` の trait、コマンドハンドラの流れ（PlantUML のシーケンス図）、冪等性、Read Model の対応表を書く
-- [ ] 届け日変更の結合方法 (a)(b)(c) を比べる（SPIN の `MODE=1` との対応、失敗時の補償の要否、テストのしやすさ）。ADR 0009 に推奨を書く
+- [x] `docs/design/bouquet/event_sourcing.md` に、ストリームの切り方、バージョン、`EventStore` の trait、コマンドハンドラの流れ（PlantUML のシーケンス図）、冪等性、Read Model の対応表を書く
+- [x] 届け日変更の結合方法 (a)(b)(c) を比べる（SPIN の `MODE=1` との対応、失敗時の補償の要否、テストのしやすさ）。ADR 0009 に推奨を書く
 - [ ] 仮定 A-36〜A-42（5 章）を一覧にして、回答を受ける
 - [ ] **[確認]** 機能設計・ADR 0009・仮定への回答を承認してもらう
 
@@ -192,3 +192,10 @@ Bolt 1〜6 で、純粋な Decider（`decide`・`evolve`）と、TLA+・SPIN に
 | R-01 | 学習範囲が広すぎる（Event Sourcing・CQRS・fs2・Ref・Resource・http4s・Doobie） | 優先順は楽観的排他 > INV-13 > INV-14 > 報告書 > Resource > API・DB。遅れの削り方に従う |
 | R-08 | AI が書いた殻のコードやモデルを理解しないまま通す | ステップ 12 のゲートで、排他・冪等性・未検証範囲を説明できるまでマージしない |
 | テスト・性質を先に書く順を守れない（Bolt 3〜5） | ステップ 3・5・6・7 は性質が先。守れなかった場合は終了報告に書く |
+
+## 7. 追加の仮定（実装中に増えたもの）
+
+| # | 仮定・問い | 暫定の扱い |
+| :--- | :--- | :--- |
+| A-44 | 届け日変更で、旧引当の解放を扱わない（domain に解放のイベントが無い）。変更後の引当を足すだけなので、在庫が足りない方向に倒れる。TLA+ の `ChangeDate`（旧引当を戻す）との差は、検証報告書の未検証範囲に書く | 解放しない |
+| A-45 | 商品構成（`Composition`）は、呼び出し側が値として渡す（カタログの永続化は扱わない） | 値で渡す |
