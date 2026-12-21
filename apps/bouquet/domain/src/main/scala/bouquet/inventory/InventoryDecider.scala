@@ -28,12 +28,16 @@ object InventoryDecider:
             shipDate,
             allocate(stock.lots, shipDate, amount.value)._2
           )))
+      case Release(orderId, picks)             => Right(List[InventoryEvent](StockReleased(orderId, picks)))
+      case Consume(orderId, picks)             => Right(List[InventoryEvent](StockConsumed(orderId, picks)))
   }
 
   def evolve(stock: Stock, event: InventoryEvent): Stock = {
     event match
       case LotReceived(lot)                   => if containsLot(stock.lots, lot.id) then stock else Stock(insertByExpiry(lot, stock.lots))
       case StockAllocated(_, shipDate, picks) => Stock(reservePicks(stock.lots, picks, shipDate))
+      case StockReleased(_, picks)            => Stock(releasePicks(stock.lots, picks))
+      case StockConsumed(_, picks)            => Stock(consumePicks(stock.lots, picks)._1)
   }
 
   /** 履歴の再生。証明とテストのためだけに置く。 */

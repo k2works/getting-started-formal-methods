@@ -79,3 +79,13 @@ C-05 は、最初の `Bouquet_L` で TLC が見つけた反例で、設計の漏
 ## 5. 仮定
 
 仮定 A-27〜A-35 は [Bolt 6 計画](../../development/bouquet/bolt_6_plan.md) の 5 章を正とします。A-27〜A-29 は [ADR 0007](../../adr/bouquet/0007-open-issues-3-5-9.md)（現状維持）で決まりました。A-33〜A-35 は反例から出た仮定で、A-35（届け日変更の回数の上限）は要件定義への追記を依頼します。
+
+## CI で動くジョブ（Bolt 7）
+
+| ジョブ | 内容 | いつ |
+| :--- | :--- | :--- |
+| `bouquet-scala.yml` | `sbt scalafmtCheckAll scalafmtSbtCheck compile test`。Stainless の検証（`domain`）、`domain-test`・`application` のテスト（並行テストの 200 回繰り返しを含む） | PR と main（`apps/bouquet/**` の変更） |
+| `bouquet-verification.yml` | `run-tla.sh`（`Bouquet`・`BouquetResend` の全構成、約 10 分）と `run-spin.sh` | PR と main（`apps/bouquet/verification/**` の変更） |
+
+TLC の構成ごとの並列実行は、実行時間が 30 分の上限に収まっているので見送った（Bolt 7 のふりかえりの宿題に残す）。
+

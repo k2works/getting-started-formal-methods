@@ -61,6 +61,52 @@ object Allocation:
     totalOf(res) == totalOf(lots) && res.size == lots.size && unusable(res, shipDate) == unusable(lots, shipDate)
   )
 
+  /** pick の分を、該当ロットの引当済から利用可能へ戻す。引当済より多ければ引当済の範囲で戻す（全域関数）。総量は変わらない。 */
+  def release(lots: List[Lot], pick: Pick): List[Lot] = {
+    lots match
+      case Nil()      => Nil[Lot]()
+      case Cons(l, t) =>
+        if l.id == pick.lot then
+          val back = if pick.quantity.value <= l.reserved then pick.quantity.value else l.reserved
+          Cons(Lot(l.id, l.item, l.available + back, l.reserved - back, l.arrivedOn, l.expiresOn), t)
+        else Cons(l, release(t, pick))
+  }.ensuring(res => totalOf(res) == totalOf(lots) && res.size == lots.size)
+
+  def releasePicks(lots: List[Lot], picks: List[Pick]): List[Lot] = {
+    picks match
+      case Nil()      => lots
+      case Cons(p, t) => releasePicks(release(lots, p), t)
+  }.ensuring(res => totalOf(res) == totalOf(lots) && res.size == lots.size)
+
+  /** pick の分を、該当ロットの引当済から消費する（在庫から出ていく）。消費した数量を返す。引当済の範囲で消費する（全域関数）。 */
+  def consume(lots: List[Lot], pick: Pick): (List[Lot], BigInt) = {
+    lots match
+      case Nil()      => (Nil[Lot](), BigInt(0))
+      case Cons(l, t) =>
+        if l.id == pick.lot then
+          val took = if pick.quantity.value <= l.reserved then pick.quantity.value else l.reserved
+          (Cons(Lot(l.id, l.item, l.available, l.reserved - took, l.arrivedOn, l.expiresOn), t), took)
+        else
+          val (rest, took) = consume(t, pick)
+          (Cons(l, rest), took)
+  }.ensuring(res =>
+    res._1.size == lots.size && res._2 >= 0 && res._2 <= pick.quantity.value && totalOf(
+      res._1
+    ) == totalOf(lots) - res._2
+  )
+
+  /** picks をすべて消費する。消費した数量の合計を返す。 */
+  def consumePicks(lots: List[Lot], picks: List[Pick]): (List[Lot], BigInt) = {
+    picks match
+      case Nil()      => (lots, BigInt(0))
+      case Cons(p, t) =>
+        val (after, took)  = consume(lots, p)
+        val (rest, tookTl) = consumePicks(after, t)
+        (rest, took + tookTl)
+  }.ensuring(res =>
+    res._1.size == lots.size && res._2 >= 0 && res._2 <= sumPicks(picks) && totalOf(res._1) == totalOf(lots) - res._2
+  )
+
   def sumPicks(picks: List[Pick]): BigInt = {
     picks match
       case Nil()      => BigInt(0)

@@ -21,6 +21,7 @@ bouquet プロジェクトの設計ドキュメントです。
 | [unit-order のドメインモデル](unit_order_domain_model.md) | 受注の用語と型の対応、状態遷移、decide・evolve、検証した性質 | 作成中 |
 | [unit-inventory のドメインモデル](unit_inventory_domain_model.md) | ロット・引当・在庫推移の用語と型の対応、decide・evolve、検証の予定 | 作成中 |
 | [unit-purchase のドメインモデル](unit_purchase_domain_model.md) | 発注・入荷の用語と型の対応、状態遷移、decide・evolve、在庫への受け渡し | 作成中 |
+| [Event Sourcing・CQRS の設計](event_sourcing.md) | ストリーム、EventStore、コマンドハンドラ、冪等性、Read Model | 作成中 |
 
 ### モデル設計
 

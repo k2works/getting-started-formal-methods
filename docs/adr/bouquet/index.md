@@ -14,6 +14,8 @@ bouquet プロジェクトの ADR ドキュメントです。
 | [0006](0006-tla-and-spin-setup.md) | TLC は tla2tools.jar、SPIN は apt の spin 6.5.2。モデルは `apps/bouquet/verification/` に置く | 承認 |
 | [0007](0007-open-issues-3-5-9.md) | 未確定事項 3・5・9 は現状維持（キャンセルなし・在庫不足は受け付けない・入荷は 1 回） | 承認 |
 | [0008](0008-delivery-change-and-exclusion.md) | 届け日変更は在庫の判定結果を渡す。二重引当は判断の原子性（楽観的排他）で防ぐ | 承認 |
+| [0009](0009-cross-stream-optimistic-append.md) | 複数ストリームの期待バージョンをまとめて検査して追記する（案 c） | 承認 |
+| [0010](0010-application-module-build.md) | application は domain と同じ LARA 版 Scala でビルドする | 承認 |
 
 ## 補足
 
