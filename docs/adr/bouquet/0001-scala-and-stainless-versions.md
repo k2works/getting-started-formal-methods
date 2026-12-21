@@ -3,7 +3,7 @@ type: ADR
 title: "ADR 0001 - Scala と Stainless のバージョンを固定する"
 description: "Stainless 0.11.5 が受け付けるのは LARA 版の Scala 3.11.0-RC1 nightly だけなので、検証対象の domain モジュールだけその版にし、sbt は 1.13.2 にする。"
 tags: [adr, scala, stainless, bolt-1]
-status: draft
+status: approved
 generated: { by: claude-code/claude-opus-5-5, at: 2026-12-20T07:10:00Z }
 sources:
   - resource: https://epfl-lara.github.io/stainless/installation.html
@@ -19,6 +19,8 @@ sources:
 ## ステータス
 
 2026-12-20 提案（Bolt 1 ステップ 1 の承認ゲート）
+
+2026-12-21 承認（k2works）
 
 ## コンテキスト
 

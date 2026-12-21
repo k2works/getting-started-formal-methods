@@ -14,3 +14,12 @@
 - 場所: `aidlc/spaces/default/knowledge/documents/booster/開発ガイド_AI-DLC版.md`
 - 使いどころ: 活動ごとに AI が生成するものと人が検証するものの対応
 - 要旨: 開発ガイド（XP 版）の開発ライフサイクル（分析・開発・運用・構築・配置）を AI-DLC のフェーズ（Ideation・Inception・Construction・Operation）で読み替えた入口ドキュメント。各活動で AI が何を生成し人が何を検証するかを示し、AI-DLC 版の各ガイド（リリース・イテレーション計画、ユースケース作成、コーディングとテスト）と XP 版のガイドへの参照をまとめる。
+
+## 花束問題の知識（bouquet）
+
+Bolt 1〜7 の決定事項。ガイドではなくこのプロジェクト固有の記録なので、booster の更新では上書きしない。迷ったら正本（`docs/`）を読む。
+
+- 設計判断（ADR 0001〜0010 の要旨）: `aidlc/spaces/default/knowledge/documents/bouquet/設計判断_ADR要旨.md`
+- 仮定（A-1〜A-46 の現状）: `aidlc/spaces/default/knowledge/documents/bouquet/仮定一覧_A-1_A-46.md`
+- 検証結果の要約（要求 ID・反例・未検証範囲）: `aidlc/spaces/default/knowledge/documents/bouquet/検証結果の要約.md`
+- 学びとガードレール: `aidlc/spaces/default/knowledge/documents/bouquet/学びとガードレール.md`
