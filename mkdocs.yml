@@ -64,6 +64,8 @@ plugins:
 
 exclude_docs: |
   wiki
+  article/bouquet-formal-methods/_templates
+  article/bouquet-formal-methods/results
 
 nav:
   - Home: index.md
@@ -100,6 +102,12 @@ nav:
           - 概要: journal/bouquet/index.md
   - 記事:
       - 概要: article/index.md
+      - 花束問題で学ぶ形式手法:
+          - 概要: article/bouquet-formal-methods/index.md
+          - 序 花束問題と保証の地図: article/bouquet-formal-methods/chapter-00.md
+          - 第 1 章 環境と最初の証明: article/bouquet-formal-methods/chapter-01.md
+          - 計画（outline）: article/bouquet-formal-methods/outline.md
+          - Bolt A 計画: article/bouquet-formal-methods/bolt_a_plan.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md

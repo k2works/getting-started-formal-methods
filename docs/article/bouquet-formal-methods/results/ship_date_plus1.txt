@@ -1,0 +1,6 @@
+-- Error: domain/src/main/scala/bouquet/order/Shipping.scala:23:6 
+23 |  def shipDate(delivery: DeliveryDate): ShipDate = {
+   |      ^
+   |      VC 'postcondition' @ 23:7: INVALID
+   |      Found counter-example:
+   |        delivery: DeliveryDate -> DeliveryDate(Day(BigInt("0")))

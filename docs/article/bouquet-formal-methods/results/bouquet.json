@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2026-12-21T10:08:12.703Z",
+  "sourceHash": "41dedfe65702418e4a2865c8431610aa5786af9bb045d31900e9f315e80251c5",
+  "stainless": {
+    "total": 428,
+    "valid": 428,
+    "invalid": 0,
+    "unknown": 0
+  },
+  "tests": {
+    "succeeded": 95,
+    "failed": 0
+  }
+}
