@@ -62,6 +62,14 @@ Shipped --> [*]
 | `noReshipRightAfterShip` | INV-09（後半の 1 手分） | 出荷した直後の状態に、もう一度 `Ship` は通らない |
 | `shippedAtMostOnce` | INV-09（履歴全体） | 適用できるイベント列の `OrderShipped` は、状態ごとの上限（初期・受注済は 1、出荷済は 0）以下 |
 
+## 届け日変更（Bolt 6）
+
+- コマンド `ChangeDeliveryDate(orderId, newDate, stockEnough)`、イベント `DeliveryDateChanged(orderId, newDate, newShipDate)`、エラー `InsufficientStock(orderId, shipDate)`。`stockEnough` は、変更後の出荷日に花材が足りるかを在庫側（`projectedStock`）が判定した結果（ADR 0008）
+- `decide`：`Placed` かつ `stockEnough` のときだけ `DeliveryDateChanged`（新しい出荷日 = 新しい届け日の前日）。`Shipped` では常に `AlreadyShipped`（INV-08）。不足は `InsufficientStock`（INV-11）
+- `evolve`：`Placed` の受注の届け日と出荷日だけを変える。商品・数量・届け先・識別子は変えない（`changeDateKeepsOrderIdentity`）
+- 検証：INV-08（`shippedOrderRejectsDateChange`）、INV-11（`changeDateOnlyWhenStockEnough`）を Stainless で証明。TLA+・SPIN との対応は [検証モデル](verification_models.md)
+- 仮定：変更後の出荷日が現在日以上か（A-30）、変更回数の上限（A-35）は `decide` の外（`application` で扱う。Bolt 7）
+
 ## 未検証範囲
 
 - 届け日の妥当性（過去日・先すぎる日）は検査しない（A-9）

@@ -12,6 +12,8 @@ bouquet プロジェクトの ADR ドキュメントです。
 | [0004](0004-lot-inventory-in-stainless.md) | ロットは available と reserved を持ち、順序を仮定せずに引き当てる（evolve は全域関数） | 承認 |
 | [0005](0005-purchase-order-in-stainless.md) | 発注は発注時点の購入単位とリードタイムを持ち、不変条件を型の require で守る | 提案 |
 | [0006](0006-tla-and-spin-setup.md) | TLC は tla2tools.jar、SPIN は apt の spin 6.5.2。モデルは `apps/bouquet/verification/` に置く | 承認 |
+| [0007](0007-open-issues-3-5-9.md) | 未確定事項 3・5・9 は現状維持（キャンセルなし・在庫不足は受け付けない・入荷は 1 回） | 承認 |
+| [0008](0008-delivery-change-and-exclusion.md) | 届け日変更は在庫の判定結果を渡す。二重引当は判断の原子性（楽観的排他）で防ぐ | 提案 |
 
 ## 補足
 
