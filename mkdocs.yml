@@ -110,6 +110,9 @@ nav:
           - 第 3 章 Decider と状態遷移: article/bouquet-formal-methods/chapter-03.md
           - 第 4 章 在庫とロット: article/bouquet-formal-methods/chapter-04.md
           - 第 5 章 発注と購入単位: article/bouquet-formal-methods/chapter-05.md
+          - 第 6 章 TLA+ で届け日変更を調べる: article/bouquet-formal-methods/chapter-06.md
+          - 第 7 章 「いつかは起きる」を調べる: article/bouquet-formal-methods/chapter-07.md
+          - 第 8 章 SPIN で競合を調べる: article/bouquet-formal-methods/chapter-08.md
           - 計画（outline）: article/bouquet-formal-methods/outline.md
           - Bolt A 計画: article/bouquet-formal-methods/bolt_a_plan.md
           - Bolt A 終了報告: article/bouquet-formal-methods/bolt_a_report.md
@@ -117,6 +120,8 @@ nav:
           - Bolt B 終了報告: article/bouquet-formal-methods/bolt_b_report.md
           - Bolt C 計画: article/bouquet-formal-methods/bolt_c_plan.md
           - Bolt C 終了報告: article/bouquet-formal-methods/bolt_c_report.md
+          - Bolt D 計画: article/bouquet-formal-methods/bolt_d_plan.md
+          - Bolt D 終了報告: article/bouquet-formal-methods/bolt_d_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
