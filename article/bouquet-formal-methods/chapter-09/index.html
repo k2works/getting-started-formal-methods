@@ -1,0 +1,6077 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="花束問題を題材に Scala・Stainless・TLA+・SPIN を学ぶ形式手法入門のプロジェクトドキュメント">
+      
+      
+        <meta name="author" content="Project Team">
+      
+      
+      
+        <link rel="prev" href="../chapter-08/">
+      
+      
+        <link rel="next" href="../chapter-10/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>第 9 章 Event Sourcing と楽観的排他 - 形式手法入門 - 花束問題で学ぶ Scala × 形式手法</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/css/extra.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#9-event-sourcing-atomic" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="形式手法入門 - 花束問題で学ぶ Scala × 形式手法" class="md-header__button md-logo" aria-label="形式手法入門 - 花束問題で学ぶ Scala × 形式手法" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            形式手法入門 - 花束問題で学ぶ Scala × 形式手法
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              第 9 章 Event Sourcing と楽観的排他
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+    
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/k2works/getting-started-formal-methods" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    getting-started-formal-methods
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../strategy/" class="md-tabs__link">
+          
+  
+  
+  戦略
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../requirements/" class="md-tabs__link">
+          
+  
+  
+  要件
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../design/" class="md-tabs__link">
+          
+  
+  
+  設計
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../development/" class="md-tabs__link">
+          
+  
+  
+  開発
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../operation/" class="md-tabs__link">
+          
+  
+  
+  運用
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../review/" class="md-tabs__link">
+          
+  
+  
+  レビュー
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../adr/" class="md-tabs__link">
+          
+  
+  
+  ADR
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../journal/" class="md-tabs__link">
+          
+  
+  
+  ジャーナル
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../" class="md-tabs__link">
+          
+  
+  
+  記事
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../reference/" class="md-tabs__link">
+          
+  
+  
+  リファレンス
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../template/" class="md-tabs__link">
+          
+  
+  
+  テンプレート
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="形式手法入門 - 花束問題で学ぶ Scala × 形式手法" class="md-nav__button md-logo" aria-label="形式手法入門 - 花束問題で学ぶ Scala × 形式手法" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    形式手法入門 - 花束問題で学ぶ Scala × 形式手法
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/k2works/getting-started-formal-methods" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    getting-started-formal-methods
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    戦略
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    戦略
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../strategy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    要件
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../requirements/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    設計
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../design/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    開発
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/bouquet/learning_development_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    学習・開発計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    運用
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../operation/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    レビュー
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    レビュー
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_7_2" id="__nav_7_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_7_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../review/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ADR
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_8_2" id="__nav_8_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_8_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../adr/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ジャーナル
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    ジャーナル
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../journal/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_9_2" id="__nav_9_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    bouquet
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_9_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    bouquet
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../journal/bouquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_10" id="__nav_10_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    記事
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_10_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    記事
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_10_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_10_2" id="__nav_10_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    花束問題で学ぶ形式手法
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_10_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    花束問題で学ぶ形式手法
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-00/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    序 花束問題と保証の地図
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-01/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 1 章 環境と最初の証明
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-02/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 2 章 値オブジェクトと Either
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-03/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 3 章 Decider と状態遷移
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 4 章 在庫とロット
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 5 章 発注と購入単位
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 6 章 TLA+ で届け日変更を調べる
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 7 章 「いつかは起きる」を調べる
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 8 章 SPIN で競合を調べる
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        この章の地図
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        準備
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        予想する
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        考え方
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="考え方">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        判断の結果をイベントとして残す
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        楽観的排他
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        プログラミング
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="プログラミング">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. イベントストアの約束
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. 追記の 1 手
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. 競合したら読み直す
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-green-red" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. 同時に引き当てる（Green と Red）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-tla" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. 再送を TLA+ で調べる
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-commandid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. commandId の記録を実装で守る
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-inv-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. イベントから状態を復元する（INV-13）
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        予想の答え合わせ
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        規則で言うと
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        練習問題
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        まとめ
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../outline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    計画（outline）
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_a_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt A 計画
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_a_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt A 終了報告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_b_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt B 計画
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_b_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt B 終了報告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_c_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt C 計画
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_c_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt C 終了報告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_d_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt D 計画
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_d_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt D 終了報告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_e_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt E 計画
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_e_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt E 終了報告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_11" id="__nav_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リファレンス
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    リファレンス
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%88%E3%81%84%E3%82%BD%E3%83%95%E3%83%88%E3%82%A6%E3%82%A7%E3%82%A2%E3%81%A8%E3%81%AF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    よいソフトウェアとは
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%AD%E3%82%B8%E3%82%AB%E3%83%AB%E3%82%B7%E3%83%B3%E3%82%AD%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ロジカルシンキング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%A1%E3%83%B3%E3%82%BF%E3%83%AB%E3%83%A2%E3%83%87%E3%83%AB%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89_%E6%B1%8E%E7%94%A8%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    メンタルモデル構築ガイド（汎用版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/AI-DLC%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/AI-DLC%E7%94%A8%E8%AA%9E%E9%9B%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AI-DLC 用語集
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88%E6%A7%8B%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドキュメント構成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/LivingDocumentation%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Living Documentation 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%A2%E3%83%8E%E3%83%86%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アノテーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%80%E3%82%A4%E3%83%8A%E3%83%9F%E3%83%83%E3%82%AF%E3%82%AD%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ダイナミックキュレーション導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%AC%E3%82%A4%E3%83%89%E3%83%84%E3%82%A2%E3%83%BC%E3%83%BB%E3%82%B5%E3%82%A4%E3%83%88%E3%82%B7%E3%83%BC%E3%82%A4%E3%83%B3%E3%82%B0%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ガイドツアー・サイトシーイング導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/JIG%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    JIG 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/SchemaSpy%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SchemaSpy 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/OKF%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89_V0.2/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OKF 導入ガイド（Open Knowledge Format v0.2）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E7%B5%8C%E5%96%B6%E6%88%A6%E7%95%A5%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    経営戦略分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E5%88%86%E6%9E%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ分析ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ユースケース作成ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アーキテクチャ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%87%E3%83%BC%E3%82%BF%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    データモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%A2%E3%83%87%E3%83%AB%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ドメインモデル設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E6%8C%87%E5%90%91%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    オブジェクト指向開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/UI%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI 設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%86%E3%82%B9%E3%83%88%E6%88%A6%E7%95%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テスト戦略ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%9D%9E%E6%A9%9F%E8%83%BD%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    非機能要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%81%8B%E7%94%A8%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用要件定義ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%A4%E3%83%B3%E3%83%95%E3%83%A9%E8%A8%AD%E8%A8%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インフラ設計ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%B3%E3%83%BC%E3%83%87%E3%82%A3%E3%83%B3%E3%82%B0%E3%81%A8%E3%83%86%E3%82%B9%E3%83%88%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    コーディングとテストガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/BDD%E5%B0%8E%E5%85%A5%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    BDD 導入ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%88%E3%83%AA%E3%83%BC%E3%83%A0%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    エクストリームプログラミング
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリースガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E3%83%BB%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB%E3%82%AC%E3%82%A4%E3%83%89_AI-DLC%E7%89%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース・イテレーション計画ガイド（AI-DLC 版）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0%E7%AE%A1%E7%90%86%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    環境変数管理ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E8%A8%80%E8%AA%9E%E5%88%A5%E9%96%8B%E7%99%BA%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    言語別開発ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Kotlin%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Kotlin 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Rust%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Rust 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_Scala%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（Scala 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%96%A2%E6%95%B0%E5%9E%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%82%AC%E3%82%A4%E3%83%89_TypeScript%E7%B7%A8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    関数型プログラミングガイド（TypeScript 編）
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/Java%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%A2%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Java アプリケーションデモ環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/TypeScript%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TypeScript アプリケーション環境構築ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%81%8B%E7%94%A8%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E4%BD%9C%E6%88%90%E3%82%AC%E3%82%A4%E3%83%89/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運用スクリプト作成ガイド
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/CodexCLIMCP%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E3%83%95%E3%83%AD%E3%83%BC/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP アプリケーション開発フロー
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/CodexCLIMCP%E3%82%B5%E3%83%BC%E3%83%90%E3%83%BC%E8%A8%AD%E5%AE%9A%E6%89%8B%E9%A0%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Codex CLI MCP サーバー設定手順
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/SonarQube%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SonarQube ローカル環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/Vim%E6%93%8D%E4%BD%9C%E3%83%9E%E3%83%8B%E3%83%A5%E3%82%A2%E3%83%AB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vim 操作マニュアル
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E4%BC%81%E6%A5%AD%E7%B5%8C%E5%96%B6%E8%AB%96/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業経営論
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/%E9%81%8B%E5%96%B6%E7%AE%A1%E7%90%86/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    運営管理
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_12" id="__nav_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    テンプレート
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    テンプレート
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    概要
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%81%BE%E3%81%9A%E3%81%93%E3%82%8C%E3%82%92%E8%AA%AD%E3%82%82%E3%81%86%E3%83%AA%E3%82%B9%E3%83%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    まずこれを読もうリスト
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%83%93%E3%82%B8%E3%83%8D%E3%82%B9%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ビジネスアーキテクチャ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E8%A6%81%E4%BB%B6%E5%AE%9A%E7%BE%A9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    要件定義
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E5%AE%8C%E5%85%A8%E5%BD%A2%E5%BC%8F%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B9%E3%82%B1%E3%83%BC%E3%82%B9/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    完全形式のユースケース
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E8%A8%AD%E8%A8%88/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    設計
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/ADR/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ADR
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%82%A4%E3%83%B3%E3%82%BB%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%83%87%E3%83%83%E3%82%AD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    インセプションデッキ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%82%A4%E3%83%86%E3%83%AC%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    イテレーション完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E8%A8%88%E7%94%BB/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%B9%E5%AE%8C%E4%BA%86%E5%A0%B1%E5%91%8A%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    リリース完了報告書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    アプリケーション開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    開発環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/AWS%E3%82%B9%E3%83%86%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS ステージング環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/AWS%E3%83%97%E3%83%AD%E3%83%80%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E7%92%B0%E5%A2%83%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E6%89%8B%E9%A0%86%E6%9B%B8/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    AWS プロダクション環境セットアップ手順書
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E4%BC%81%E6%A5%AD%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    企業分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/%E4%BA%8B%E4%BE%8B%E5%88%86%E6%9E%90/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    事例分析
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--stable"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../template/README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    README
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="9-event-sourcing-atomic">第 9 章 Event Sourcing と楽観的排他：「atomic」という前提を実装で守る<a class="headerlink" href="#9-event-sourcing-atomic" title="Permanent link">&para;</a></h1>
+<p>第 8 章の SPIN は、「届け日変更や新規受注を、<strong>割り込みなしの 1 回の判断</strong>として行えば、二重引当は起きない」ことを示しました（<code>atomic</code> の構成）。ただし、これは<strong>前提</strong>です。実装がそれを守っていなければ、意味がありません。</p>
+<p>この章では、前提を実装で守る方法を見ます。</p>
+<ul>
+<li><strong>イベントストア</strong>と、複数のストリームの<strong>期待バージョンを検査する追記</strong>（楽観的排他、ADR 0009）</li>
+<li><strong>commandId の記録</strong>による、再送の冪等性（INV-14）</li>
+</ul>
+<h2 id="_1">この章の地図<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJTRVFVRU5DRSIgc3R5bGU9IndpZHRoOjUwOHB4O2hlaWdodDo0MDRweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNTA4cHgiIGhlaWdodD0iNDA0cHgiIHZpZXdCb3g9IjAgMCA1MDggNDA0IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9Ijc1LjQ3NiIgeT0iMjcuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIzNTUuNDg4IiBmb250LXdlaWdodD0iNzAwIj7lkIzjgZjlnKjluqvjgpLlkIzmmYLjgavlvJXjgY3lvZPjgabjgosgMiDjgaTjga7ms6jmlofvvIjmpb3oprPnmoTmjpLku5bvvIk8L3RleHQ+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudC1saWZlbGluZSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iQSIgZGF0YS1lbnRpdHktdWlkPSJwYXJ0MSIgaWQ9InBhcnQxLWxpZmVsaW5lIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48Zz48dGl0bGU+Li4gMTwvdGl0bGU+PHJlY3QgeD0iMzQuMTc5IiB5PSIxMDkuNTk0IiB3aWR0aD0iOCIgaGVpZ2h0PSIyMjEuOTMiIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMCIvPjxsaW5lIHgxPSIzNy42NzkiIHkxPSIxMDkuNTk0IiB4Mj0iMzcuNjc5IiB5Mj0iMzMxLjUyMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWRhc2hhcnJheTo1LDU7Ii8+PC9nPjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQtbGlmZWxpbmUiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkIiIGRhdGEtZW50aXR5LXVpZD0icGFydDIiIGlkPSJwYXJ0Mi1saWZlbGluZSIgZGF0YS1zb3VyY2UtbGluZT0iNCI+PGc+PHRpdGxlPi4uIDI8L3RpdGxlPjxyZWN0IHg9Ijk5LjUzNiIgeT0iMTA5LjU5NCIgd2lkdGg9IjgiIGhlaWdodD0iMjIxLjkzIiBmaWxsPSIjMDAwIiBmaWxsLW9wYWNpdHk9IjAiLz48bGluZSB4MT0iMTAzLjAzNiIgeTE9IjEwOS41OTQiIHgyPSIxMDMuMDM2IiB5Mj0iMzMxLjUyMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7c3Ryb2tlLWRhc2hhcnJheTo1LDU7Ii8+PC9nPjwvZz48ZyBjbGFzcz0icGFydGljaXBhbnQtbGlmZWxpbmUiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlMiIGRhdGEtZW50aXR5LXVpZD0icGFydDMiIGlkPSJwYXJ0My1saWZlbGluZSIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PGc+PHRpdGxlPi4uLi4uLi4uPC90aXRsZT48cmVjdCB4PSI0MzQuOTQiIHk9IjEwOS41OTQiIHdpZHRoPSI4IiBoZWlnaHQ9IjIyMS45MyIgZmlsbD0iIzAwMCIgZmlsbC1vcGFjaXR5PSIwIi8+PGxpbmUgeDE9IjQzOC40NCIgeTE9IjEwOS41OTQiIHgyPSI0MzguNDQiIHkyPSIzMzEuNTIzIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTtzdHJva2UtZGFzaGFycmF5OjUsNTsiLz48L2c+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudCBwYXJ0aWNpcGFudC1oZWFkIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJBIiBkYXRhLWVudGl0eS11aWQ9InBhcnQxIiBpZD0icGFydDEtaGVhZCIgZGF0YS1zb3VyY2UtbGluZT0iMyI+PHJlY3QgeD0iMTAiIHk9Ijc4LjI5NyIgd2lkdGg9IjU1LjM1NyIgaGVpZ2h0PSIzMC4yOTciIGZpbGw9IiNFMkUyRjAiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjIuNSIgcnk9IjIuNSIvPjx0ZXh0IHg9IjE3IiB5PSI5OC4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjQxLjM1NyI+5rOo5paHIDE8L3RleHQ+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudCBwYXJ0aWNpcGFudC1oZWFkIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJCIiBkYXRhLWVudGl0eS11aWQ9InBhcnQyIiBpZD0icGFydDItaGVhZCIgZGF0YS1zb3VyY2UtbGluZT0iNCI+PHJlY3QgeD0iNzUuMzU3IiB5PSI3OC4yOTciIHdpZHRoPSI1NS4zNTciIGhlaWdodD0iMzAuMjk3IiBmaWxsPSIjRTJFMkYwIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI4Mi4zNTciIHk9Ijk4LjI5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDEuMzU3Ij7ms6jmlocgMjwvdGV4dD48L2c+PGcgY2xhc3M9InBhcnRpY2lwYW50IHBhcnRpY2lwYW50LWhlYWQiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IlMiIGRhdGEtZW50aXR5LXVpZD0icGFydDMiIGlkPSJwYXJ0My1oZWFkIiBkYXRhLXNvdXJjZS1saW5lPSI1Ij48dGV4dCB4PSIzNzkuNDQiIHk9IjEwNi4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjExMiI+5Zyo5bqr44Gu44K544OI44Oq44O844OgPC90ZXh0PjxwYXRoIGQ9Ik00MjAuNDQsNTcuMjk3IEM0MjAuNDQsNDcuMjk3IDQzOC40NCw0Ny4yOTcgNDM4LjQ0LDQ3LjI5NyBDNDM4LjQ0LDQ3LjI5NyA0NTYuNDQsNDcuMjk3IDQ1Ni40NCw1Ny4yOTcgTDQ1Ni40NCw4My4yOTcgQzQ1Ni40NCw5My4yOTcgNDM4LjQ0LDkzLjI5NyA0MzguNDQsOTMuMjk3IEM0MzguNDQsOTMuMjk3IDQyMC40NCw5My4yOTcgNDIwLjQ0LDgzLjI5NyBMNDIwLjQ0LDU3LjI5NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiBmaWxsPSIjRTJFMkYwIi8+PHBhdGggZD0iTTQyMC40NCw1Ny4yOTcgQzQyMC40NCw2Ny4yOTcgNDM4LjQ0LDY3LjI5NyA0MzguNDQsNjcuMjk3IEM0MzguNDQsNjcuMjk3IDQ1Ni40NCw2Ny4yOTcgNDU2LjQ0LDU3LjI5NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiBmaWxsPSJub25lIi8+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudCBwYXJ0aWNpcGFudC10YWlsIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJBIiBkYXRhLWVudGl0eS11aWQ9InBhcnQxIiBpZD0icGFydDEtdGFpbCIgZGF0YS1zb3VyY2UtbGluZT0iMyI+PHJlY3QgeD0iMTAiIHk9IjMzMS41MjMiIHdpZHRoPSI1NS4zNTciIGhlaWdodD0iMzAuMjk3IiBmaWxsPSIjRTJFMkYwIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSIxNyIgeT0iMzUxLjUxOSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDEuMzU3Ij7ms6jmlocgMTwvdGV4dD48L2c+PGcgY2xhc3M9InBhcnRpY2lwYW50IHBhcnRpY2lwYW50LXRhaWwiIGRhdGEtcXVhbGlmaWVkLW5hbWU9IkIiIGRhdGEtZW50aXR5LXVpZD0icGFydDIiIGlkPSJwYXJ0Mi10YWlsIiBkYXRhLXNvdXJjZS1saW5lPSI0Ij48cmVjdCB4PSI3NS4zNTciIHk9IjMzMS41MjMiIHdpZHRoPSI1NS4zNTciIGhlaWdodD0iMzAuMjk3IiBmaWxsPSIjRTJFMkYwIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIyLjUiIHJ5PSIyLjUiLz48dGV4dCB4PSI4Mi4zNTciIHk9IjM1MS41MTkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjQxLjM1NyI+5rOo5paHIDI8L3RleHQ+PC9nPjxnIGNsYXNzPSJwYXJ0aWNpcGFudCBwYXJ0aWNpcGFudC10YWlsIiBkYXRhLXF1YWxpZmllZC1uYW1lPSJTIiBkYXRhLWVudGl0eS11aWQ9InBhcnQzIiBpZD0icGFydDMtdGFpbCIgZGF0YS1zb3VyY2UtbGluZT0iNSI+PHRleHQgeD0iMzc5LjQ0IiB5PSIzNDQuNTE5IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIxMTIiPuWcqOW6q+OBruOCueODiOODquODvOODoDwvdGV4dD48cGF0aCBkPSJNNDIwLjQ0LDM1Ny44MiBDNDIwLjQ0LDM0Ny44MiA0MzguNDQsMzQ3LjgyIDQzOC40NCwzNDcuODIgQzQzOC40NCwzNDcuODIgNDU2LjQ0LDM0Ny44MiA0NTYuNDQsMzU3LjgyIEw0NTYuNDQsMzgzLjgyIEM0NTYuNDQsMzkzLjgyIDQzOC40NCwzOTMuODIgNDM4LjQ0LDM5My44MiBDNDM4LjQ0LDM5My44MiA0MjAuNDQsMzkzLjgyIDQyMC40NCwzODMuODIgTDQyMC40NCwzNTcuODIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0iI0UyRTJGMCIvPjxwYXRoIGQ9Ik00MjAuNDQsMzU3LjgyIEM0MjAuNDQsMzY3LjgyIDQzOC40NCwzNjcuODIgNDM4LjQ0LDM2Ny44MiBDNDM4LjQ0LDM2Ny44MiA0NTYuNDQsMzY3LjgyIDQ1Ni40NCwzNTcuODIiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgZmlsbD0ibm9uZSIvPjwvZz48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDEiIGRhdGEtZW50aXR5LTI9InBhcnQzIiBpZD0ibXNnMSIgZGF0YS1zb3VyY2UtbGluZT0iNyI+PHBvbHlnb24gcG9pbnRzPSI0MjYuNDQsMTM0LjcyNyw0MzYuNDQsMTM4LjcyNyw0MjYuNDQsMTQyLjcyNyw0MzAuNDQsMTM4LjcyNyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMzcuNjc5IiB5MT0iMTM4LjcyNyIgeDI9IjQzMi40NCIgeTI9IjEzOC43MjciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48dGV4dCB4PSI0NC42NzkiIHk9IjEzMy42NjEiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjEyOS40MDMiPuiqreOCgO+8iOODkOODvOOCuOODp+ODsyAx77yJPC90ZXh0PjwvZz48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDIiIGRhdGEtZW50aXR5LTI9InBhcnQzIiBpZD0ibXNnMiIgZGF0YS1zb3VyY2UtbGluZT0iOCI+PHBvbHlnb24gcG9pbnRzPSI0MjYuNDQsMTYzLjg1OSw0MzYuNDQsMTY3Ljg1OSw0MjYuNDQsMTcxLjg1OSw0MzAuNDQsMTY3Ljg1OSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMTAzLjAzNiIgeTE9IjE2Ny44NTkiIHgyPSI0MzIuNDQiIHkyPSIxNjcuODU5IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7Ii8+PHRleHQgeD0iMTEwLjAzNiIgeT0iMTYyLjc5MyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTI5LjQwMyI+6Kqt44KA77yI44OQ44O844K444On44OzIDHvvIk8L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0MSIgZGF0YS1lbnRpdHktMj0icGFydDMiIGlkPSJtc2czIiBkYXRhLXNvdXJjZS1saW5lPSI5Ij48cG9seWdvbiBwb2ludHM9IjQyNi40NCwxOTIuOTkyLDQzNi40NCwxOTYuOTkyLDQyNi40NCwyMDAuOTkyLDQzMC40NCwxOTYuOTkyIiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIzNy42NzkiIHkxPSIxOTYuOTkyIiB4Mj0iNDMyLjQ0IiB5Mj0iMTk2Ljk5MiIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjx0ZXh0IHg9IjQ0LjY3OSIgeT0iMTkxLjkyNiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMTU1LjQwMyI+6L+96KiY77yI5pyf5b6F44OQ44O844K444On44OzIDHvvIk8L3RleHQ+PC9nPjxnIGNsYXNzPSJtZXNzYWdlIiBkYXRhLWVudGl0eS0xPSJwYXJ0MyIgZGF0YS1lbnRpdHktMj0icGFydDEiIGlkPSJtc2c0IiBkYXRhLXNvdXJjZS1saW5lPSIxMCI+PHBvbHlnb24gcG9pbnRzPSI0OC42NzksMjIyLjEyNSwzOC42NzksMjI2LjEyNSw0OC42NzksMjMwLjEyNSw0NC42NzksMjI2LjEyNSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iNDIuNjc5IiB5MT0iMjI2LjEyNSIgeDI9IjQzNy40NCIgeTI9IjIyNi4xMjUiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtZGFzaGFycmF5OjIsMjsiLz48dGV4dCB4PSI1NC42NzkiIHk9IjIyMS4wNTkiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE3Mi41MzYiPuaIkOWKn++8iOODkOODvOOCuOODp+ODsyAyIOOBq+OBquOCi++8iTwvdGV4dD48L2c+PGcgY2xhc3M9Im1lc3NhZ2UiIGRhdGEtZW50aXR5LTE9InBhcnQyIiBkYXRhLWVudGl0eS0yPSJwYXJ0MyIgaWQ9Im1zZzUiIGRhdGEtc291cmNlLWxpbmU9IjExIj48cG9seWdvbiBwb2ludHM9IjQyNi40NCwyNTEuMjU4LDQzNi40NCwyNTUuMjU4LDQyNi40NCwyNTkuMjU4LDQzMC40NCwyNTUuMjU4IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjxsaW5lIHgxPSIxMDMuMDM2IiB5MT0iMjU1LjI1OCIgeDI9IjQzMi40NCIgeTI9IjI1NS4yNTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiLz48dGV4dCB4PSIxMTAuMDM2IiB5PSIyNTAuMTkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSIxNTUuNDAzIj7ov73oqJjvvIjmnJ/lvoXjg5Djg7zjgrjjg6fjg7MgMe+8iTwvdGV4dD48L2c+PGcgY2xhc3M9Im1lc3NhZ2UiIGRhdGEtZW50aXR5LTE9InBhcnQzIiBkYXRhLWVudGl0eS0yPSJwYXJ0MiIgaWQ9Im1zZzYiIGRhdGEtc291cmNlLWxpbmU9IjEyIj48cG9seWdvbiBwb2ludHM9IjExNC4wMzYsMjgwLjM5MSwxMDQuMDM2LDI4NC4zOTEsMTE0LjAzNiwyODguMzkxLDExMC4wMzYsMjg0LjM5MSIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48bGluZSB4MT0iMTA4LjAzNiIgeTE9IjI4NC4zOTEiIHgyPSI0MzcuNDQiIHkyPSIyODQuMzkxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWRhc2hhcnJheToyLDI7Ii8+PHRleHQgeD0iMTIwLjAzNiIgeT0iMjc5LjMyNSIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMjQxLjEyOSI+56u25ZCI77yIVmVyc2lvbkNvbmZsaWN077yJ44CC5L2V44KC5pu444GL44Gq44GEPC90ZXh0PjwvZz48ZyBjbGFzcz0ibWVzc2FnZSIgZGF0YS1lbnRpdHktMT0icGFydDIiIGRhdGEtZW50aXR5LTI9InBhcnQzIiBpZD0ibXNnNyIgZGF0YS1zb3VyY2UtbGluZT0iMTMiPjxwb2x5Z29uIHBvaW50cz0iNDI2LjQ0LDMwOS41MjMsNDM2LjQ0LDMxMy41MjMsNDI2LjQ0LDMxNy41MjMsNDMwLjQ0LDMxMy41MjMiIGZpbGw9IiMxODE4MTgiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTtzdHJva2UtbGluZWpvaW46bWl0ZXI7c3Ryb2tlLW1pdGVybGltaXQ6MTA7Ii8+PGxpbmUgeDE9IjEwMy4wMzYiIHkxPSIzMTMuNTIzIiB4Mj0iNDMyLjQ0IiB5Mj0iMzEzLjUyMyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIvPjx0ZXh0IHg9IjExMC4wMzYiIHk9IjMwOC40NTgiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjMxMS40MDQiPuiqreOBv+ebtOOBme+8iOODkOODvOOCuOODp+ODsyAy77yJ44CC5Zyo5bqr44GM6Laz44KK44Gq44GE44Gu44Gn5ouS5ZCmPC90ZXh0PjwvZz48P3BsYW50dW1sLXNyYyBaUEIxUWk5MDQ4UmxVT2gxa21TenpiMjhWT0gweHdiRDhJMGc5V19XeGJnUTZiazJIVDRnczRFaGVqSEJINm9ScjhTUFR5dERMLVo2ajFHWDF1X0JWRnB4cFNfT2ZicW9XN2lqOTNxLWRGQkZFVEFzVjhlLUhKQmRHR1Y5MG0tVmE4b0hrZjA3OUF6ODVpQVZZa3hURmQzNE1uWURfVHJwR3Bvc2pyX1RWTjJsQTVNelBmajVpd2dOUlNXYTlFR29lNWtXZml4b1hyYjFrVFBqX0tndDNDWnlZZjA1cVd6YTNoOFBpVzNQb203SzU0TTV4M2JlUzBSSHgxcmZOTmVXeXNBNGhmNURhRmNHWXFxQWZzN19RUGltY2xSWWhPT1pfZHNSMmNrR2JSR2dRVTV1bDNiQTJPckJhbDhwTVRZbm5TZG4xS2Rsdllsa0VQQS1ENmdNTUliVkxDZXQ5UkRlSW1oaFQxanNhNThuTTJEbnV3ejh1dFhSaWphRGJhWndRTmY5bWJfN2hNWmI4c3FjOE43YlAyOVNVRzdaN20wMD8+PC9nPjwvc3ZnPg==" class="uml" alt="uml diagram" title="" /></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">概念</th>
+<th style="text-align: left;">コード（<code>application</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">判断の結果（イベント）を残す</td>
+<td style="text-align: left;"><code>EventStore.append</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">判断のもとにした状態が変わっていないかを確かめる</td>
+<td style="text-align: left;"><code>Append</code> の期待バージョン（<code>expected</code>）と、<code>InMemoryEventStore.step</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">競合したら読み直して判断し直す</td>
+<td style="text-align: left;"><code>CommandHandler.retrying</code>（最大 3 回）</td>
+</tr>
+<tr>
+<td style="text-align: left;">再送を二重に処理しない</td>
+<td style="text-align: left;">commandId の記録（<code>processed</code>・<code>DuplicateCommand</code>）</td>
+</tr>
+<tr>
+<td style="text-align: left;">イベントから状態を復元する</td>
+<td style="text-align: left;"><code>Projections</code>（INV-13）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>application</code> は、<code>domain</code> の Decider を殻から呼ぶ層です。業務の規則は Decider にだけあり、この層は「読む → 判断 → 追記 → 競合なら再試行」だけを受け持ちます。<strong>永続化ストア（DB）は扱いません</strong>。ストアは、メモリの上の実装（<code>InMemoryEventStore</code>）です。</p>
+</blockquote>
+<p>前提：第 8 章を読んでいること。</p>
+<h2 id="_2">準備<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>apps/bouquet
+sbt<span class="w"> </span><span class="s2">"application/test"</span>
+</code></pre></div>
+<p><code>Tests: succeeded 35, failed 0</code> と出れば準備完了です。筆者の環境では、<code>domain</code> の検証を含め、<code>gulp bouquet:ci</code> 全体で約 2 分でした。</p>
+<blockquote>
+<p>並行のテストは、実行する環境のコア数に左右されることがあります。このプロジェクトの記録（<code>aidlc/spaces/default/knowledge/documents/bouquet/学びとガードレール.md</code>）には、2 コアの CI で、並行（購読）のテストが 20 分止まったことが書かれています（付録 A）。</p>
+</blockquote>
+<h2 id="_3">予想する<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>答えはこの章の最後の「予想の答え合わせ」にあります。</p>
+<ol>
+<li>在庫 5 に対して、5 個ずつの受注 2 件を<strong>同時に</strong>出します。期待バージョンの検査があるとき、成功するのは何件でしょう</li>
+<li>検査がない（そのまま追記する）ストアでは、何件が成功するでしょう</li>
+<li>負けたほうは、どんなエラーを受け取るでしょう</li>
+<li>届け日変更が 1 回までのとき、同じコマンドを<strong>再送</strong>すると、二重に処理されるでしょうか</li>
+<li>変更の上限を 2 回に緩めると、再送はどうなるでしょう。commandId を記録すると、どうなるでしょう</li>
+</ol>
+<h2 id="_4">考え方<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<h3 id="_5">判断の結果をイベントとして残す<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<p>Decider（第 3 章）は、状態とコマンドから、イベントの列を返します。Event Sourcing では、状態そのものではなく、<strong>イベントを追記</strong>して残します。状態は、イベント列を順に畳み込んで復元します（INV-13）。</p>
+<h3 id="_6">楽観的排他<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
+<p>追記のときに、「判断のもとにした状態（ストリームのバージョン）が、いまも同じか」を確かめます。違えば、<strong>何も書かずに競合を返し</strong>、読み直して判断し直させます。ロックを取らないので「楽観的」です。第 8 章の <code>atomic</code>（途中に割り込ませない）と同じ効果を、割り込みを許したうえで<strong>後から検出</strong>して得ます。</p>
+<p>受注と在庫は別のストリームなので、1 回の判断で変わる複数のストリームの期待バージョンを、<strong>まとめて 1 回の更新で検査</strong>します（ADR 0009）。</p>
+<h2 id="_7">プログラミング<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<h3 id="1">1. イベントストアの約束<a class="headerlink" href="#1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">trait</span><span class="w"> </span><span class="nc">EventStore</span><span class="p">:</span>
+
+<span class="w">  </span><span class="cm">/** ストリームのバージョン（イベント数）とイベント列。存在しなければ (0, 空)。 */</span>
+<span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span><span class="w"> </span><span class="nc">StreamId</span><span class="p">):</span><span class="w"> </span><span class="nc">IO</span><span class="p">[(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p">[</span><span class="nc">StoredEvent</span><span class="p">])]</span>
+
+<span class="w">  </span><span class="cm">/** commandId が処理済（追記に成功したことがある）か。判断の前に確認し、再送を二重に判断しないために使う（INV-14）。 */</span>
+<span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">processed</span><span class="p">(</span><span class="n">commandId</span><span class="p">:</span><span class="w"> </span><span class="nc">CommandId</span><span class="p">):</span><span class="w"> </span><span class="nc">IO</span><span class="p">[</span><span class="nc">Boolean</span><span class="p">]</span>
+
+<span class="w">  </span><span class="cm">/** appends のすべてのストリームの期待バージョンが一致するときだけ、まとめて追記する。</span>
+<span class="cm">    * 1 つでも違えば VersionConflict で何も書かない。commandId が記録済なら DuplicateCommand で何も書かない。</span>
+<span class="cm">    * 追記が成功したときだけ commandId を記録する。</span>
+<span class="cm">    */</span>
+<span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">append</span><span class="p">(</span><span class="n">commandId</span><span class="p">:</span><span class="w"> </span><span class="nc">CommandId</span><span class="p">,</span><span class="w"> </span><span class="n">appends</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p">[</span><span class="nc">Append</span><span class="p">]):</span><span class="w"> </span><span class="nc">IO</span><span class="p">[</span><span class="nc">Either</span><span class="p">[</span><span class="nc">AppendError</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p">]]</span>
+</code></pre></div>
+<p><code>append</code> は、複数のストリームを一度に受け取ります。1 つでも期待バージョンが違えば、何も書きません。</p>
+<h3 id="2-1">2. 追記の 1 手<a class="headerlink" href="#2-1" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="cm">/** 純粋な 1 手：状態と結果を返す。 */</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="n">commandId</span><span class="p">:</span><span class="w"> </span><span class="nc">CommandId</span><span class="p">,</span><span class="w"> </span><span class="n">appends</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p">[</span><span class="nc">Append</span><span class="p">])(</span><span class="n">s</span><span class="p">:</span><span class="w"> </span><span class="nc">State</span><span class="p">):</span><span class="w"> </span><span class="p">(</span><span class="nc">State</span><span class="p">,</span><span class="w"> </span><span class="nc">Either</span><span class="p">[</span><span class="nc">AppendError</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p">])</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="k">if</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">commands</span><span class="p">.</span><span class="n">contains</span><span class="p">(</span><span class="n">commandId</span><span class="p">)</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="nc">Left</span><span class="p">(</span><span class="nc">AppendError</span><span class="p">.</span><span class="nc">DuplicateCommand</span><span class="p">(</span><span class="n">commandId</span><span class="p">)))</span>
+<span class="w">  </span><span class="k">else</span>
+<span class="w">    </span><span class="n">appends</span>
+<span class="w">      </span><span class="p">.</span><span class="n">collectFirst</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="n">a</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">streams</span><span class="p">.</span><span class="n">getOrElse</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="nc">Vector</span><span class="p">.</span><span class="n">empty</span><span class="p">).</span><span class="n">size</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">expected</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">          </span><span class="nc">AppendError</span><span class="p">.</span><span class="nc">VersionConflict</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">expected</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">streams</span><span class="p">.</span><span class="n">getOrElse</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="nc">Vector</span><span class="p">.</span><span class="n">empty</span><span class="p">).</span><span class="n">size</span><span class="p">)</span>
+<span class="w">      </span><span class="p">}</span><span class="w"> </span><span class="k">match</span>
+<span class="w">      </span><span class="k">case</span><span class="w"> </span><span class="nc">Some</span><span class="p">(</span><span class="n">conflict</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="n">s</span><span class="p">,</span><span class="w"> </span><span class="nc">Left</span><span class="p">(</span><span class="n">conflict</span><span class="p">))</span>
+<span class="w">      </span><span class="k">case</span><span class="w"> </span><span class="nc">None</span><span class="w">           </span><span class="o">=&gt;</span>
+<span class="w">        </span><span class="kd">val</span><span class="w"> </span><span class="n">streams</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">appends</span><span class="p">.</span><span class="n">foldLeft</span><span class="p">(</span><span class="n">s</span><span class="p">.</span><span class="n">streams</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="n">m</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">          </span><span class="n">m</span><span class="p">.</span><span class="n">updated</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">getOrElse</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="nc">Vector</span><span class="p">.</span><span class="n">empty</span><span class="p">)</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">events</span><span class="p">)</span>
+<span class="w">        </span><span class="p">}</span>
+<span class="w">        </span><span class="p">(</span><span class="nc">State</span><span class="p">(</span><span class="n">streams</span><span class="p">,</span><span class="w"> </span><span class="n">s</span><span class="p">.</span><span class="n">commands</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">commandId</span><span class="p">),</span><span class="w"> </span><span class="nc">Right</span><span class="p">(()))</span>
+</code></pre></div>
+<p><code>step</code> は、状態を受け取り、新しい状態と結果を返す<strong>純粋な関数</strong>です。<code>InMemoryEventStore</code> は、これを <code>Ref.modify</code>（検査と書き込みを割り込みなしで行う）に渡します。第 8 章の「判断が原子的」を、ここで守っています。</p>
+<h3 id="3">3. 競合したら読み直す<a class="headerlink" href="#3" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="k">private</span><span class="w"> </span><span class="k">def</span><span class="w"> </span><span class="nf">retrying</span><span class="p">(</span><span class="n">commandId</span><span class="p">:</span><span class="w"> </span><span class="nc">CommandId</span><span class="p">)(</span><span class="n">attempt</span><span class="p">:</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nc">IO</span><span class="p">[</span><span class="nc">Result</span><span class="p">]):</span><span class="w"> </span><span class="nc">IO</span><span class="p">[</span><span class="nc">Result</span><span class="p">]</span><span class="w"> </span><span class="o">=</span>
+<span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">go</span><span class="p">(</span><span class="n">left</span><span class="p">:</span><span class="w"> </span><span class="nc">Int</span><span class="p">):</span><span class="w"> </span><span class="nc">IO</span><span class="p">[</span><span class="nc">Result</span><span class="p">]</span><span class="w"> </span><span class="o">=</span>
+<span class="w">    </span><span class="c1">// 処理済の commandId は判断し直さない（INV-14）。追記の側でも検査しているので、すれ違っても二重にはならない</span>
+<span class="w">    </span><span class="n">store</span><span class="p">.</span><span class="n">processed</span><span class="p">(</span><span class="n">commandId</span><span class="p">).</span><span class="n">flatMap</span><span class="p">(</span><span class="n">done</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">      </span><span class="k">if</span><span class="w"> </span><span class="n">done</span><span class="w"> </span><span class="k">then</span><span class="w"> </span><span class="nc">IO</span><span class="p">.</span><span class="n">pure</span><span class="p">(</span><span class="nc">Left</span><span class="p">(</span><span class="nc">AppError</span><span class="p">.</span><span class="nc">Duplicate</span><span class="p">(</span><span class="n">commandId</span><span class="p">)))</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="n">attempt</span>
+<span class="w">    </span><span class="p">).</span><span class="n">flatMap</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="k">case</span><span class="w"> </span><span class="nc">Left</span><span class="p">(</span><span class="nc">AppError</span><span class="p">.</span><span class="nc">Conflict</span><span class="p">(</span><span class="n">_</span><span class="p">))</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">left</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">go</span><span class="p">(</span><span class="n">left</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">      </span><span class="k">case</span><span class="w"> </span><span class="n">other</span><span class="w">                                  </span><span class="o">=&gt;</span><span class="w"> </span><span class="nc">IO</span><span class="p">.</span><span class="n">pure</span><span class="p">(</span><span class="n">other</span><span class="p">)</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="n">go</span><span class="p">(</span><span class="n">maxRetries</span><span class="p">)</span>
+</code></pre></div>
+<p>処理済の commandId は、判断し直しません。競合は、最大 3 回まで読み直してやり直します。</p>
+<h3 id="4-green-red">4. 同時に引き当てる（Green と Red）<a class="headerlink" href="#4-green-red" title="Permanent link">&para;</a></h3>
+<p>2 つの注文が、<strong>同じバージョンの在庫を読んでから</strong>追記に進むように、読み取りを待ち合わせる仕掛け（<code>GatedStore</code>）で再現します。まず、楽観的排他のあるストアです。</p>
+<div class="highlight"><pre><span></span><code><span class="n">test</span><span class="p">(</span><span class="s">"INV-10: 同じ在庫を同時に引き当てる 2 つの受注は、片方だけが成功する（楽観的排他）"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">inner</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">freshStore</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">latch</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nc">CountDownLatch</span><span class="p">[</span><span class="nc">IO</span><span class="p">](</span><span class="mi">2</span><span class="p">).</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">store</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nc">GatedStore</span><span class="p">(</span><span class="n">inner</span><span class="p">,</span><span class="w"> </span><span class="nc">StreamId</span><span class="p">.</span><span class="n">stock</span><span class="p">(</span><span class="n">item</span><span class="p">),</span><span class="w"> </span><span class="n">latch</span><span class="p">)</span>
+<span class="w">  </span><span class="c1">// 在庫の準備はゲートの外（inner）で行う。ゲートは受注の判断のための読み取りだけを数える</span>
+<span class="w">  </span><span class="n">newHandler</span><span class="p">(</span><span class="n">inner</span><span class="p">).</span><span class="n">receiveLot</span><span class="p">(</span><span class="nc">CommandId</span><span class="p">(</span><span class="s">"lot"</span><span class="p">),</span><span class="w"> </span><span class="n">lot</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)).</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">handler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">newHandler</span><span class="p">(</span><span class="n">store</span><span class="p">)</span>
+<span class="w">  </span><span class="c1">// 在庫 5 に対して、5 個ずつの受注を同時に出す。両方とも同じバージョンの在庫を読む</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">List</span><span class="p">(</span>
+<span class="w">    </span><span class="n">handler</span><span class="p">.</span><span class="n">placeOrder</span><span class="p">(</span><span class="nc">CommandId</span><span class="p">(</span><span class="s">"c1"</span><span class="p">),</span><span class="w"> </span><span class="n">place</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">)),</span>
+<span class="w">    </span><span class="n">handler</span><span class="p">.</span><span class="n">placeOrder</span><span class="p">(</span><span class="nc">CommandId</span><span class="p">(</span><span class="s">"c2"</span><span class="p">),</span><span class="w"> </span><span class="n">place</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">))</span>
+<span class="w">  </span><span class="p">).</span><span class="n">parSequence</span><span class="p">.</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">  </span><span class="n">assert</span><span class="p">(</span><span class="n">results</span><span class="p">.</span><span class="n">count</span><span class="p">(</span><span class="n">_</span><span class="p">.</span><span class="n">isRight</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">loser</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">results</span><span class="p">.</span><span class="n">collectFirst</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="nc">Left</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="p">}.</span><span class="n">get</span>
+<span class="w">  </span><span class="n">assert</span><span class="p">(</span><span class="n">loser</span><span class="p">.</span><span class="k">isInstanceOf</span><span class="p">[</span><span class="nc">AppError</span><span class="p">.</span><span class="nc">StockRejected</span><span class="p">])</span>
+<span class="w">  </span><span class="n">assert</span><span class="p">(</span><span class="n">reservedTotal</span><span class="p">(</span><span class="n">inner</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nc">BigInt</span><span class="p">(</span><span class="mi">5</span><span class="p">))</span>
+<span class="w">  </span><span class="n">assert</span><span class="p">(</span><span class="n">allocationEvents</span><span class="p">(</span><span class="n">inner</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>次に、期待バージョンを見ずに追記するだけの仮実装（<code>NaiveStore</code>）です。</p>
+<div class="highlight"><pre><span></span><code><span class="cm">/** 排他の無い仮実装（期待バージョンを見ずに、そのまま追記する）。排他が無いと二重引当が起きることを示す。 */</span>
+<span class="k">final</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">NaiveStore</span><span class="p">(</span><span class="n">ref</span><span class="p">:</span><span class="w"> </span><span class="nc">Ref</span><span class="p">[</span><span class="nc">IO</span><span class="p">,</span><span class="w"> </span><span class="nc">Map</span><span class="p">[</span><span class="nc">StreamId</span><span class="p">,</span><span class="w"> </span><span class="nc">Vector</span><span class="p">[</span><span class="nc">StoredEvent</span><span class="p">]]])</span><span class="w"> </span><span class="k">extends</span><span class="w"> </span><span class="nc">EventStore</span><span class="p">:</span>
+<span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">load</span><span class="p">(</span><span class="n">stream</span><span class="p">:</span><span class="w"> </span><span class="nc">StreamId</span><span class="p">):</span><span class="w"> </span><span class="nc">IO</span><span class="p">[(</span><span class="nc">Int</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p">[</span><span class="nc">StoredEvent</span><span class="p">])]</span><span class="w">                               </span><span class="o">=</span>
+<span class="w">    </span><span class="n">ref</span><span class="p">.</span><span class="n">get</span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="n">_</span><span class="p">.</span><span class="n">getOrElse</span><span class="p">(</span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="nc">Vector</span><span class="p">.</span><span class="n">empty</span><span class="p">)).</span><span class="n">map</span><span class="p">(</span><span class="n">es</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">(</span><span class="n">es</span><span class="p">.</span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">es</span><span class="p">.</span><span class="n">toList</span><span class="p">))</span>
+<span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">processed</span><span class="p">(</span><span class="n">commandId</span><span class="p">:</span><span class="w"> </span><span class="nc">CommandId</span><span class="p">):</span><span class="w"> </span><span class="nc">IO</span><span class="p">[</span><span class="nc">Boolean</span><span class="p">]</span><span class="w">                                       </span><span class="o">=</span><span class="w"> </span><span class="nc">IO</span><span class="p">.</span><span class="n">pure</span><span class="p">(</span><span class="kc">false</span><span class="p">)</span>
+<span class="w">  </span><span class="k">def</span><span class="w"> </span><span class="nf">append</span><span class="p">(</span><span class="n">commandId</span><span class="p">:</span><span class="w"> </span><span class="nc">CommandId</span><span class="p">,</span><span class="w"> </span><span class="n">appends</span><span class="p">:</span><span class="w"> </span><span class="nc">List</span><span class="p">[</span><span class="nc">Append</span><span class="p">]):</span><span class="w"> </span><span class="nc">IO</span><span class="p">[</span><span class="nc">Either</span><span class="p">[</span><span class="nc">AppendError</span><span class="p">,</span><span class="w"> </span><span class="nc">Unit</span><span class="p">]]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ref</span><span class="p">.</span><span class="n">update</span><span class="p">(</span><span class="n">m</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="n">appends</span><span class="p">.</span><span class="n">foldLeft</span><span class="p">(</span><span class="n">m</span><span class="p">)((</span><span class="n">acc</span><span class="p">,</span><span class="w"> </span><span class="n">a</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">acc</span><span class="p">.</span><span class="n">updated</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="n">acc</span><span class="p">.</span><span class="n">getOrElse</span><span class="p">(</span><span class="n">a</span><span class="p">.</span><span class="n">stream</span><span class="p">,</span><span class="w"> </span><span class="nc">Vector</span><span class="p">.</span><span class="n">empty</span><span class="p">)</span><span class="w"> </span><span class="o">++</span><span class="w"> </span><span class="n">a</span><span class="p">.</span><span class="n">events</span><span class="p">))</span>
+<span class="w">  </span><span class="p">)</span>
+<span class="w">    </span><span class="p">.</span><span class="n">as</span><span class="p">(</span><span class="nc">Right</span><span class="p">(()))</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="n">test</span><span class="p">(</span><span class="s">"排他が無いと二重引当が起きる（SPIN の MODE=0 の反例の再現。変異テスト）"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">inner</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nc">NaiveStore</span><span class="p">.</span><span class="n">create</span><span class="p">.</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">latch</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="nc">CountDownLatch</span><span class="p">[</span><span class="nc">IO</span><span class="p">](</span><span class="mi">2</span><span class="p">).</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">store</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="nc">GatedStore</span><span class="p">(</span><span class="n">inner</span><span class="p">,</span><span class="w"> </span><span class="nc">StreamId</span><span class="p">.</span><span class="n">stock</span><span class="p">(</span><span class="n">item</span><span class="p">),</span><span class="w"> </span><span class="n">latch</span><span class="p">)</span>
+<span class="w">  </span><span class="n">newHandler</span><span class="p">(</span><span class="n">inner</span><span class="p">).</span><span class="n">receiveLot</span><span class="p">(</span><span class="nc">CommandId</span><span class="p">(</span><span class="s">"lot"</span><span class="p">),</span><span class="w"> </span><span class="n">lot</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">5</span><span class="p">)).</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">handler</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">newHandler</span><span class="p">(</span><span class="n">store</span><span class="p">)</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">results</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nc">List</span><span class="p">(</span>
+<span class="w">    </span><span class="n">handler</span><span class="p">.</span><span class="n">placeOrder</span><span class="p">(</span><span class="nc">CommandId</span><span class="p">(</span><span class="s">"c1"</span><span class="p">),</span><span class="w"> </span><span class="n">place</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">)),</span>
+<span class="w">    </span><span class="n">handler</span><span class="p">.</span><span class="n">placeOrder</span><span class="p">(</span><span class="nc">CommandId</span><span class="p">(</span><span class="s">"c2"</span><span class="p">),</span><span class="w"> </span><span class="n">place</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">5</span><span class="p">))</span>
+<span class="w">  </span><span class="p">).</span><span class="n">parSequence</span><span class="p">.</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">  </span><span class="n">assert</span><span class="p">(</span><span class="n">results</span><span class="p">.</span><span class="n">count</span><span class="p">(</span><span class="n">_</span><span class="p">.</span><span class="n">isRight</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="c1">// 両方成功してしまう</span>
+<span class="w">  </span><span class="n">assert</span><span class="p">(</span><span class="n">allocationEvents</span><span class="p">(</span><span class="n">inner</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">  </span><span class="c1">// 在庫 5 に対して 5 の引当が 2 つ決まった（二重引当）</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>2 つのテストの結果です。</p>
+<div class="highlight"><pre><span></span><code>$ sbt "application/testOnly bouquet.application.CommandHandlerSpec -- -z INV-10 -z 排他が無い"
+（sbt の出力から、テストの結果の行だけを残した）
+CommandHandlerSpec:
+- INV-10: 同じ在庫を同時に引き当てる 2 つの受注は、片方だけが成功する（楽観的排他）
+- 排他が無いと二重引当が起きる（SPIN の MODE=0 の反例の再現。変異テスト）
+Tests: succeeded 2, failed 0, canceled 0, ignored 0, pending 0
+All tests passed.
+</code></pre></div>
+<p>2 つめのテストは、「両方成功する（二重引当）」ことを<strong>確かめる</strong>テストです。第 8 章の S-01 を、実装の層で再現しています。</p>
+<p>実装側の検査を外すと、楽観的排他のテストが落ちるかも確かめました。<code>InMemoryEventStore</code> の、期待バージョンの検査の条件を <code>false</code> にして（変異）実行します。</p>
+<div class="highlight"><pre><span></span><code>$ sed -i ... InMemoryEventStore.scala   # 期待バージョンの検査 `case a if ... != a.expected` を `case a if false &amp;&amp; ...` にする
+$ sbt "application/testOnly bouquet.application.CommandHandlerSpec -- -z INV-10"
+（sbt の出力から、テストの結果の行だけを残した）
+CommandHandlerSpec:
+- INV-10: 同じ在庫を同時に引き当てる 2 つの受注は、片方だけが成功する（楽観的排他） *** FAILED ***
+  2 did not equal 1 (CommandHandlerSpec.scala:58)
+Tests: succeeded 0, failed 1, canceled 0, ignored 0, pending 0
+*** 1 TEST FAILED ***
+</code></pre></div>
+<p>成功が 2 件になり、テストが落ちました。検査は、このテストで守られています。</p>
+<h3 id="5-tla">5. 再送を TLA+ で調べる<a class="headerlink" href="#5-tla" title="Permanent link">&para;</a></h3>
+<p>同じコマンドが、何度届いても、効果は高々 1 回でなければなりません（INV-14）。小さなモデル（<code>BouquetResend.tla</code>）で調べます。</p>
+<div class="highlight"><pre><span></span><code>\* コマンドが届いたときの処理。効果が起きる（受け付けられる）のは、domain の判断が通るとき
+Deliver(c) ==
+  LET o == c[1] IN
+  IF Idempotent /\ c \in ledger
+  THEN UNCHANGED &lt;&lt;st, changes, applied, ledger&gt;&gt;
+  ELSE IF c[2] = "ship" /\ st[o] = "受注済"
+       THEN /\ st' = [st EXCEPT ![o] = "出荷済"]
+            /\ applied' = [applied EXCEPT ![c] = @ + 1]
+            /\ ledger' = ledger \cup {c}
+            /\ UNCHANGED changes
+       ELSE IF c[2] = "change" /\ st[o] = "受注済" /\ changes[o] &lt; MaxChanges
+            THEN /\ changes' = [changes EXCEPT ![o] = @ + 1]
+                 /\ applied' = [applied EXCEPT ![c] = @ + 1]
+                 /\ ledger' = ledger \cup {c}
+                 /\ UNCHANGED st
+            ELSE UNCHANGED &lt;&lt;st, changes, applied, ledger&gt;&gt;   \* 拒否：何も起きない
+</code></pre></div>
+<div class="highlight"><pre><span></span><code>\* INV-14：どのコマンドの効果も、起きるのは高々 1 回
+AppliedAtMostOnce == \A c \in Cmds : applied[c] &lt;= 1
+</code></pre></div>
+<p><code>Idempotent</code> が真なら、処理済のコマンドの再送は何もしません。変更の上限（<code>MaxChanges</code>）は、<code>domain</code> の現在の値の 1 回と、緩めた 2 回の両方を調べます。</p>
+<p>まず、現在の上限（1 回）で、commandId の記録は<strong>なし</strong>（<code>Resend_Guarded</code>）。</p>
+<div class="highlight"><pre><span></span><code>$ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Resend_Guarded.cfg BouquetResend
+（TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
+Finished computing initial states: 1 distinct state generated at 2026-12-22 03:50:09.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.0E-16
+101 states generated, 25 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 4 and the 95th percentile is 3).
+Finished in 00s at (2026-12-22 03:50:09)
+</code></pre></div>
+<p><strong>通りました。</strong> 再送を記録していなくても、<code>domain</code> の守り（変更は 1 回まで、出荷は受注済のときだけ）が、結果として再送を防いでいます。</p>
+<p>次に、上限を 2 回に緩めて、記録は<strong>なし</strong>（<code>Resend_Loose</code>。検証報告書の C-07）。</p>
+<div class="highlight"><pre><span></span><code>$ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Resend_Loose.cfg BouquetResend
+（TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
+Finished computing initial states: 1 distinct state generated at 2026-12-22 03:50:09.
+Error: Invariant AppliedAtMostOnce is violated.
+Error: The behavior up to this point is:
+State 1: &lt;Initial predicate&gt;
+/\ changes = (o1 :&gt; 0 @@ o2 :&gt; 0)
+/\ st = (o1 :&gt; "受注済" @@ o2 :&gt; "受注済")
+/\ applied = ( &lt;&lt;o1, "ship"&gt;&gt; :&gt; 0 @@
+  &lt;&lt;o1, "change"&gt;&gt; :&gt; 0 @@
+  &lt;&lt;o2, "ship"&gt;&gt; :&gt; 0 @@
+  &lt;&lt;o2, "change"&gt;&gt; :&gt; 0 )
+/\ sent = {}
+/\ ledger = {}
+
+State 2: &lt;Send(&lt;&lt;o1, "change"&gt;&gt;) line 57, col 12 to line 57, col 66 of module BouquetResend&gt;
+/\ changes = (o1 :&gt; 1 @@ o2 :&gt; 0)
+/\ st = (o1 :&gt; "受注済" @@ o2 :&gt; "受注済")
+/\ applied = ( &lt;&lt;o1, "ship"&gt;&gt; :&gt; 0 @@
+  &lt;&lt;o1, "change"&gt;&gt; :&gt; 1 @@
+  &lt;&lt;o2, "ship"&gt;&gt; :&gt; 0 @@
+  &lt;&lt;o2, "change"&gt;&gt; :&gt; 0 )
+/\ sent = {&lt;&lt;o1, "change"&gt;&gt;}
+/\ ledger = {&lt;&lt;o1, "change"&gt;&gt;}
+
+State 3: &lt;Resend(&lt;&lt;o1, "change"&gt;&gt;) line 58, col 14 to line 58, col 58 of module BouquetResend&gt;
+/\ changes = (o1 :&gt; 2 @@ o2 :&gt; 0)
+/\ st = (o1 :&gt; "受注済" @@ o2 :&gt; "受注済")
+/\ applied = ( &lt;&lt;o1, "ship"&gt;&gt; :&gt; 0 @@
+  &lt;&lt;o1, "change"&gt;&gt; :&gt; 2 @@
+  &lt;&lt;o2, "ship"&gt;&gt; :&gt; 0 @@
+  &lt;&lt;o2, "change"&gt;&gt; :&gt; 0 )
+/\ sent = {&lt;&lt;o1, "change"&gt;&gt;}
+/\ ledger = {&lt;&lt;o1, "change"&gt;&gt;}
+
+51 states generated, 23 distinct states found, 6 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-22 03:50:09)
+</code></pre></div>
+<p><code>AppliedAtMostOnce</code> が破られました。同じ「変更」コマンドを送って、再送すると、<strong>効果が 2 回</strong>起きます（<code>applied</code> が 2）。</p>
+<p>最後に、上限は 2 回のまま、commandId を記録する（<code>Resend_Idem</code>）。</p>
+<div class="highlight"><pre><span></span><code>$ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Resend_Idem.cfg BouquetResend
+（TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
+Finished computing initial states: 1 distinct state generated at 2026-12-22 03:50:10.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.0E-16
+101 states generated, 25 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 5.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 4 and the 95th percentile is 3).
+Finished in 00s at (2026-12-22 03:50:10)
+</code></pre></div>
+<p>通りました。</p>
+<p>つまり、いまは <code>domain</code> の守りで再送が防げていますが、それは<strong>上限が 1 回だから</strong>です。上限を緩めると、守りが外れます。commandId の記録は、その保険です。</p>
+<h3 id="6-commandid">6. commandId の記録を実装で守る<a class="headerlink" href="#6-commandid" title="Permanent link">&para;</a></h3>
+<p><code>CommandHandler</code> は、判断の前に <code>processed</code> を確かめ（上の <code>retrying</code>）、ストアも、追記のときに、記録済の commandId を拒否します（<code>DuplicateCommand</code>）。</p>
+<div class="highlight"><pre><span></span><code><span class="n">test</span><span class="p">(</span><span class="s">"INV-14: 同じ commandId の再送は DuplicateCommand で、何も書かれない"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">store</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">newStore</span>
+<span class="w">  </span><span class="n">store</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="nc">CommandId</span><span class="p">(</span><span class="s">"c1"</span><span class="p">),</span><span class="w"> </span><span class="nc">List</span><span class="p">(</span><span class="nc">Append</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p">(</span><span class="n">ev</span><span class="p">(</span><span class="mi">1</span><span class="p">))))).</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">  </span><span class="kd">val</span><span class="w"> </span><span class="n">r</span><span class="w">     </span><span class="o">=</span><span class="w"> </span><span class="n">store</span><span class="p">.</span><span class="n">append</span><span class="p">(</span><span class="nc">CommandId</span><span class="p">(</span><span class="s">"c1"</span><span class="p">),</span><span class="w"> </span><span class="nc">List</span><span class="p">(</span><span class="nc">Append</span><span class="p">(</span><span class="n">a</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p">(</span><span class="n">ev</span><span class="p">(</span><span class="mi">1</span><span class="p">))))).</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">  </span><span class="n">assert</span><span class="p">(</span><span class="n">r</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nc">Left</span><span class="p">(</span><span class="nc">AppendError</span><span class="p">.</span><span class="nc">DuplicateCommand</span><span class="p">(</span><span class="nc">CommandId</span><span class="p">(</span><span class="s">"c1"</span><span class="p">))))</span>
+<span class="w">  </span><span class="n">assert</span><span class="p">(</span><span class="n">store</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="n">a</span><span class="p">).</span><span class="n">unsafeRunSync</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nc">List</span><span class="p">(</span><span class="n">ev</span><span class="p">(</span><span class="mi">1</span><span class="p">))))</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>殻の側の性質テストは、次のとおりです。</p>
+<div class="highlight"><pre><span></span><code><span class="n">test</span><span class="p">(</span><span class="s">"INV-14: 各コマンドを何度再送しても、イベント列は 1 回ずつ送った場合と同じ。再送は Duplicate か、最初と同じ拒否"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">forAll</span><span class="p">(</span><span class="nc">Gen</span><span class="p">.</span><span class="n">choose</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">).</span><span class="n">flatMap</span><span class="p">(</span><span class="n">n</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nc">Gen</span><span class="p">.</span><span class="n">listOfN</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">commands</span><span class="p">)),</span><span class="w"> </span><span class="nc">Gen</span><span class="p">.</span><span class="n">choose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">))</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">(</span><span class="n">seq</span><span class="p">,</span><span class="w"> </span><span class="n">resends</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="n">once</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">freshStore</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="n">many</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">freshStore</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="n">hOnce</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">newHandler</span><span class="p">(</span><span class="n">once</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="n">hMany</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">newHandler</span><span class="p">(</span><span class="n">many</span><span class="p">)</span>
+<span class="w">    </span><span class="n">seq</span><span class="p">.</span><span class="n">zipWithIndex</span><span class="p">.</span><span class="n">foreach</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="p">(</span><span class="n">cmd</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">      </span><span class="kd">val</span><span class="w"> </span><span class="n">id</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="nc">CommandId</span><span class="p">(</span><span class="s">s"c</span><span class="si">$</span><span class="n">i</span><span class="s">"</span><span class="p">)</span>
+<span class="w">      </span><span class="kd">val</span><span class="w"> </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cmd</span><span class="p">(</span><span class="n">id</span><span class="p">)(</span><span class="n">hOnce</span><span class="p">).</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">      </span><span class="kd">val</span><span class="w"> </span><span class="n">r0</span><span class="w">    </span><span class="o">=</span><span class="w"> </span><span class="n">cmd</span><span class="p">(</span><span class="n">id</span><span class="p">)(</span><span class="n">hMany</span><span class="p">).</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">      </span><span class="n">assert</span><span class="p">(</span><span class="n">r0</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">first</span><span class="p">)</span>
+<span class="w">      </span><span class="p">(</span><span class="mi">1</span><span class="w"> </span><span class="n">to</span><span class="w"> </span><span class="n">resends</span><span class="p">).</span><span class="n">foreach</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">_</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">        </span><span class="kd">val</span><span class="w"> </span><span class="n">again</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">cmd</span><span class="p">(</span><span class="n">id</span><span class="p">)(</span><span class="n">hMany</span><span class="p">).</span><span class="n">unsafeRunSync</span><span class="p">()</span>
+<span class="w">        </span><span class="n">again</span><span class="w"> </span><span class="k">match</span>
+<span class="w">          </span><span class="k">case</span><span class="w"> </span><span class="nc">Left</span><span class="p">(</span><span class="nc">AppError</span><span class="p">.</span><span class="nc">Duplicate</span><span class="p">(</span><span class="n">d</span><span class="p">))</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">assert</span><span class="p">(</span><span class="n">d</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">first</span><span class="p">.</span><span class="n">isRight</span><span class="p">)</span>
+<span class="w">          </span><span class="k">case</span><span class="w"> </span><span class="n">other</span><span class="w">                       </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">assert</span><span class="p">(</span><span class="n">first</span><span class="p">.</span><span class="n">isLeft</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="n">other</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">first</span><span class="p">)</span>
+<span class="w">      </span><span class="p">}</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="n">assert</span><span class="p">(</span><span class="n">snapshot</span><span class="p">(</span><span class="n">many</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">snapshot</span><span class="p">(</span><span class="n">once</span><span class="p">))</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>ストアの重複の検査を外す変更（<code>if false &amp;&amp; ...</code>）を入れて、どのテストが落ちるかを確かめました。</p>
+<div class="highlight"><pre><span></span><code>$ sed -i ... InMemoryEventStore.scala   # 処理済の commandId の検査 `if s.commands.contains(commandId)` を `if false &amp;&amp; ...` にする
+$ sbt "application/testOnly bouquet.application.IdempotencySpec"
+（sbt の出力から、テストの結果の行だけを残した）
+IdempotencySpec:
+- INV-14: 各コマンドを何度再送しても、イベント列は 1 回ずつ送った場合と同じ。再送は Duplicate か、最初と同じ拒否
+Tests: succeeded 1, failed 0, canceled 0, ignored 0, pending 0
+All tests passed.
+
+$ sbt "application/test"   # 同じ変更のまま、application のテスト全部
+（失敗した 1 件と、件数の行だけを残した）
+EventStoreSpec:
+- INV-14: 同じ commandId の再送は DuplicateCommand で、何も書かれない *** FAILED ***
+  Right(&lt;(), the Unit value&gt;) did not equal Left(DuplicateCommand(CommandId("c1"))) (EventStoreSpec.scala:57)
+Tests: succeeded 34, failed 1, canceled 0, ignored 0, pending 0
+*** 1 TEST FAILED ***
+</code></pre></div>
+<p><strong><code>IdempotencySpec</code> は落ちませんでした</strong>。ハンドラが判断の前に <code>processed</code> を確かめるので、ストアの検査を外しても、再送はハンドラで止まります。落ちたのは、ストアを直接呼ぶ <code>EventStoreSpec</code> のテストだけです。2 つの層（ハンドラとストア）の検査を、それぞれのテストが守っています。</p>
+<h3 id="7-inv-13">7. イベントから状態を復元する（INV-13）<a class="headerlink" href="#7-inv-13" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="n">test</span><span class="p">(</span><span class="s">"INV-13: ストアのイベントから復元した状態は、domain の replay と一致する（受注・在庫）"</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="n">forAll</span><span class="p">(</span><span class="n">sequences</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">seq</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="n">store</span><span class="w">  </span><span class="o">=</span><span class="w"> </span><span class="n">freshStore</span>
+<span class="w">    </span><span class="n">run</span><span class="p">(</span><span class="n">store</span><span class="p">,</span><span class="w"> </span><span class="n">seq</span><span class="p">)</span>
+<span class="w">    </span><span class="n">orderIds</span><span class="p">.</span><span class="n">foreach</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">id</span><span class="w"> </span><span class="o">=&gt;</span>
+<span class="w">      </span><span class="kd">val</span><span class="w"> </span><span class="n">events</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">store</span><span class="p">.</span><span class="n">load</span><span class="p">(</span><span class="nc">StreamId</span><span class="p">.</span><span class="n">order</span><span class="p">(</span><span class="n">id</span><span class="p">)).</span><span class="n">unsafeRunSync</span><span class="p">().</span><span class="n">_2</span>
+<span class="w">      </span><span class="kd">val</span><span class="w"> </span><span class="n">domain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">events</span><span class="p">.</span><span class="n">collect</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="nc">StoredEvent</span><span class="p">.</span><span class="nc">OrderEv</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="p">}</span>
+<span class="w">      </span><span class="n">assert</span><span class="p">(</span><span class="nc">OrderDecider</span><span class="p">.</span><span class="n">applicable</span><span class="p">(</span><span class="nc">OrderState</span><span class="p">.</span><span class="nc">Initial</span><span class="p">,</span><span class="w"> </span><span class="nc">SList</span><span class="p">(</span><span class="n">domain</span><span class="o">*</span><span class="p">)))</span>
+<span class="w">      </span><span class="n">assert</span><span class="p">(</span><span class="nc">Projections</span><span class="p">.</span><span class="n">order</span><span class="p">(</span><span class="n">events</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nc">OrderDecider</span><span class="p">.</span><span class="n">replay</span><span class="p">(</span><span class="nc">OrderState</span><span class="p">.</span><span class="nc">Initial</span><span class="p">,</span><span class="w"> </span><span class="nc">SList</span><span class="p">(</span><span class="n">domain</span><span class="o">*</span><span class="p">)))</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="n">events</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">stockEvents</span><span class="p">(</span><span class="n">store</span><span class="p">)</span>
+<span class="w">    </span><span class="kd">val</span><span class="w"> </span><span class="n">domain</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">events</span><span class="p">.</span><span class="n">collect</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="nc">StoredEvent</span><span class="p">.</span><span class="nc">StockEv</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">e</span><span class="w"> </span><span class="p">}</span>
+<span class="w">    </span><span class="n">assert</span><span class="p">(</span><span class="nc">Projections</span><span class="p">.</span><span class="n">stock</span><span class="p">(</span><span class="n">events</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="nc">InventoryDecider</span><span class="p">.</span><span class="n">replay</span><span class="p">(</span><span class="nc">Stock</span><span class="p">(</span><span class="nc">SList</span><span class="p">[</span><span class="nc">Lot</span><span class="p">]()),</span><span class="w"> </span><span class="nc">SList</span><span class="p">(</span><span class="n">domain</span><span class="o">*</span><span class="p">)))</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>ストアに残ったイベントから <code>Projections</code> で復元した状態は、<code>domain</code> の <code>replay</code> と一致します。ScalaCheck で、ランダムなコマンド列について確かめています。</p>
+<h3 id="_8">予想の答え合わせ<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">予想</th>
+<th style="text-align: left;">答え</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">1 件。もう 1 件は競合のあと、読み直して在庫不足で拒否される（前の節の 2 つめの出力。<code>results.count(_.isRight) == 1</code> のテストが通る）</td>
+</tr>
+<tr>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">2 件。両方成功して、在庫 5 に 5 の引当が 2 つ決まる（二重引当）</td>
+</tr>
+<tr>
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">在庫不足の拒否（<code>StockRejected</code>）。競合のエラー（<code>Conflict</code>）は、再試行が 3 回続いたときだけ</td>
+</tr>
+<tr>
+<td style="text-align: left;">4</td>
+<td style="text-align: left;">二重にならない。<code>domain</code> の守りで防がれる（<code>Resend_Guarded</code> が通る）</td>
+</tr>
+<tr>
+<td style="text-align: left;">5</td>
+<td style="text-align: left;">上限を緩めて記録がなければ、効果が 2 回起きる（<code>Resend_Loose</code> が破られる）。commandId を記録すれば通る（<code>Resend_Idem</code>）</td>
+</tr>
+</tbody>
+</table>
+<p>TLC の状態数は、第 6 章で測ったとおり、実行のたびに変わることがあります。この章の <code>Resend_Loose</code> は、筆者が 3 回実行して、生成した状態数が 41・39・51 でした。反例の長さを確かめた 2 回は、どちらも 3 つの状態でした。</p>
+<h2 id="_9">規則で言うと<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">項目</th>
+<th style="text-align: left;">保証すること</th>
+<th style="text-align: left;">保証しないこと</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">INV-10</td>
+<td style="text-align: left;">インメモリのストアで、2 つの注文が同じ在庫を同時に引き当てても、成功は 1 件。外すとテストが落ちる</td>
+<td style="text-align: left;">永続化ストア（DB）。複数のプロセス。3 つ以上の同時の注文（ScalaCheck の範囲外）</td>
+</tr>
+<tr>
+<td style="text-align: left;">INV-14</td>
+<td style="text-align: left;">commandId の記録で、再送を二重に処理しない。TLA+ は 2 受注・上限 1〜2 回</td>
+<td style="text-align: left;">再送の間に別のコマンドが入る全順序（TLA+ のモデルの範囲だけ）</td>
+</tr>
+<tr>
+<td style="text-align: left;">INV-13</td>
+<td style="text-align: left;">ランダムなコマンド列で、復元が <code>replay</code> と一致する</td>
+<td style="text-align: left;">イベントの形式の変更（スキーマの進化）</td>
+</tr>
+<tr>
+<td style="text-align: left;">モデルと実装</td>
+<td style="text-align: left;">反例は、実装の追記・再送の設計に反映された</td>
+<td style="text-align: left;">TLA+ から Decider への変換は<strong>人が行う</strong>。写し間違いはこの検査の外</td>
+</tr>
+</tbody>
+</table>
+<p><strong>このモデルが成り立たない場面</strong>：このストアは、メモリの上の <code>Ref.modify</code> で、検査と書き込みを割り込みなしで行います。実際の DB では、これを<strong>トランザクションや条件つき書き込み</strong>で実現します。同じ検査を、同じ仕様テスト（<code>EventStoreSpec</code>）で流して確かめる必要があります。</p>
+<h2 id="_10">練習問題<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
+<ol>
+<li><code>CommandHandler</code> の <code>maxRetries</code> を 0 にして、「同時に引き当てる」テストを実行すると、負けたほうのエラーは何になるでしょう。予想してから実行してください（確かめたら元に戻します）</li>
+<li>前の節で、<code>IdempotencySpec</code> が、ストアの重複検査を外した変更を見逃しました。この見逃しは、問題でしょうか。ハンドラの検査と、ストアの検査を、両方残す理由を考えてください</li>
+<li><code>Resend_Loose</code> の <code>MaxChanges</code> を 3 にすると、反例の長さは変わるでしょうか。予想してから実行してください</li>
+</ol>
+<details>
+<summary>ヒント</summary>
+
+1. 筆者は測っていません。再試行の上限を超えたときの扱いは、`CommandHandler` の `retrying` の `go(left - 1)` の条件から読めます
+2. 見逃しは、2 つの層が重なっているために起きています。ハンドラの検査は、`processed` と `append` の間に、別のリクエストが同じ commandId で割り込むときの守りには足りません（確認してから書くまでに間がある）。ストアの検査は、その間を埋めます。筆者は、この割り込みを再現するテストを書いていません
+3. 筆者は測っていません。反例の長さは、変更が上限に達するまでに必要な送信の数と関係しているはずです
+
+</details>
+
+<h2 id="_11">まとめ<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
+<ul>
+<li>第 8 章の <code>atomic</code> という前提を、<strong>期待バージョンを検査する追記</strong>で守りました。外すとテストが落ちます</li>
+<li>排他がないストアでは、二重引当が実装の層でも起きます（第 8 章の S-01 の再現）</li>
+<li>再送は、いまは <code>domain</code> の守りで防がれていますが、上限を緩めると守りが外れます。commandId の記録は、その保険です</li>
+<li>ハンドラとストアの検査は、別々のテストが守っています。片方のテストだけでは、もう片方の変更を見逃します</li>
+<li>保証は、インメモリのストアの範囲です</li>
+</ul>
+<p>次の第 10 章では、ここまでの結果を、検証報告書に書きます。「何が保証されないか」を、どう書くかが主題です。</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/k2works" target="_blank" rel="noopener" title="GitHub Repository/getting-started-formal-methods" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "toc.integrate", "search.suggest", "search.highlight"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
+      
+        <script src="../../../assets/js/extra.js"></script>
+      
+        <script src="../../../assets/js/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

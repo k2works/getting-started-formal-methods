@@ -2234,6 +2234,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../article/bouquet-formal-methods/outline/" class="md-nav__link">
         
   
@@ -2466,6 +2578,62 @@
     
   
     Bolt D 終了報告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/bolt_e_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt E 計画
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/bolt_e_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt E 終了報告
   
 
     
@@ -5147,7 +5315,7 @@
 <tr>
 <td style="text-align: left;">ScalaTest・ScalaCheck</td>
 <td style="text-align: left;">3.2.19・scalatestplus 3.2.14.0</td>
-<td style="text-align: left;">例示テスト・性質テスト・並行テスト（domain-test 95 件、application 34 件）</td>
+<td style="text-align: left;">例示テスト・性質テスト・並行テスト（domain-test 96 件、application 35 件）</td>
 </tr>
 <tr>
 <td style="text-align: left;">TLC</td>
@@ -5167,6 +5335,7 @@
 </tbody>
 </table>
 <h2 id="2">2. 結果の一覧<a class="headerlink" href="#2" title="Permanent link">&para;</a></h2>
+<!-- article:begin results-table -->
 <table>
 <thead>
 <tr>
@@ -5184,7 +5353,7 @@
 <td style="text-align: left;"><code>Lot</code> の型の不変条件。<code>evolve</code> は全域関数</td>
 <td style="text-align: left;">Stainless、ScalaCheck</td>
 <td style="text-align: left;">証明済</td>
-<td style="text-align: left;">Stainless Valid。仮実装で INVALID を確認</td>
+<td style="text-align: left;">Stainless Valid。仮実装で INVALID を確認。入荷日 ≦ 期限の条件は、Stainless が見ないので <code>AllocateSpec</code> のテストで確かめる（条件を消すと 1 件失敗する）</td>
 <td style="text-align: left;">数量の上限は設けない。ScalaCheck は数量 1〜20 など限られた範囲</td>
 </tr>
 <tr>
@@ -5317,6 +5486,8 @@
 </tr>
 </tbody>
 </table>
+<!-- article:end results-table -->
+
 <h2 id="3">3. 保証されることと、されないこと<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
 <p><strong>保証されること</strong></p>
 <ul>
@@ -5325,6 +5496,7 @@
 <li>楽観的排他により、同じバージョンの在庫を読んだ 2 つの判断のうち、片方だけが追記できる（インメモリ、2 並行の例示）</li>
 </ul>
 <p><strong>保証されないこと</strong></p>
+<!-- article:begin not-guaranteed -->
 <ul>
 <li>モデルの範囲より大きい構成（単品 2 種以上、受注 4 件以上）での振る舞い</li>
 <li>殻（<code>application</code>）の性質は、例示・性質・並行テストのみ。Stainless では証明していない。テストが調べた入力の範囲を超えると保証は無い</li>
@@ -5332,7 +5504,10 @@
 <li>要件定義の未確定事項 3・5・9 を現状維持にした前提（キャンセルなし、在庫不足は受け付けない、入荷は 1 回）。変えると L-01 などが成り立たなくなる（ADR 0007）</li>
 <li>要件定義そのものの正しさ。モデルは要件を写したもので、要件が間違っていれば検証も間違った仕様を守る</li>
 </ul>
+<!-- article:end not-guaranteed -->
+
 <h2 id="4">4. 反例の一覧<a class="headerlink" href="#4" title="Permanent link">&para;</a></h2>
+<!-- article:begin counterexamples -->
 <table>
 <thead>
 <tr>
@@ -5395,6 +5570,8 @@
 </tr>
 </tbody>
 </table>
+<!-- article:end counterexamples -->
+
 <h2 id="5">5. 未確定事項への決定<a class="headerlink" href="#5" title="Permanent link">&para;</a></h2>
 <table>
 <thead>

@@ -2327,6 +2327,118 @@
   
   
     <li class="md-nav__item">
+      <a href="chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="outline/" class="md-nav__link">
         
   
@@ -2559,6 +2671,62 @@
     
   
     Bolt D 終了報告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bolt_e_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt E 計画
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bolt_e_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt E 終了報告
   
 
     
@@ -5222,7 +5390,7 @@
 
 <h1 id="_1">花束問題で学ぶ形式手法プログラミング<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>花束 WEB ショップの受注・在庫・発注・出荷を題材に、形式手法を手で動かして学ぶ連載です。Scala 3 と Stainless による証明、ScalaCheck の性質テスト、TLA+（TLC）と SPIN による設計の検証を使い分け、<strong>何が保証され、何が保証されないか</strong>を要求 ID ごとに言えるようになることを目指します。</p>
-<p>状態：執筆中（序と第 1〜3 章を公開）。計画は <a href="outline/">outline</a> にあります。</p>
+<p>状態：執筆中（序・第 1〜10 章・付録 A・B を執筆済み。第 9 章以降は承認待ちで、全体レビューは未実施）。計画は <a href="outline/">outline</a> にあります。</p>
 <h2 id="_2">読み方<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li>読者は、Scala の基本構文と sbt が読める人です。形式手法の知識は要りません</li>
@@ -5285,9 +5453,24 @@
 <td style="text-align: left;">公開</td>
 </tr>
 <tr>
-<td style="text-align: left;">第 9〜10 章・付録 A・B</td>
-<td style="text-align: left;"><a href="outline/">outline</a> を参照</td>
-<td style="text-align: left;">執筆予定</td>
+<td style="text-align: left;"><a href="chapter-09/">第 9 章 Event Sourcing と楽観的排他</a></td>
+<td style="text-align: left;">「atomic」という前提を実装で守る。同時の引当・再送（INV-10・13・14）</td>
+<td style="text-align: left;">Bolt E 承認待ち</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="chapter-10/">第 10 章 検証報告書を書く</a></td>
+<td style="text-align: left;">何を保証し、何を保証しないか。書き漏らしを検査で見つける</td>
+<td style="text-align: left;">Bolt E 承認待ち</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="appendix-a/">付録 A 環境構築の落とし穴</a></td>
+<td style="text-align: left;">再現した症状と、筆者の環境で起きたこと</td>
+<td style="text-align: left;">Bolt E 承認待ち</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="appendix-b/">付録 B AI-DLC の記録</a></td>
+<td style="text-align: left;">Bolt ごとの計画・報告・承認ゲート・ADR への案内</td>
+<td style="text-align: left;">Bolt E 承認待ち</td>
 </tr>
 </tbody>
 </table>

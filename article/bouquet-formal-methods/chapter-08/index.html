@@ -16,7 +16,7 @@
         <link rel="prev" href="../chapter-07/">
       
       
-        <link rel="next" href="../outline/">
+        <link rel="next" href="../chapter-09/">
       
       
         
@@ -2385,10 +2385,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#2-redc-06" class="md-nav__link">
+  <a href="#2-reds-01" class="md-nav__link">
     <span class="md-ellipsis">
       
-        2. 排他なしで調べる（Red、C-06）
+        2. 排他なしで調べる（Red、S-01）
       
     </span>
   </a>
@@ -2396,10 +2396,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#3-redc-07" class="md-nav__link">
+  <a href="#3-reds-02" class="md-nav__link">
     <span class="md-ellipsis">
       
-        3. 出荷を足すと、別の約束が破られる（Red、C-07）
+        3. 出荷を足すと、別の約束が破られる（Red、S-02）
       
     </span>
   </a>
@@ -2429,10 +2429,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#6-redc-08" class="md-nav__link">
+  <a href="#6-reds-03" class="md-nav__link">
     <span class="md-ellipsis">
       
-        6. ロックを逆順に取る（Red、C-08）
+        6. ロックを逆順に取る（Red、S-03）
       
     </span>
   </a>
@@ -2492,6 +2492,118 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -2736,6 +2848,62 @@
     
   
     Bolt D 終了報告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_e_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt E 計画
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_e_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt E 終了報告
   
 
     
@@ -5429,6 +5597,9 @@
 </tbody>
 </table>
 <p>前提：第 6 章を読んでいること。Promela を読んだことがなくても読めるように書きます。</p>
+<blockquote>
+<p>この章の反例には、<code>S-01</code>〜<code>S-03</code> の番号を付けます。第 6・7 章の <code>C-01</code>〜<code>C-05</code> は TLC の反例です。検証報告書の <code>C-06</code>・<code>C-07</code> は、第 9 章の実装の反例です。</p>
+</blockquote>
 <h2 id="_2">準備<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p><code>spin</code> をインストールして（Ubuntu なら <code>apt-get install spin</code>）、付属のスクリプトを実行します。構成ごとに、期待どおりの結果（通る・反例が出る）かを照合します。</p>
 <div class="highlight"><pre><span></span><code>apps/bouquet/verification/run-spin.sh
@@ -5570,7 +5741,7 @@
 <span class="w">  </span><span class="n">conserved</span><span class="p">()</span>
 <span class="p">}</span>
 </code></pre></div>
-<h3 id="2-redc-06">2. 排他なしで調べる（Red、C-06）<a class="headerlink" href="#2-redc-06" title="Permanent link">&para;</a></h3>
+<h3 id="2-reds-01">2. 排他なしで調べる（Red、S-01）<a class="headerlink" href="#2-reds-01" title="Permanent link">&para;</a></h3>
 <p><code>MODE=0</code>（排他なし）で実行します。</p>
 <div class="highlight"><pre><span></span><code>$ spin -DMODE=0 -run Reserve.pml
 （SPIN の出力から、検証器の設定の表を省いた）
@@ -5597,7 +5768,7 @@ spin: trail ends after 50 steps
 <li><code>ChangeA</code> が、<strong>さっき読んだ古い値</strong>で <code>avail</code> を書き戻します（手順 50）。<code>PlaceB</code> が引き当てたロット 1 の分が、残りに戻ってしまいます</li>
 </ol>
 <p>ロット 1 は、残りにも、<code>PlaceB</code> の引当にも載ります。数量が合わなくなります（INV-10）。「読んでから書くまでの間に、別の処理が書いた」ことが、見落とされました。</p>
-<h3 id="3-redc-07">3. 出荷を足すと、別の約束が破られる（Red、C-07）<a class="headerlink" href="#3-redc-07" title="Permanent link">&para;</a></h3>
+<h3 id="3-reds-02">3. 出荷を足すと、別の約束が破られる（Red、S-02）<a class="headerlink" href="#3-reds-02" title="Permanent link">&para;</a></h3>
 <p><code>ShipA</code>（出荷）を足して（<code>-DSHIP</code>）、同じく排他なしで実行します。</p>
 <div class="highlight"><pre><span></span><code>$ spin -DSHIP -DMODE=0 -run Reserve.pml
 （SPIN の出力から、検証器の設定の表を省いた）
@@ -5633,7 +5804,7 @@ spin: trail ends after 39 steps
 </blockquote>
 <h3 id="5">5. ロットにロックをかける<a class="headerlink" href="#5" title="Permanent link">&para;</a></h3>
 <p><code>MODE=2</code> は、ロットのロックを、<strong>同じ順序</strong>（ロット 0 → 1）で取ります。結果は、表の <code>ロック順序そろえる</code> の行です。<strong>通ります</strong>（出荷つきも）。</p>
-<h3 id="6-redc-08">6. ロックを逆順に取る（Red、C-08）<a class="headerlink" href="#6-redc-08" title="Permanent link">&para;</a></h3>
+<h3 id="6-reds-03">6. ロックを逆順に取る（Red、S-03）<a class="headerlink" href="#6-reds-03" title="Permanent link">&para;</a></h3>
 <p><code>MODE=3</code> は、<code>ChangeA</code> だけが、ロットを<strong>逆順</strong>（1 → 0）で取ります。</p>
 <div class="highlight"><pre><span></span><code>$ spin -DMODE=3 -run Reserve.pml
 （SPIN の出力から、検証器の設定の表を省いた）
@@ -5677,11 +5848,11 @@ OK   出荷つきロック逆順  期待=fail 実際=fail  84 states, stored
 <tbody>
 <tr>
 <td style="text-align: left;">1</td>
-<td style="text-align: left;">INV-10 が破られる。読んでから書くまでの間に、別の処理が書く（C-06）</td>
+<td style="text-align: left;">INV-10 が破られる。読んでから書くまでの間に、別の処理が書く（S-01）</td>
 </tr>
 <tr>
 <td style="text-align: left;">2</td>
-<td style="text-align: left;">INV-08 も破られる。確かめたあとに出荷される（C-07）</td>
+<td style="text-align: left;">INV-08 も破られる。確かめたあとに出荷される（S-02）</td>
 </tr>
 <tr>
 <td style="text-align: left;">3</td>
@@ -5689,7 +5860,7 @@ OK   出荷つきロック逆順  期待=fail 実際=fail  84 states, stored
 </tr>
 <tr>
 <td style="text-align: left;">4</td>
-<td style="text-align: left;">順序をそろえたロックは通る。逆順を混ぜると行き詰まる（C-08）</td>
+<td style="text-align: left;">順序をそろえたロックは通る。逆順を混ぜると行き詰まる（S-03）</td>
 </tr>
 <tr>
 <td style="text-align: left;">5</td>
