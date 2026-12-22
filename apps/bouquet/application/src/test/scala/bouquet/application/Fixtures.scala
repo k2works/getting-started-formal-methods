@@ -61,6 +61,7 @@ object Fixtures:
     def append(commandId: CommandId, appends: List[Append]): IO[Either[AppendError, Unit]] =
       inner.append(commandId, appends)
 
+  // article:begin naive-store
   /** 排他の無い仮実装（期待バージョンを見ずに、そのまま追記する）。排他が無いと二重引当が起きることを示す。 */
   final class NaiveStore(ref: Ref[IO, Map[StreamId, Vector[StoredEvent]]]) extends EventStore:
     def load(stream: StreamId): IO[(Int, List[StoredEvent])]                               =
@@ -71,6 +72,7 @@ object Fixtures:
     )
       .as(Right(()))
 
+  // article:end naive-store
   object NaiveStore:
     def create: IO[NaiveStore] = Ref.of[IO, Map[StreamId, Vector[StoredEvent]]](Map.empty).map(new NaiveStore(_))
 

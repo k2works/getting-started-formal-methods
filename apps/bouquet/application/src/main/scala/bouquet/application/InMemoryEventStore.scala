@@ -21,6 +21,7 @@ object InMemoryEventStore:
 
   def create: IO[EventStore] = Ref.of[IO, State](empty).map(new InMemoryEventStore(_))
 
+  // article:begin append-step
   /** 純粋な 1 手：状態と結果を返す。 */
   def step(commandId: CommandId, appends: List[Append])(s: State): (State, Either[AppendError, Unit]) =
     if s.commands.contains(commandId) then (s, Left(AppendError.DuplicateCommand(commandId)))
@@ -36,3 +37,4 @@ object InMemoryEventStore:
             m.updated(a.stream, m.getOrElse(a.stream, Vector.empty) ++ a.events)
           }
           (State(streams, s.commands + commandId), Right(()))
+  // article:end append-step

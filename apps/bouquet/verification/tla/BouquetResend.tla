@@ -35,6 +35,7 @@ Init ==
   /\ ledger = {}
   /\ sent = {}
 
+\* article:begin deliver
 \* コマンドが届いたときの処理。効果が起きる（受け付けられる）のは、domain の判断が通るとき
 Deliver(c) ==
   LET o == c[1] IN
@@ -51,6 +52,7 @@ Deliver(c) ==
                  /\ ledger' = ledger \cup {c}
                  /\ UNCHANGED st
             ELSE UNCHANGED <<st, changes, applied, ledger>>   \* 拒否：何も起きない
+\* article:end deliver
 
 Send(c) == /\ c \notin sent /\ sent' = sent \cup {c} /\ Deliver(c)
 Resend(c) == /\ c \in sent /\ UNCHANGED sent /\ Deliver(c)
@@ -59,7 +61,9 @@ Next == \E c \in Cmds : Send(c) \/ Resend(c)
 
 Spec == Init /\ [][Next]_vars
 
+\* article:begin applied-once
 \* INV-14：どのコマンドの効果も、起きるのは高々 1 回
 AppliedAtMostOnce == \A c \in Cmds : applied[c] <= 1
+\* article:end applied-once
 
 ====

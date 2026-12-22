@@ -155,6 +155,7 @@ final class CommandHandler(
   // ---- 内部 ----
 
   /** 処理済なら Duplicate。競合のときだけ、上限まで最初から読み直して再試行する。 */
+  // article:begin retrying
   private def retrying(commandId: CommandId)(attempt: => IO[Result]): IO[Result] =
     def go(left: Int): IO[Result] =
       // 処理済の commandId は判断し直さない（INV-14）。追記の側でも検査しているので、すれ違っても二重にはならない
@@ -166,6 +167,7 @@ final class CommandHandler(
       }
     go(maxRetries)
 
+  // article:end retrying
   private def run(commandId: CommandId, plan: Either[AppError, List[Append]]): IO[Result] = plan match
     case Left(error)    => IO.pure(Left(error))
     case Right(appends) => store.append(commandId, appends).map {

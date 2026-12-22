@@ -49,6 +49,7 @@ class ReadModelSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
 
   private def stockEvents(store: EventStore): List[StoredEvent] = store.load(StreamId.stock(item)).unsafeRunSync()._2
 
+  // article:begin replay-property
   test("INV-13: ストアのイベントから復元した状態は、domain の replay と一致する（受注・在庫）") {
     forAll(sequences) { seq =>
       val store  = freshStore
@@ -65,6 +66,7 @@ class ReadModelSpec extends AnyFunSuite with ScalaCheckPropertyChecks:
     }
   }
 
+  // article:end replay-property
   test("INV-13: 途中で分けて 2 回に畳み込んでも、同じ状態になる") {
     forAll(sequences, Gen.choose(0, 12)) { (seq, cut) =>
       val store  = freshStore
