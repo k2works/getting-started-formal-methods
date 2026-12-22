@@ -43,6 +43,7 @@ class CommandHandlerSpec extends AnyFunSuite:
     assert(reservedTotal(store) == BigInt(2))
   }
 
+  // article:begin race-exclusive
   test("INV-10: 同じ在庫を同時に引き当てる 2 つの受注は、片方だけが成功する（楽観的排他）") {
     val inner   = freshStore
     val latch   = CountDownLatch[IO](2).unsafeRunSync()
@@ -62,6 +63,8 @@ class CommandHandlerSpec extends AnyFunSuite:
     assert(allocationEvents(inner) == 1)
   }
 
+  // article:end race-exclusive
+  // article:begin race-naive
   test("排他が無いと二重引当が起きる（SPIN の MODE=0 の反例の再現。変異テスト）") {
     val inner   = NaiveStore.create.unsafeRunSync()
     val latch   = CountDownLatch[IO](2).unsafeRunSync()
@@ -76,6 +79,7 @@ class CommandHandlerSpec extends AnyFunSuite:
     assert(allocationEvents(inner) == 2)  // 在庫 5 に対して 5 の引当が 2 つ決まった（二重引当）
   }
 
+  // article:end race-naive
   test("競合が続くと、3 回再試行したあと Conflict を返す") {
     val handler = newHandler(AlwaysConflictStore)
     val r       = handler.receiveLot(CommandId("c1"), lot(1, 5)).unsafeRunSync()

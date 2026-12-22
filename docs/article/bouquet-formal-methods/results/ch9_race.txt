@@ -1,0 +1,7 @@
+$ sbt "application/testOnly bouquet.application.CommandHandlerSpec -- -z INV-10 -z 排他が無い"
+（sbt の出力から、テストの結果の行だけを残した）
+CommandHandlerSpec:
+- INV-10: 同じ在庫を同時に引き当てる 2 つの受注は、片方だけが成功する（楽観的排他）
+- 排他が無いと二重引当が起きる（SPIN の MODE=0 の反例の再現。変異テスト）
+Tests: succeeded 2, failed 0, canceled 0, ignored 0, pending 0
+All tests passed.

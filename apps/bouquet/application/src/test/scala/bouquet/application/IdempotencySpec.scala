@@ -28,6 +28,7 @@ class IdempotencySpec extends AnyFunSuite with ScalaCheckPropertyChecks:
     (List(StreamId.stock(item)) ++ (1 to 3).map(i => StreamId.order(OrderId(BigInt(i)))))
       .map(s => s -> store.load(s).unsafeRunSync()._2).toMap
 
+  // article:begin idempotency-property
   test("INV-14: 各コマンドを何度再送しても、イベント列は 1 回ずつ送った場合と同じ。再送は Duplicate か、最初と同じ拒否") {
     forAll(Gen.choose(0, 12).flatMap(n => Gen.listOfN(n, commands)), Gen.choose(1, 3)) { (seq, resends) =>
       val once  = freshStore
@@ -49,3 +50,4 @@ class IdempotencySpec extends AnyFunSuite with ScalaCheckPropertyChecks:
       assert(snapshot(many) == snapshot(once))
     }
   }
+  // article:end idempotency-property

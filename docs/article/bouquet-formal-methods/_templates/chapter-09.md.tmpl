@@ -1,0 +1,251 @@
+# 第 9 章 Event Sourcing と楽観的排他：「atomic」という前提を実装で守る
+
+第 8 章の SPIN は、「届け日変更や新規受注を、**割り込みなしの 1 回の判断**として行えば、二重引当は起きない」ことを示しました（`atomic` の構成）。ただし、これは**前提**です。実装がそれを守っていなければ、意味がありません。
+
+この章では、前提を実装で守る方法を見ます。
+
+- **イベントストア**と、複数のストリームの**期待バージョンを検査する追記**（楽観的排他、ADR 0009）
+- **commandId の記録**による、再送の冪等性（INV-14）
+
+## この章の地図
+
+```plantuml
+@startuml
+title 同じ在庫を同時に引き当てる 2 つの注文（楽観的排他）
+
+participant "注文 1" as A
+participant "注文 2" as B
+database "在庫のストリーム" as S
+
+A -> S : 読む（バージョン 1）
+B -> S : 読む（バージョン 1）
+A -> S : 追記（期待バージョン 1）
+S --> A : 成功（バージョン 2 になる）
+B -> S : 追記（期待バージョン 1）
+S --> B : 競合（VersionConflict）。何も書かない
+B -> S : 読み直す（バージョン 2）。在庫が足りないので拒否
+@enduml
+```
+
+| 概念 | コード（`application`） |
+| :-- | :-- |
+| 判断の結果（イベント）を残す | `EventStore.append` |
+| 判断のもとにした状態が変わっていないかを確かめる | `Append` の期待バージョン（`expected`）と、`InMemoryEventStore.step` |
+| 競合したら読み直して判断し直す | `CommandHandler.retrying`（最大 3 回） |
+| 再送を二重に処理しない | commandId の記録（`processed`・`DuplicateCommand`） |
+| イベントから状態を復元する | `Projections`（INV-13） |
+
+> `application` は、`domain` の Decider を殻から呼ぶ層です。業務の規則は Decider にだけあり、この層は「読む → 判断 → 追記 → 競合なら再試行」だけを受け持ちます。**永続化ストア（DB）は扱いません**。ストアは、メモリの上の実装（`InMemoryEventStore`）です。
+
+前提：第 8 章を読んでいること。
+
+## 準備
+
+```bash
+cd apps/bouquet
+sbt "application/test"
+```
+
+`Tests: succeeded {{記録:application.succeeded}}, failed {{記録:application.failed}}` と出れば準備完了です。筆者の環境では、`domain` の検証を含め、`gulp bouquet:ci` 全体で約 2 分でした。
+
+> 並行のテストは、実行する環境のコア数に左右されることがあります。このプロジェクトの記録（`aidlc/spaces/default/knowledge/documents/bouquet/学びとガードレール.md`）には、2 コアの CI で、並行（購読）のテストが 20 分止まったことが書かれています（付録 A）。
+
+## 予想する
+
+答えはこの章の最後の「予想の答え合わせ」にあります。
+
+1. 在庫 5 に対して、5 個ずつの受注 2 件を**同時に**出します。期待バージョンの検査があるとき、成功するのは何件でしょう
+2. 検査がない（そのまま追記する）ストアでは、何件が成功するでしょう
+3. 負けたほうは、どんなエラーを受け取るでしょう
+4. 届け日変更が 1 回までのとき、同じコマンドを**再送**すると、二重に処理されるでしょうか
+5. 変更の上限を 2 回に緩めると、再送はどうなるでしょう。commandId を記録すると、どうなるでしょう
+
+## 考え方
+
+### 判断の結果をイベントとして残す
+
+Decider（第 3 章）は、状態とコマンドから、イベントの列を返します。Event Sourcing では、状態そのものではなく、**イベントを追記**して残します。状態は、イベント列を順に畳み込んで復元します（INV-13）。
+
+### 楽観的排他
+
+追記のときに、「判断のもとにした状態（ストリームのバージョン）が、いまも同じか」を確かめます。違えば、**何も書かずに競合を返し**、読み直して判断し直させます。ロックを取らないので「楽観的」です。第 8 章の `atomic`（途中に割り込ませない）と同じ効果を、割り込みを許したうえで**後から検出**して得ます。
+
+受注と在庫は別のストリームなので、1 回の判断で変わる複数のストリームの期待バージョンを、**まとめて 1 回の更新で検査**します（ADR 0009）。
+
+## プログラミング
+
+### 1. イベントストアの約束
+
+```scala
+{{コード:apps/bouquet/application/src/main/scala/bouquet/application/EventStore.scala#event-store}}
+```
+
+`append` は、複数のストリームを一度に受け取ります。1 つでも期待バージョンが違えば、何も書きません。
+
+### 2. 追記の 1 手
+
+```scala
+{{コード:apps/bouquet/application/src/main/scala/bouquet/application/InMemoryEventStore.scala#append-step}}
+```
+
+`step` は、状態を受け取り、新しい状態と結果を返す**純粋な関数**です。`InMemoryEventStore` は、これを `Ref.modify`（検査と書き込みを割り込みなしで行う）に渡します。第 8 章の「判断が原子的」を、ここで守っています。
+
+### 3. 競合したら読み直す
+
+```scala
+{{コード:apps/bouquet/application/src/main/scala/bouquet/application/CommandHandler.scala#retrying}}
+```
+
+処理済の commandId は、判断し直しません。競合は、最大 3 回まで読み直してやり直します。
+
+### 4. 同時に引き当てる（Green と Red）
+
+2 つの注文が、**同じバージョンの在庫を読んでから**追記に進むように、読み取りを待ち合わせる仕掛け（`GatedStore`）で再現します。まず、楽観的排他のあるストアです。
+
+```scala
+{{コード:apps/bouquet/application/src/test/scala/bouquet/application/CommandHandlerSpec.scala#race-exclusive}}
+```
+
+次に、期待バージョンを見ずに追記するだけの仮実装（`NaiveStore`）です。
+
+```scala
+{{コード:apps/bouquet/application/src/test/scala/bouquet/application/Fixtures.scala#naive-store}}
+```
+
+```scala
+{{コード:apps/bouquet/application/src/test/scala/bouquet/application/CommandHandlerSpec.scala#race-naive}}
+```
+
+2 つのテストの結果です。
+
+```text
+{{出力:docs/article/bouquet-formal-methods/results/ch9_race.txt}}
+```
+
+2 つめのテストは、「両方成功する（二重引当）」ことを**確かめる**テストです。第 8 章の S-01 を、実装の層で再現しています。
+
+実装側の検査を外すと、楽観的排他のテストが落ちるかも確かめました。`InMemoryEventStore` の、期待バージョンの検査の条件を `false` にして（変異）実行します。
+
+```text
+{{出力:docs/article/bouquet-formal-methods/results/ch9_mut_no_version_check.txt}}
+```
+
+成功が 2 件になり、テストが落ちました。検査は、このテストで守られています。
+
+### 5. 再送を TLA+ で調べる
+
+同じコマンドが、何度届いても、効果は高々 1 回でなければなりません（INV-14）。小さなモデル（`BouquetResend.tla`）で調べます。
+
+```tla
+{{コード:apps/bouquet/verification/tla/BouquetResend.tla#deliver}}
+```
+
+```tla
+{{コード:apps/bouquet/verification/tla/BouquetResend.tla#applied-once}}
+```
+
+`Idempotent` が真なら、処理済のコマンドの再送は何もしません。変更の上限（`MaxChanges`）は、`domain` の現在の値の 1 回と、緩めた 2 回の両方を調べます。
+
+まず、現在の上限（1 回）で、commandId の記録は**なし**（`Resend_Guarded`）。
+
+```text
+{{出力:docs/article/bouquet-formal-methods/results/ch9_resend_guarded.txt}}
+```
+
+**通りました。** 再送を記録していなくても、`domain` の守り（変更は 1 回まで、出荷は受注済のときだけ）が、結果として再送を防いでいます。
+
+次に、上限を 2 回に緩めて、記録は**なし**（`Resend_Loose`。検証報告書の C-07）。
+
+```text
+{{出力:docs/article/bouquet-formal-methods/results/ch9_resend_loose.txt}}
+```
+
+`AppliedAtMostOnce` が破られました。同じ「変更」コマンドを送って、再送すると、**効果が 2 回**起きます（`applied` が 2）。
+
+最後に、上限は 2 回のまま、commandId を記録する（`Resend_Idem`）。
+
+```text
+{{出力:docs/article/bouquet-formal-methods/results/ch9_resend_idem.txt}}
+```
+
+通りました。
+
+つまり、いまは `domain` の守りで再送が防げていますが、それは**上限が 1 回だから**です。上限を緩めると、守りが外れます。commandId の記録は、その保険です。
+
+### 6. commandId の記録を実装で守る
+
+`CommandHandler` は、判断の前に `processed` を確かめ（上の `retrying`）、ストアも、追記のときに、記録済の commandId を拒否します（`DuplicateCommand`）。
+
+```scala
+{{コード:apps/bouquet/application/src/test/scala/bouquet/application/EventStoreSpec.scala#store-duplicate}}
+```
+
+殻の側の性質テストは、次のとおりです。
+
+```scala
+{{コード:apps/bouquet/application/src/test/scala/bouquet/application/IdempotencySpec.scala#idempotency-property}}
+```
+
+ストアの重複の検査を外す変更（`if false && ...`）を入れて、どのテストが落ちるかを確かめました。
+
+```text
+{{出力:docs/article/bouquet-formal-methods/results/ch9_mut_no_dup_check.txt}}
+```
+
+**`IdempotencySpec` は落ちませんでした**。ハンドラが判断の前に `processed` を確かめるので、ストアの検査を外しても、再送はハンドラで止まります。落ちたのは、ストアを直接呼ぶ `EventStoreSpec` のテストだけです。2 つの層（ハンドラとストア）の検査を、それぞれのテストが守っています。
+
+### 7. イベントから状態を復元する（INV-13）
+
+```scala
+{{コード:apps/bouquet/application/src/test/scala/bouquet/application/ReadModelSpec.scala#replay-property}}
+```
+
+ストアに残ったイベントから `Projections` で復元した状態は、`domain` の `replay` と一致します。ScalaCheck で、ランダムなコマンド列について確かめています。
+
+### 予想の答え合わせ
+
+| 予想 | 答え |
+| :-- | :-- |
+| 1 | 1 件。もう 1 件は競合のあと、読み直して在庫不足で拒否される（前の節の 2 つめの出力。`results.count(_.isRight) == 1` のテストが通る） |
+| 2 | 2 件。両方成功して、在庫 5 に 5 の引当が 2 つ決まる（二重引当） |
+| 3 | 在庫不足の拒否（`StockRejected`）。競合のエラー（`Conflict`）は、再試行が 3 回続いたときだけ |
+| 4 | 二重にならない。`domain` の守りで防がれる（`Resend_Guarded` が通る） |
+| 5 | 上限を緩めて記録がなければ、効果が 2 回起きる（`Resend_Loose` が破られる）。commandId を記録すれば通る（`Resend_Idem`） |
+
+TLC の状態数は、第 6 章で測ったとおり、実行のたびに変わることがあります。この章の `Resend_Loose` は、筆者が 3 回実行して、生成した状態数が 41・39・51 でした。反例の長さを確かめた 2 回は、どちらも 3 つの状態でした。
+
+## 規則で言うと
+
+| 項目 | 保証すること | 保証しないこと |
+| :-- | :-- | :-- |
+| INV-10 | インメモリのストアで、2 つの注文が同じ在庫を同時に引き当てても、成功は 1 件。外すとテストが落ちる | 永続化ストア（DB）。複数のプロセス。3 つ以上の同時の注文（ScalaCheck の範囲外） |
+| INV-14 | commandId の記録で、再送を二重に処理しない。TLA+ は 2 受注・上限 1〜2 回 | 再送の間に別のコマンドが入る全順序（TLA+ のモデルの範囲だけ） |
+| INV-13 | ランダムなコマンド列で、復元が `replay` と一致する | イベントの形式の変更（スキーマの進化） |
+| モデルと実装 | 反例は、実装の追記・再送の設計に反映された | TLA+ から Decider への変換は**人が行う**。写し間違いはこの検査の外 |
+
+**このモデルが成り立たない場面**：このストアは、メモリの上の `Ref.modify` で、検査と書き込みを割り込みなしで行います。実際の DB では、これを**トランザクションや条件つき書き込み**で実現します。同じ検査を、同じ仕様テスト（`EventStoreSpec`）で流して確かめる必要があります。
+
+## 練習問題
+
+1. `CommandHandler` の `maxRetries` を 0 にして、「同時に引き当てる」テストを実行すると、負けたほうのエラーは何になるでしょう。予想してから実行してください（確かめたら元に戻します）
+2. 前の節で、`IdempotencySpec` が、ストアの重複検査を外した変更を見逃しました。この見逃しは、問題でしょうか。ハンドラの検査と、ストアの検査を、両方残す理由を考えてください
+3. `Resend_Loose` の `MaxChanges` を 3 にすると、反例の長さは変わるでしょうか。予想してから実行してください
+
+<details>
+<summary>ヒント</summary>
+
+1. 筆者は測っていません。再試行の上限を超えたときの扱いは、`CommandHandler` の `retrying` の `go(left - 1)` の条件から読めます
+2. 見逃しは、2 つの層が重なっているために起きています。ハンドラの検査は、`processed` と `append` の間に、別のリクエストが同じ commandId で割り込むときの守りには足りません（確認してから書くまでに間がある）。ストアの検査は、その間を埋めます。筆者は、この割り込みを再現するテストを書いていません
+3. 筆者は測っていません。反例の長さは、変更が上限に達するまでに必要な送信の数と関係しているはずです
+
+</details>
+
+## まとめ
+
+- 第 8 章の `atomic` という前提を、**期待バージョンを検査する追記**で守りました。外すとテストが落ちます
+- 排他がないストアでは、二重引当が実装の層でも起きます（第 8 章の S-01 の再現）
+- 再送は、いまは `domain` の守りで防がれていますが、上限を緩めると守りが外れます。commandId の記録は、その保険です
+- ハンドラとストアの検査は、別々のテストが守っています。片方のテストだけでは、もう片方の変更を見逃します
+- 保証は、インメモリのストアの範囲です
+
+次の第 10 章では、ここまでの結果を、検証報告書に書きます。「何が保証されないか」を、どう書くかが主題です。

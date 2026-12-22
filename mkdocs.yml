@@ -113,6 +113,10 @@ nav:
           - 第 6 章 TLA+ で届け日変更を調べる: article/bouquet-formal-methods/chapter-06.md
           - 第 7 章 「いつかは起きる」を調べる: article/bouquet-formal-methods/chapter-07.md
           - 第 8 章 SPIN で競合を調べる: article/bouquet-formal-methods/chapter-08.md
+          - 第 9 章 Event Sourcing と楽観的排他: article/bouquet-formal-methods/chapter-09.md
+          - 第 10 章 検証報告書を書く: article/bouquet-formal-methods/chapter-10.md
+          - 付録 A 環境構築の落とし穴: article/bouquet-formal-methods/appendix-a.md
+          - 付録 B AI-DLC の記録: article/bouquet-formal-methods/appendix-b.md
           - 計画（outline）: article/bouquet-formal-methods/outline.md
           - Bolt A 計画: article/bouquet-formal-methods/bolt_a_plan.md
           - Bolt A 終了報告: article/bouquet-formal-methods/bolt_a_report.md
@@ -122,6 +126,8 @@ nav:
           - Bolt C 終了報告: article/bouquet-formal-methods/bolt_c_report.md
           - Bolt D 計画: article/bouquet-formal-methods/bolt_d_plan.md
           - Bolt D 終了報告: article/bouquet-formal-methods/bolt_d_report.md
+          - Bolt E 計画: article/bouquet-formal-methods/bolt_e_plan.md
+          - Bolt E 終了報告: article/bouquet-formal-methods/bolt_e_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md

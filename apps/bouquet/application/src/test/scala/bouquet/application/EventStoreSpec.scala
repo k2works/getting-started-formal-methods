@@ -50,6 +50,7 @@ class EventStoreSpec extends AnyFunSuite:
     assert(store.load(a).unsafeRunSync()._1 == 0)
   }
 
+  // article:begin store-duplicate
   test("INV-14: 同じ commandId の再送は DuplicateCommand で、何も書かれない") {
     val store = newStore
     store.append(CommandId("c1"), List(Append(a, 0, List(ev(1))))).unsafeRunSync()
@@ -58,6 +59,7 @@ class EventStoreSpec extends AnyFunSuite:
     assert(store.load(a).unsafeRunSync() == (1, List(ev(1))))
   }
 
+  // article:end store-duplicate
   test("INV-14: 処理済の commandId は processed で分かる（判断の前に確認するため）") {
     val store = newStore
     assert(!store.processed(CommandId("c1")).unsafeRunSync())

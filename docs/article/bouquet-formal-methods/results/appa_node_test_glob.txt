@@ -1,0 +1,4 @@
+$ node --test ops/scripts/article/*.test.js
+# tests 29
+# pass 29
+# fail 0

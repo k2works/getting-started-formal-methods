@@ -1,0 +1,5 @@
+$ LANG=C LC_ALL=C java -cp tla2tools.jar tlc2.TLC -deadlock -config Resend_Loose.cfg BouquetResend | grep "st ="
+/\ st = (o1 :> "???" @@ o2 :> "???")
+
+$ LANG=C.UTF-8 LC_ALL=C.UTF-8 java -Dstdout.encoding=UTF-8 -cp tla2tools.jar ... | grep "st ="
+/\ st = (o1 :> "受注済" @@ o2 :> "受注済")

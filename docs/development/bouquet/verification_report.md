@@ -21,16 +21,17 @@ sources:
 | ツール | バージョン | 何を確かめたか |
 | :--- | :--- | :--- |
 | Stainless | 0.11.5（nativez3、z3 4.8.12）。Scala は LARA 版 3.11.0-RC1 nightly（ADR 0001） | `domain` の純粋な関数の事後条件・補題（検証条件 428 件、無効 0、不明 0） |
-| ScalaTest・ScalaCheck | 3.2.19・scalatestplus 3.2.14.0 | 例示テスト・性質テスト・並行テスト（domain-test 95 件、application 34 件） |
+| ScalaTest・ScalaCheck | 3.2.19・scalatestplus 3.2.14.0 | 例示テスト・性質テスト・並行テスト（domain-test 96 件、application 35 件） |
 | TLC | 2026.12.16.022133 | `Bouquet.tla`・`BouquetResend.tla`（受注・発注・届け日変更・再送） |
 | SPIN | 6.5.2 | `Reserve.pml`（二重引当・デッドロック） |
 | cats-effect・fs2 | 3.6.0・3.11.0 | `application`（Event Store、Read Model、並行） |
 
 ## 2. 結果の一覧
 
+<!-- article:begin results-table -->
 | 要求 ID | 対象・前提 | 手段 | 結果 | 証跡・反例 | 保証されないこと（未検証範囲） |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| INV-01 ロットの数量が負にならない | `Lot` の型の不変条件。`evolve` は全域関数 | Stainless、ScalaCheck | 証明済 | Stainless Valid。仮実装で INVALID を確認 | 数量の上限は設けない。ScalaCheck は数量 1〜20 など限られた範囲 |
+| INV-01 ロットの数量が負にならない | `Lot` の型の不変条件。`evolve` は全域関数 | Stainless、ScalaCheck | 証明済 | Stainless Valid。仮実装で INVALID を確認。入荷日 ≦ 期限の条件は、Stainless が見ないので `AllocateSpec` のテストで確かめる（条件を消すと 1 件失敗する） | 数量の上限は設けない。ScalaCheck は数量 1〜20 など限られた範囲 |
 | INV-02 出荷日は届け日の前日 | 日数モデル（BigInt の日数）。休業日の前倒しなし（A-1） | Stainless、ScalaCheck | 証明済 | Stainless Valid。LocalDate との対応は 1900〜2200 年で性質テスト | 暦との一致は証明していない。休業日は扱わない |
 | INV-03 1 受注 1 届け先 1 商品、数量は正 | 型（`Order`・`Quantity`） | 型、Stainless、ScalaCheck | 証明済 | Valid、性質テスト緑 | 商品・届け先の実在は検査しない（A-12） |
 | INV-04 発注数量は購入単位の倍数 | 購入単位は発注時点の値（ADR 0005） | 型、Stainless、ScalaCheck | 証明済 | Valid。変異で 4 件落ちた | 分割入荷・数量違いは扱わない（未確定事項 9 は現状維持） |
@@ -47,6 +48,7 @@ sources:
 | INV-15 デッドロックしない | ロットを昇順に取る | SPIN | 保証 | 昇順は通る、逆順（MODE=3）は invalid end state | 2 ロット・3 プロセス。ロック以外の待ちは対象外 |
 | L-01 受注済はいずれ出荷済 | 弱公平（Tick・Ship）、出荷日の当日に出荷、変更回数に上限（A-33・A-35） | TLC | 前提のもとで保証 | 反例 C-03・C-04・C-05 で、前提がなぜ要るかを確認 | 時間は離散日。単品 1 種。出荷日を過ぎた受注の扱いは未モデル |
 | L-02 発注済はいずれ入荷済 | 弱公平（Arrive）、入荷は入荷予定日以降いつでも（A-34） | TLC | 前提のもとで保証 | 反例 C-03 | 入荷が遅れる上限（期限）は未モデル |
+<!-- article:end results-table -->
 
 ## 3. 保証されることと、されないこと
 
@@ -58,14 +60,17 @@ sources:
 
 **保証されないこと**
 
+<!-- article:begin not-guaranteed -->
 - モデルの範囲より大きい構成（単品 2 種以上、受注 4 件以上）での振る舞い
 - 殻（`application`）の性質は、例示・性質・並行テストのみ。Stainless では証明していない。テストが調べた入力の範囲を超えると保証は無い
 - 永続化（DB）、ネットワーク、複数プロセス間の競合。Bolt 7 の Event Store はインメモリ
 - 要件定義の未確定事項 3・5・9 を現状維持にした前提（キャンセルなし、在庫不足は受け付けない、入荷は 1 回）。変えると L-01 などが成り立たなくなる（ADR 0007）
 - 要件定義そのものの正しさ。モデルは要件を写したもので、要件が間違っていれば検証も間違った仕様を守る
+<!-- article:end not-guaranteed -->
 
 ## 4. 反例の一覧
 
+<!-- article:begin counterexamples -->
 | 反例 | 構成 | 破れた性質 | どの前提が足りなかったか | どう直したか |
 | :--- | :--- | :--- | :--- | :--- |
 | C-01 | `Bouquet_NoStateCheck` | INV-08 | 届け日変更が受注済かを見ていない | `ChangeDate` の事前条件に受注済を足す |
@@ -75,6 +80,7 @@ sources:
 | C-05 | `Bouquet_L_Unlimited` | L-01・L-02 | **届け日変更の回数の上限**（設計の漏れ） | 上限を持つ（A-35。要件定義に追記を依頼する） |
 | C-06 | 実装の `NaiveStore` | INV-10 | 期待バージョンの検査（楽観的排他） | `InMemoryEventStore` が複数ストリームをまとめて検査する（ADR 0009） |
 | C-07 | `Resend_Loose` | INV-14 | commandId の記録（変更上限を緩めたとき） | 処理済の commandId を記録し、再送を判断し直さない |
+<!-- article:end counterexamples -->
 
 ## 5. 未確定事項への決定
 

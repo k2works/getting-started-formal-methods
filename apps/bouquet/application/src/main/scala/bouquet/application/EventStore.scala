@@ -3,6 +3,7 @@ package bouquet.application
 import cats.effect.IO
 
 /** イベントストア。ADR 0009：複数ストリームの期待バージョンをまとめて検査して追記する。 */
+// article:begin event-store
 trait EventStore:
 
   /** ストリームのバージョン（イベント数）とイベント列。存在しなければ (0, 空)。 */
@@ -16,3 +17,4 @@ trait EventStore:
     * 追記が成功したときだけ commandId を記録する。
     */
   def append(commandId: CommandId, appends: List[Append]): IO[Either[AppendError, Unit]]
+// article:end event-store

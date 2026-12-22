@@ -1,0 +1,5 @@
+$ node --test ops/scripts/article
+# node:internal/modules/cjs/loader:1433
+#   throw err;
+#   ^
+# Error: Cannot find module '<repo>/ops/scripts/article'

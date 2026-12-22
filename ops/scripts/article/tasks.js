@@ -1,6 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderTemplate, hashSources, checkRecord, parseSbtLog, verifyLog } from './lib.js';
+import {
+  renderTemplate,
+  hashSources,
+  checkRecord,
+  parseSbtLog,
+  verifyLog,
+  checkReport,
+  checkLinks,
+} from './lib.js';
 
 // ============================================
 // 設定
@@ -20,8 +28,15 @@ const RECORD_FILE = path.join(ARTICLE_DIR, 'results', 'bouquet.json');
 const SOURCE_DIRS = [
   { dir: path.join('apps', 'bouquet', 'domain', 'src'), exts: ['.scala'] },
   { dir: path.join('apps', 'bouquet', 'domain-test', 'src'), exts: ['.scala'] },
+  { dir: path.join('apps', 'bouquet', 'application', 'src'), exts: ['.scala'] },
   { dir: path.join('apps', 'bouquet', 'verification'), exts: ['.tla', '.cfg', '.pml'] },
 ];
+
+/** 検証報告書（第 10 章が説明する。要求 ID がそろい、「保証されないこと」が書かれていることを検査する） */
+const REPORT_FILE = path.join('docs', 'development', 'bouquet', 'verification_report.md');
+
+/** 記録（リンクの先が実在することを検査する）を持つ生成物 */
+const LINK_CHECKED = ['appendix-b.md'];
 
 const readFile = (p) => fs.readFileSync(p, 'utf8');
 
@@ -69,6 +84,16 @@ export default function (gulp) {
       problems.push(`Stainless に invalid または unknown があります: ${JSON.stringify(record.stainless)}`);
     }
     if (record.tests.failed !== 0) problems.push(`失敗したテストが ${record.tests.failed} 件あります`);
+    if (record.application && record.application.failed !== 0) {
+      problems.push(`application の失敗したテストが ${record.application.failed} 件あります`);
+    }
+    problems.push(...checkReport(readFile(REPORT_FILE)).map((p) => `検証報告書: ${p}`));
+    for (const name of LINK_CHECKED) {
+      const file = path.join(ARTICLE_DIR, name);
+      if (fs.existsSync(file)) {
+        problems.push(...checkLinks(readFile(file), ARTICLE_DIR.split(path.sep).join('/'), (p) => fs.existsSync(p)).map((p) => `${name}: ${p}`));
+      }
+    }
     for (const { out, content } of renderAll()) {
       if (!fs.existsSync(out) || readFile(out) !== content) {
         problems.push(`${out} が、テンプレートと実装から生成した内容と違います（手で編集したか、実装が変わりました）。\`gulp article:build\` で再生成してください`);
