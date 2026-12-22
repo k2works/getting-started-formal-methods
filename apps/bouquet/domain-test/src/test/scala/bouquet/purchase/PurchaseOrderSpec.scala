@@ -22,10 +22,12 @@ class PurchaseOrderSpec extends AnyFunSuite:
       case Left(e)   => fail(e.toString)
   }
 
+  // article:begin not-multiple-test
   test("INV-04: 購入単位の倍数でない数量（25）は拒否される") {
     val r = PurchaseDecider.decide(none, place(1, item(10, 2), 25, 0, 2))
     assert(r.isLeft && r.swap.toOption.exists(_.isInstanceOf[QuantityNotMultipleOfUnit]))
   }
+  // article:end not-multiple-test
 
   test("INV-04: 購入単位と同じ数量（10）は倍数なので受理される") {
     assert(PurchaseDecider.decide(none, place(1, item(10, 2), 10, 0, 2)).isRight)
@@ -35,11 +37,13 @@ class PurchaseOrderSpec extends AnyFunSuite:
     assert(PurchaseDecider.decide(none, place(1, item(10, 2), 10, 5, 7)).isRight)
   }
 
+  // article:begin lead-time-boundary-test
   test("INV-05（境界）: 入荷予定日が発注日 + リードタイムより 1 日早いと拒否される。最短の日を知らせる") {
     PurchaseDecider.decide(none, place(1, item(10, 2), 10, 5, 6)) match
       case Left(ExpectedBeforeLeadTime(d)) => assert(d == Day(BigInt(7)))
       case other                           => fail(other.toString)
   }
+  // article:end lead-time-boundary-test
 
   test("INV-05: リードタイム 0 は当日入荷を許す") {
     assert(PurchaseDecider.decide(none, place(1, item(10, 0), 10, 5, 5)).isRight)

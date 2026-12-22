@@ -13,6 +13,7 @@ object PurchaseStatus:
   case object Ordered                 extends PurchaseStatus
   case class Received(arrivedOn: Day) extends PurchaseStatus
 
+// article:begin purchase-order
 /** 発注。
   *
   * INV-04: 数量は購入単位の倍数（Quantity が正なので、正の倍数）。
@@ -31,3 +32,4 @@ final case class PurchaseOrder(
     status: PurchaseStatus
 ):
   require(quantity.value % unit.value == 0 && expectedOn.value >= orderedOn.value + leadTime.value)
+// article:end purchase-order
