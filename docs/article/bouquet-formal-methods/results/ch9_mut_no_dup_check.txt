@@ -1,0 +1,15 @@
+$ sed -i ... InMemoryEventStore.scala   # 処理済の commandId の検査 `if s.commands.contains(commandId)` を `if false && ...` にする
+$ sbt "application/testOnly bouquet.application.IdempotencySpec"
+（sbt の出力から、テストの結果の行だけを残した）
+IdempotencySpec:
+- INV-14: 各コマンドを何度再送しても、イベント列は 1 回ずつ送った場合と同じ。再送は Duplicate か、最初と同じ拒否
+Tests: succeeded 1, failed 0, canceled 0, ignored 0, pending 0
+All tests passed.
+
+$ sbt "application/test"   # 同じ変更のまま、application のテスト全部
+（失敗した 1 件と、件数の行だけを残した）
+EventStoreSpec:
+- INV-14: 同じ commandId の再送は DuplicateCommand で、何も書かれない *** FAILED ***
+  Right(<(), the Unit value>) did not equal Left(DuplicateCommand(CommandId("c1"))) (EventStoreSpec.scala:57)
+Tests: succeeded 34, failed 1, canceled 0, ignored 0, pending 0
+*** 1 TEST FAILED ***
