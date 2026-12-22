@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import path from 'node:path';
 
 /**
  * 実装側に書く、記事に差し込む範囲の目印。
@@ -74,17 +75,19 @@ export function checkRecord(record, currentHash) {
     : ['記録ファイルが古いです（実装が変わっています）。`gulp article:record` で更新してください'];
 }
 
-/** sbt のログから、Stainless の検証条件の件数とテストの成功数を読む */
+/** sbt のログから、Stainless の検証条件の件数とテストの成功数を読む。Tests: の行が 2 つあれば、2 つめは application の件数 */
 export function parseSbtLog(log) {
   const s = log.match(/total:\s*(\d+)\s+valid:\s*(\d+).*?invalid:\s*(\d+)\s+unknown:\s*(\d+)/);
   if (!s) throw new Error('ログに Stainless の要約（total: … valid: …）がありません');
-  const t = log.match(/Tests: succeeded (\d+), failed (\d+)/);
-  if (!t) throw new Error('ログにテストの要約（Tests: succeeded …）がありません');
+  const tests = [...log.matchAll(/Tests: succeeded (\d+), failed (\d+)/g)].map((m) => ({
+    succeeded: Number(m[1]),
+    failed: Number(m[2]),
+  }));
+  if (tests.length === 0) throw new Error('ログにテストの要約（Tests: succeeded …）がありません');
   const [total, valid, invalid, unknown] = s.slice(1).map(Number);
-  return {
-    stainless: { total, valid, invalid, unknown },
-    tests: { succeeded: Number(t[1]), failed: Number(t[2]) },
-  };
+  const parsed = { stainless: { total, valid, invalid, unknown }, tests: tests[0] };
+  if (tests.length >= 2) parsed.application = tests[1];
+  return parsed;
 }
 
 /** CI の sbt のログを、記録ファイルの件数と突き合わせる。記事の数値が実測とずれていないかを CI で守る */
@@ -101,6 +104,57 @@ export function verifyLog(record, log) {
     problems.push(
       `テストの件数が記録と違います。記録: ${JSON.stringify(record.tests)}、実測: ${JSON.stringify(actual.tests)}`,
     );
+  }
+  if (record.application) {
+    if (!actual.application) {
+      problems.push('記録に application の件数がありますが、ログに application のテストの要約がありません');
+    } else if (!same(record.application, actual.application)) {
+      problems.push(
+        `application のテストの件数が記録と違います。記録: ${JSON.stringify(record.application)}、実測: ${JSON.stringify(actual.application)}`,
+      );
+    }
+  }
+  return problems;
+}
+
+/** 検証報告書に求める要求 ID（INV-01〜15、L-01・L-02） */
+export const REQUIRED_IDS = [
+  ...Array.from({ length: 15 }, (_, i) => `INV-${String(i + 1).padStart(2, '0')}`),
+  'L-01',
+  'L-02',
+];
+
+/**
+ * 検証報告書の結果表を検査する。要求 ID の行がそろい（重複なし）、最後の欄「保証されないこと」が空でないこと。
+ * 表の行は、先頭の欄が要求 ID で始まるものだけを見る。
+ */
+export function checkReport(markdown, requiredIds = REQUIRED_IDS) {
+  const rows = new Map();
+  const problems = [];
+  for (const line of markdown.split('\n')) {
+    if (!line.trim().startsWith('|')) continue;
+    const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+    const id = (cells[0].match(/^(INV-\d\d|L-\d\d)\b/) || [])[1];
+    if (!id) continue;
+    if (rows.has(id)) problems.push(`${id} の行が 2 つあります`);
+    rows.set(id, cells);
+  }
+  for (const id of requiredIds) {
+    const cells = rows.get(id);
+    if (!cells) problems.push(`${id} の行がありません`);
+    else if (cells[cells.length - 1] === '') problems.push(`${id} の「保証されないこと」の欄が空です`);
+  }
+  return problems;
+}
+
+/** Markdown の相対リンクの先が存在するかを検査する。URL とページ内リンクは見ない */
+export function checkLinks(markdown, baseDir, exists) {
+  const problems = [];
+  for (const m of markdown.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+    const target = m[1];
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+    const resolved = path.posix.normalize(path.posix.join(baseDir, target));
+    if (!exists(resolved)) problems.push(`リンク先がありません: ${target}（${resolved}）`);
   }
   return problems;
 }

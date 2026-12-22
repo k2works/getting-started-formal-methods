@@ -7,6 +7,8 @@ import {
   checkRecord,
   parseSbtLog,
   verifyLog,
+  checkReport,
+  checkLinks,
 } from './lib.js';
 
 const SOURCE = [
@@ -163,4 +165,71 @@ test('verifyLog: テストの件数が違えば報告する', () => {
   const problems = verifyLog(RECORD, log);
   assert.equal(problems.length, 1);
   assert.match(problems[0], /テスト/);
+});
+
+// ---- Bolt E：application の件数、報告書の検査、リンクの検査 ----
+
+const LOG2 = `${LOG}\n[info] Tests: succeeded 35, failed 0, canceled 0, ignored 0, pending 0`;
+
+test('parseSbtLog: Tests: の行が 2 つあれば、2 つめを application の件数として読む', () => {
+  const parsed = parseSbtLog(LOG2);
+  assert.deepEqual(parsed.tests, { succeeded: 95, failed: 0 });
+  assert.deepEqual(parsed.application, { succeeded: 35, failed: 0 });
+});
+
+test('parseSbtLog: Tests: の行が 1 つなら、application は無い', () => {
+  assert.equal(parseSbtLog(LOG).application, undefined);
+});
+
+test('verifyLog: 記録に application があり、ログの件数が違えば報告する', () => {
+  const rec = { ...RECORD, application: { succeeded: 34, failed: 0 } };
+  const problems = verifyLog(rec, LOG2);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /application/);
+  assert.match(problems[0], /34/);
+  assert.match(problems[0], /35/);
+});
+
+test('verifyLog: 記録に application があるのに、ログに無ければ報告する', () => {
+  const rec = { ...RECORD, application: { succeeded: 35, failed: 0 } };
+  const problems = verifyLog(rec, LOG);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /application/);
+});
+
+const ids = ['INV-01', 'INV-02', 'L-01'];
+const row = (id, last) => `| ${id} 説明 | 対象 | 手段 | 結果 | 証跡 | ${last} |`;
+const REPORT = ['| 要求 ID | 対象 | 手段 | 結果 | 証跡 | 保証されないこと |', '| :-- | :-- | :-- | :-- | :-- | :-- |']
+  .concat(ids.map((id) => row(id, '範囲の外')))
+  .join('\n');
+
+test('checkReport: 必要な要求 ID がそろい、最後の欄が空でなければ問題なし', () => {
+  assert.deepEqual(checkReport(REPORT, ids), []);
+});
+
+test('checkReport: 要求 ID の行が無ければ、その ID を報告する', () => {
+  const problems = checkReport(REPORT.replace(row('L-01', '範囲の外'), ''), ids);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /L-01/);
+});
+
+test('checkReport: 「保証されないこと」の欄が空なら、その ID を報告する', () => {
+  const problems = checkReport(REPORT.replace(row('INV-02', '範囲の外'), row('INV-02', '  ')), ids);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /INV-02/);
+  assert.match(problems[0], /保証されないこと/);
+});
+
+test('checkReport: 同じ要求 ID の行が 2 つあれば報告する', () => {
+  const problems = checkReport(`${REPORT}\n${row('INV-01', '範囲の外')}`, ids);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /INV-01/);
+});
+
+test('checkLinks: 相対リンクの先が無ければ報告する。URL・ページ内リンクは見ない', () => {
+  const md = '[a](x/a.md) [b](../b.md#sec) [c](https://example.com/c) [d](#top) [e](missing.md)';
+  const exists = (p) => ['docs/x/a.md', 'b.md'].includes(p);
+  const problems = checkLinks(md, 'docs', exists);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /missing\.md/);
 });

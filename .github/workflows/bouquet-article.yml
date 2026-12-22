@@ -7,12 +7,14 @@ on:
     paths:
       - 'docs/article/bouquet-formal-methods/**'
       - 'ops/scripts/article/**'
+      - 'docs/development/bouquet/verification_report.md'
       - 'apps/bouquet/**'
       - '.github/workflows/bouquet-article.yml'
   pull_request:
     paths:
       - 'docs/article/bouquet-formal-methods/**'
       - 'ops/scripts/article/**'
+      - 'docs/development/bouquet/verification_report.md'
       - 'apps/bouquet/**'
       - '.github/workflows/bouquet-article.yml'
 
