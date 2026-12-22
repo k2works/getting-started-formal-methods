@@ -1,0 +1,17 @@
+package bouquet.inventory
+
+import stainless.collection.*
+import stainless.lang.*
+
+import bouquet.order.Day
+
+object Scratch2:
+
+  /** 補題を呼ばずに、漸化式を 1 つの事後条件にまとめて書いた。 */
+  def projectionStepNoLemma(stock: Stock, incoming: List[Incoming], outgoing: List[Outgoing], day: Day): Unit = {
+    ()
+  }.ensuring(_ =>
+    Projection.projectedStock(stock, incoming, outgoing, Day(day.value + 1)) ==
+      Projection.projectedStock(stock, incoming, outgoing, day) + Projection.arrivingOn(incoming, Day(day.value + 1)) -
+      Projection.leavingOn(outgoing, Day(day.value + 1)) - Projection.expiringAfter(stock.lots, Day(day.value + 1))
+  )
