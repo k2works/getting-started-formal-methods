@@ -63,12 +63,14 @@ Init ==
   /\ shipCount = [o \in Orders |-> 0]
   /\ changes = [o \in Orders |-> 0]
 
+\* article:begin alloc
 \* 出荷日 d-1 に使えるロットから、必要数量を引き当てる方法（予定在庫を含む）。
 \* AcceptShort のときは必要数量に満たなくても受け付ける。
 Alloc(o, d, av) ==
   { a \in [Lots -> 0..Need[o]] :
       /\ IF AcceptShort THEN Sum(a) <= Need[o] ELSE Sum(a) = Need[o]
       /\ \A l \in Lots : a[l] <= av[l] /\ (a[l] > 0 => Expect[l] <= d - 1) }
+\* article:end alloc
 
 PlaceOrder(o) ==
   /\ st[o] = "未受付"
@@ -93,6 +95,7 @@ Cover(o) ==
        /\ avail' = [l \in Lots |-> avail[l] - a[l]]
   /\ UNCHANGED <<st, dd, po, arrived, today, shipCount, changes>>
 
+\* article:begin change-date
 \* 届け日変更：引当を戻して、変更後の出荷日で引き当て直す（TLA+ では 1 ステップ）
 ChangeDate(o) ==
   /\ IF CheckState THEN st[o] = "受注済" ELSE st[o] \in {"受注済", "出荷済"}
@@ -109,6 +112,7 @@ ChangeDate(o) ==
        /\ dd' = [dd EXCEPT ![o] = d]
   /\ changes' = IF Unlimited THEN changes ELSE [changes EXCEPT ![o] = @ + 1]
   /\ UNCHANGED <<st, po, arrived, today, shipCount>>
+\* article:end change-date
 
 \* 取消（AllowCancel のとき）：引当を戻す
 Cancel(o) ==
@@ -119,6 +123,7 @@ Cancel(o) ==
   /\ alloc' = [alloc EXCEPT ![o] = [l \in Lots |-> 0]]
   /\ UNCHANGED <<dd, po, arrived, today, shipCount, changes>>
 
+\* article:begin ship
 Ship(o) ==
   /\ st[o] = "受注済"
   /\ today = dd[o] - 1
@@ -127,6 +132,7 @@ Ship(o) ==
   /\ st' = [st EXCEPT ![o] = "出荷済"]
   /\ shipCount' = [shipCount EXCEPT ![o] = @ + 1]
   /\ UNCHANGED <<dd, alloc, avail, po, arrived, today, changes>>
+\* article:end ship
 
 Arrive(l) ==
   /\ po[l] = "発注済"
@@ -144,43 +150,53 @@ ArriveRest(l) ==
   /\ arrived' = [arrived EXCEPT ![l] = Total[l]]
   /\ UNCHANGED <<st, dd, alloc, avail, today, shipCount, changes>>
 
+\* article:begin tick
 Tick ==
   /\ today < MaxDay
   /\ GuardTick => ~(\E o \in Orders : st[o] = "受注済" /\ dd[o] - 1 <= today)
   /\ today' = today + 1
   /\ UNCHANGED <<st, dd, alloc, avail, po, arrived, shipCount, changes>>
+\* article:end tick
 
 ShipAny       == \E o \in Orders : Ship(o)
 ArriveAny     == \E l \in Lots : Arrive(l)
 ArriveRestAny == \E l \in Lots : ArriveRest(l)
 
+\* article:begin next
 Next ==
   \/ \E o \in Orders : PlaceOrder(o) \/ ChangeDate(o) \/ Cover(o) \/ Cancel(o)
   \/ ShipAny \/ ArriveAny \/ ArriveRestAny \/ Tick
+\* article:end next
 
 \* 探索する範囲（cfg の `<-` で CONSTANTS に差し替える）
 NeedDef   == [o \in Orders |-> IF o = "o3" THEN 2 ELSE 1]
 TotalDef  == [l \in Lots |-> 2]
 ExpectDef == [l \in Lots |-> IF l = "l1" THEN 0 ELSE IF l = "l2" THEN 2 ELSE 3]
 
+\* article:begin fairness
 Fairness ==
   /\ WF_vars(Tick) /\ WF_vars(ShipAny) /\ WF_vars(ArriveAny) /\ WF_vars(ArriveRestAny)
   /\ \A o \in Orders : WF_vars(Cover(o))
+\* article:end fairness
 \* 残りの入荷が公平でない（仕入先が残りを届けない）場合
 FairnessNoRest ==
   /\ WF_vars(Tick) /\ WF_vars(ShipAny) /\ WF_vars(ArriveAny)
   /\ \A o \in Orders : WF_vars(Cover(o))
 
+\* article:begin spec
 Spec           == Init /\ [][Next]_vars /\ Fairness
 SpecNoFair     == Init /\ [][Next]_vars
 SpecNoFairRest == Init /\ [][Next]_vars /\ FairnessNoRest
+\* article:end spec
 
 \* ---- 検査する性質 ----
 \* INV-09：同じ受注は 2 回出荷されない
 ShippedAtMostOnce == \A o \in Orders : shipCount[o] <= 1
 
+\* article:begin shipped-date-fixed
 \* INV-08：出荷済の受注の届け日は変わらない（動作の性質）
 ShippedDateFixed == [][\A o \in Orders : st[o] = "出荷済" => dd'[o] = dd[o]]_vars
+\* article:end shipped-date-fixed
 
 \* INV-10：ロットの数量は、引当（出荷済の消費を含む）と残りに過不足なく分かれ、二重に引き当てない
 NoDoubleAllocation ==
@@ -188,6 +204,7 @@ NoDoubleAllocation ==
     /\ avail[l] >= 0
     /\ avail[l] + Sum([o \in Orders |-> alloc[o][l]]) = Total[l]
 
+\* article:begin reserved-enough
 \* INV-11：受注済の受注は、現在の届け日の出荷日に使えるロットだけで引き当てている。
 \* AcceptShort でないとき、必要数量ちょうどを引き当てている。
 ReservedEnough ==
@@ -195,6 +212,7 @@ ReservedEnough ==
     st[o] = "受注済" =>
       /\ (AcceptShort \/ Sum(alloc[o]) = Need[o])
       /\ \A l \in Lots : alloc[o][l] > 0 => Expect[l] <= dd[o] - 1
+\* article:end reserved-enough
 
 \* 取り消した受注は出荷されず、引当を持たない（未確定事項 3）
 CancelledNeverShipped ==
@@ -203,10 +221,14 @@ CancelledNeverShipped ==
 \* 出荷で使った数量は、実際に入荷した数量を超えない（未確定事項 9）
 ShippedWithinArrived == \A l \in Lots : ShippedUse(l) <= arrived[l]
 
+\* article:begin order-eventually-shipped
 \* L-01：受注済はいずれ出荷済になる
 OrderEventuallyShipped == \A o \in Orders : (st[o] = "受注済") ~> (st[o] = "出荷済")
+\* article:end order-eventually-shipped
 \* L-01'：取消を認める場合は、出荷済か取消済になる
 OrderEventuallyClosed == \A o \in Orders : (st[o] = "受注済") ~> (st[o] \in {"出荷済", "取消済"})
+\* article:begin purchase-eventually-arrives
 \* L-02：発注済はいずれ入荷済になる
 PurchaseEventuallyArrives == \A l \in Lots : (po[l] = "発注済") ~> (po[l] = "入荷済")
+\* article:end purchase-eventually-arrives
 ====

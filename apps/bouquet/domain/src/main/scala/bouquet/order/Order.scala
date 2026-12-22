@@ -49,10 +49,12 @@ object OrderCommand:
   case class Ship(orderId: OrderId) extends OrderCommand
   // article:end order-commands
 
+  // article:begin change-delivery-date
   /** 届け日変更（BUC-04）。`stockEnough` は、変更後の出荷日に花材が足りるか（INV-11）。在庫の判定は在庫側（`projectedStock`）で
     * 行い、結果だけをここに渡す（ADR 0008）。
     */
   case class ChangeDeliveryDate(orderId: OrderId, newDate: DeliveryDate, stockEnough: Boolean) extends OrderCommand
+  // article:end change-delivery-date
 
 sealed trait OrderEvent
 object OrderEvent:
