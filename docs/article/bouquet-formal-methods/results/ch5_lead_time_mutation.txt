@@ -1,0 +1,14 @@
+（meetsLeadTime の「以降」を「より後」に変えて、Stainless とテストを実行）
+Stainless: total 428、valid 428、invalid 0、unknown 0
+- INV-04: 購入単位 10 の単品に 30 を発注すると受理される *** FAILED ***
+- INV-04: 購入単位と同じ数量（10）は倍数なので受理される *** FAILED ***
+- INV-05（境界）: 入荷予定日が発注日 + リードタイムなら受理される *** FAILED ***
+- INV-05: リードタイム 0 は当日入荷を許す *** FAILED ***
+- 同じ PurchaseOrderId の二重登録は拒否される *** FAILED ***
+- 入荷: 発注済の発注に入荷を登録すると、状態が入荷済になる *** FAILED ***
+- 入荷: 入荷済の発注への再度の入荷は拒否される *** FAILED ***
+- 入荷（A-23）: 入荷日が発注日より前は拒否される。入荷予定日と違う日の入荷は受理される *** FAILED ***
+- evolve: OrderPlaced で発注が増え、他の発注の状態は変わらない *** FAILED ***
+- 在庫への接続: 入荷でできるロットの品質維持期限は入荷日 + 品質維持日数（A-13） *** FAILED ***
+Tests: succeeded 9, failed 10, canceled 0, ignored 0, pending 0
+*** 10 TESTS FAILED ***

@@ -7,11 +7,15 @@ on:
     paths:
       - 'apps/bouquet/**'
       - 'ops/scripts/stainless.js'
+      - 'ops/scripts/article/**'
+      - 'docs/article/bouquet-formal-methods/results/**'
       - '.github/workflows/bouquet-scala.yml'
   pull_request:
     paths:
       - 'apps/bouquet/**'
       - 'ops/scripts/stainless.js'
+      - 'ops/scripts/article/**'
+      - 'docs/article/bouquet-formal-methods/results/**'
       - '.github/workflows/bouquet-scala.yml'
 
 permissions:
@@ -57,4 +61,9 @@ jobs:
 
       # sbt-stainless の取得 → scalafmt の確認 → compile（Stainless の検証）→ テスト
       - name: Verify and test
-        run: npx gulp bouquet:ci
+        shell: bash
+        run: npx gulp bouquet:ci 2>&1 | tee sbt.log
+
+      # 記事に載せる数値（Stainless の件数・テストの件数）が、この実行の実測と一致するか
+      - name: Verify the article numbers
+        run: npx gulp article:verify-log --sbt-log=sbt.log

@@ -8,16 +8,20 @@ import bouquet.product.Quantity
 
 object Allocation:
 
+  // article:begin usable-on
   /** 出荷日に使えるロットか（INV-06）。入荷済で、品質維持期限を過ぎていない。 */
   def usableOn(lot: Lot, shipDate: Day): Boolean =
     lot.arrivedOn.value <= shipDate.value && shipDate.value <= lot.expiresOn.value
+  // article:end usable-on
 
+  // article:begin total-of
   /** ロットの総量（利用可能 + 引当済）の合計。INV-07 の対象。 */
   def totalOf(lots: List[Lot]): BigInt = {
     lots match
       case Nil()      => BigInt(0)
       case Cons(l, t) => l.available + l.reserved + totalOf(t)
   }.ensuring(_ >= 0)
+  // article:end total-of
 
   /** 出荷日に使えるロットの利用可能数量の合計。 */
   def usableAvailable(lots: List[Lot], shipDate: Day): BigInt = {
@@ -40,6 +44,7 @@ object Allocation:
         if lot.expiresOn.value <= h.expiresOn.value then Cons(lot, lots) else Cons(h, insertByExpiry(lot, t))
   }.ensuring(res => res.size == lots.size + 1 && totalOf(res) == totalOf(lots) + lot.available + lot.reserved)
 
+  // article:begin reserve
   /** pick の分を、該当ロット（出荷日に使えるもの）の利用可能から引当済へ移す。足りなければ利用可能の範囲で移す（全域関数）。 */
   def reserve(lots: List[Lot], pick: Pick, shipDate: Day): List[Lot] = {
     lots match
@@ -52,6 +57,7 @@ object Allocation:
   }.ensuring(res =>
     totalOf(res) == totalOf(lots) && res.size == lots.size && unusable(res, shipDate) == unusable(lots, shipDate)
   )
+  // article:end reserve
 
   def reservePicks(lots: List[Lot], picks: List[Pick], shipDate: Day): List[Lot] = {
     picks match

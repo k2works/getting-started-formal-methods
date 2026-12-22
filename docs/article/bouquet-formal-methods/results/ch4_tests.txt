@@ -1,0 +1,15 @@
+AllocateSpec:
+- INV-07: 引当は期限の近いロットから先に使う（FEFO）
+- INV-07: 1 つのロットで足りなければ、次のロットへまたがって引き当てる
+- INV-06: 品質維持期限を過ぎたロットは引き当てない
+- INV-06（A-13）: 出荷日が品質維持期限と同じ日のロットは使える
+- INV-06（A-17）: 出荷日より後に入荷したロットは使わない
+- A-16: 足りないときは InsufficientStock で不足数量を返し、何も引かない
+- INV-07: evolve は利用可能から引当済へ移し、総量は変わらない
+- 入荷：同じ LotId を 2 回入荷すると DuplicateLot
+- 入荷：LotReceived でロットが加わり、期限の昇順に並ぶ
+ProjectionPropertySpec:
+- INV-12: 任意の日の予定在庫は、日ごとの畳み込みと一致する
+- A-19: 予定在庫は負になりうる（非負を要求しない）
+- A-20: 廃棄予定は期限の翌日から数え、引当済は含めない
+Tests: succeeded 12, failed 0, canceled 0, ignored 0, pending 0

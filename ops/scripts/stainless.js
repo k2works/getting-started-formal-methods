@@ -73,7 +73,9 @@ export default function stainlessTasks(gulp) {
   }));
 
   gulp.task('bouquet:ci', gulp.series('stainless:setup', (done) => {
-    sbt('scalafmtCheckAll scalafmtSbtCheck compile test');
+    // compile・test と同じ範囲を、projects を明示して順に実行する。
+    // 順序が決まるので、ログの最初の Stainless の要約とテストの要約が domain・domainTest のものになる（記事の検査が読む）
+    sbt('scalafmtCheckAll scalafmtSbtCheck domain/compile domainTest/test application/test');
     done();
   }));
 }

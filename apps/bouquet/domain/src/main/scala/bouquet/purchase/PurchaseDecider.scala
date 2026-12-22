@@ -33,12 +33,16 @@ object PurchaseDecider:
   import PurchaseError.*
   import PurchaseEvent.*
 
+  // article:begin is-multiple
   /** INV-04: 数量は購入単位の倍数。 */
   def isMultiple(quantity: Quantity, unit: PurchaseUnit): Boolean = quantity.value % unit.value == 0
+  // article:end is-multiple
 
+  // article:begin meets-lead-time
   /** INV-05: 入荷予定日は発注日 + リードタイム以降。 */
   def meetsLeadTime(orderedOn: Day, expectedOn: Day, leadTime: LeadTimeDays): Boolean =
     expectedOn.value >= orderedOn.value + leadTime.value
+  // article:end meets-lead-time
 
   def exists(state: List[PurchaseOrder], id: PurchaseOrderId): Boolean = {
     state match
@@ -52,6 +56,7 @@ object PurchaseDecider:
       case Cons(h, t) => if h.id == id then Some(h) else find(t, id)
   }.ensuring(res => res.isDefined == exists(state, id))
 
+  // article:begin place-order
   /** 発注の登録の検査。INV-04・05 を満たすときだけ受理し、満たすなら必ず受理する（過剰に拒否しない）。 */
   def placeOrder(c: PlaceOrder): Either[PurchaseError, PurchaseOrder] = {
     val item = c.item
@@ -83,6 +88,7 @@ object PurchaseDecider:
           o.status == PurchaseStatus.Ordered
         case Left(_)  => true)
   )
+  // article:end place-order
 
   def decide(state: List[PurchaseOrder], command: PurchaseCommand): Either[PurchaseError, List[PurchaseEvent]] = {
     command match
