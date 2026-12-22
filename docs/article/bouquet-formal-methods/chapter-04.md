@@ -17,13 +17,13 @@
 @startuml
 title 在庫の考え方（この章の範囲）
 
-rectangle "ロット" as lot {
-  rectangle "利用可能 (available)" as a
-  rectangle "引当済 (reserved)" as r
+state "ロット" as lot {
+  state "利用可能 (available)" as a
+  state "引当済 (reserved)" as r
+  a --> r : 引当（総量は変わらない）
+  r --> a : 解放（第 6 章）
 }
 
-a --> r : 引当（総量は変わらない）
-r --> a : 解放（第 6 章）
 r --> [*] : 消費（出荷）
 
 note bottom of lot
