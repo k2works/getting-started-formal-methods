@@ -21,7 +21,7 @@ sources:
 | ツール | バージョン | 何を確かめたか |
 | :--- | :--- | :--- |
 | Stainless | 0.11.5（nativez3、z3 4.8.12）。Scala は LARA 版 3.11.0-RC1 nightly（ADR 0001） | `domain` の純粋な関数の事後条件・補題（検証条件 428 件、無効 0、不明 0） |
-| ScalaTest・ScalaCheck | 3.2.19・scalatestplus 3.2.14.0 | 例示テスト・性質テスト・並行テスト（domain-test 95 件、application 34 件） |
+| ScalaTest・ScalaCheck | 3.2.19・scalatestplus 3.2.14.0 | 例示テスト・性質テスト・並行テスト（domain-test 96 件、application 35 件） |
 | TLC | 2026.12.16.022133 | `Bouquet.tla`・`BouquetResend.tla`（受注・発注・届け日変更・再送） |
 | SPIN | 6.5.2 | `Reserve.pml`（二重引当・デッドロック） |
 | cats-effect・fs2 | 3.6.0・3.11.0 | `application`（Event Store、Read Model、並行） |
@@ -30,7 +30,7 @@ sources:
 
 | 要求 ID | 対象・前提 | 手段 | 結果 | 証跡・反例 | 保証されないこと（未検証範囲） |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| INV-01 ロットの数量が負にならない | `Lot` の型の不変条件。`evolve` は全域関数 | Stainless、ScalaCheck | 証明済 | Stainless Valid。仮実装で INVALID を確認 | 数量の上限は設けない。ScalaCheck は数量 1〜20 など限られた範囲 |
+| INV-01 ロットの数量が負にならない | `Lot` の型の不変条件。`evolve` は全域関数 | Stainless、ScalaCheck | 証明済 | Stainless Valid。仮実装で INVALID を確認。入荷日 ≦ 期限の条件は、Stainless が見ないので `AllocateSpec` のテストで確かめる（条件を消すと 1 件失敗する） | 数量の上限は設けない。ScalaCheck は数量 1〜20 など限られた範囲 |
 | INV-02 出荷日は届け日の前日 | 日数モデル（BigInt の日数）。休業日の前倒しなし（A-1） | Stainless、ScalaCheck | 証明済 | Stainless Valid。LocalDate との対応は 1900〜2200 年で性質テスト | 暦との一致は証明していない。休業日は扱わない |
 | INV-03 1 受注 1 届け先 1 商品、数量は正 | 型（`Order`・`Quantity`） | 型、Stainless、ScalaCheck | 証明済 | Valid、性質テスト緑 | 商品・届け先の実在は検査しない（A-12） |
 | INV-04 発注数量は購入単位の倍数 | 購入単位は発注時点の値（ADR 0005） | 型、Stainless、ScalaCheck | 証明済 | Valid。変異で 4 件落ちた | 分割入荷・数量違いは扱わない（未確定事項 9 は現状維持） |
