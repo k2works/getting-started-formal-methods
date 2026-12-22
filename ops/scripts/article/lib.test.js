@@ -6,6 +6,7 @@ import {
   hashSources,
   checkRecord,
   parseSbtLog,
+  verifyLog,
 } from './lib.js';
 
 const SOURCE = [
@@ -121,4 +122,29 @@ test('renderTemplate: {{出力:パス}} をファイルの内容（末尾の改�
     record: {},
   });
   assert.equal(out, '```text\nline1\nline2\n```');
+});
+
+const RECORD = {
+  stainless: { total: 428, valid: 428, invalid: 0, unknown: 0 },
+  tests: { succeeded: 95, failed: 0 },
+};
+
+test('verifyLog: ログの件数が記録と同じなら問題なし', () => {
+  assert.deepEqual(verifyLog(RECORD, LOG), []);
+});
+
+test('verifyLog: Stainless の件数が違えば、記録の値とログの値を示して報告する', () => {
+  const log = LOG.replace('total: 428  valid: 428', 'total: 430  valid: 430');
+  const problems = verifyLog(RECORD, log);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /Stainless/);
+  assert.match(problems[0], /428/);
+  assert.match(problems[0], /430/);
+});
+
+test('verifyLog: テストの件数が違えば報告する', () => {
+  const log = LOG.replace('succeeded 95', 'succeeded 96');
+  const problems = verifyLog(RECORD, log);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /テスト/);
 });

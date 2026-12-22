@@ -80,3 +80,21 @@ export function parseSbtLog(log) {
     tests: { succeeded: Number(t[1]), failed: Number(t[2]) },
   };
 }
+
+/** CI の sbt のログを、記録ファイルの件数と突き合わせる。記事の数値が実測とずれていないかを CI で守る */
+export function verifyLog(record, log) {
+  const actual = parseSbtLog(log);
+  const problems = [];
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!same(record.stainless, actual.stainless)) {
+    problems.push(
+      `Stainless の件数が記録と違います。記録: ${JSON.stringify(record.stainless)}、実測: ${JSON.stringify(actual.stainless)}`,
+    );
+  }
+  if (!same(record.tests, actual.tests)) {
+    problems.push(
+      `テストの件数が記録と違います。記録: ${JSON.stringify(record.tests)}、実測: ${JSON.stringify(actual.tests)}`,
+    );
+  }
+  return problems;
+}

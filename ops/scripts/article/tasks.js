@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderTemplate, hashSources, checkRecord, parseSbtLog } from './lib.js';
+import { renderTemplate, hashSources, checkRecord, parseSbtLog, verifyLog } from './lib.js';
 
 // ============================================
 // 設定
@@ -75,6 +75,23 @@ export default function (gulp) {
       return;
     }
     console.log('OK: 記事の検査に成功しました');
+    done();
+  });
+
+  // CI の sbt のログが、記録ファイルの件数と一致するかを検査する
+  gulp.task('article:verify-log', (done) => {
+    const arg = process.argv.find((a) => a.startsWith('--sbt-log='));
+    if (!arg) {
+      done(new Error('--sbt-log=<sbt のログ> を指定してください'));
+      return;
+    }
+    const problems = verifyLog(loadRecord(), readFile(arg.slice('--sbt-log='.length)));
+    if (problems.length > 0) {
+      problems.forEach((p) => console.error(`NG: ${p}`));
+      done(new Error('記録ファイルが実測とずれています。`gulp article:record` で更新して、記事を再生成してください'));
+      return;
+    }
+    console.log('OK: ログの件数は記録ファイルと一致しています');
     done();
   });
 
