@@ -74,5 +74,5 @@
 ## 7. 次のステップ（Bolt ごとに追記）
 
 - Bolt A〜C（序・第 1〜5 章）：承認のうえマージ済み
-- Bolt D（第 6〜8 章）：[計画](bolt_d_plan.md)は承認済み。実装と執筆まで済み、[終了報告](bolt_d_report.md)の承認待ち
+- Bolt D（第 6〜8 章）：承認のうえマージ済み（[計画](bolt_d_plan.md)・[終了報告](bolt_d_report.md)）
 - Bolt E（第 9〜10 章・付録 A・B）：Bolt D のマージ後に計画を書く
