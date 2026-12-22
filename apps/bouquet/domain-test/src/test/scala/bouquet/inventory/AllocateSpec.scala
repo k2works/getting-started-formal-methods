@@ -74,6 +74,11 @@ class AllocateSpec extends AnyFunSuite:
     assert(total(s2) == total(s))
   }
 
+  test("INV-01: 入荷日が品質維持期限より後のロットは作れない（期限の日と同じ日は作れる）") {
+    intercept[IllegalArgumentException](lot(1, 5, 100, arrivedOn = 101))
+    assert(lot(1, 5, 100, arrivedOn = 100).arrivedOn == Day(BigInt(100)))
+  }
+
   test("入荷：同じ LotId を 2 回入荷すると DuplicateLot") {
     val s = stock(lot(1, 5, 120))
     assert(InventoryDecider.decide(s, ReceiveLot(lot(1, 9, 150))) == Left(DuplicateLot(LotId(BigInt(1)))))

@@ -1,0 +1,5 @@
+（Lot の require から「入荷日 ≦ 品質維持期限」を消して、新しいテストを実行）
+- INV-01: 入荷日が品質維持期限より後のロットは作れない（期限の日と同じ日は作れる） *** FAILED ***
+Tests: succeeded 9, failed 1, canceled 0, ignored 0, pending 0
+（条件を戻すと）
+Tests: succeeded 10, failed 0, canceled 0, ignored 0, pending 0
