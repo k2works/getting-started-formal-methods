@@ -3,11 +3,12 @@ import path from 'node:path';
 
 /**
  * 実装側に書く、記事に差し込む範囲の目印。
- * コメントの書き方は、Scala・Promela は `//`、TLA+ は `\*`。
+ * コメントの書き方は、Scala・Promela は `//`、TLA+ は `\*`、Markdown は `<!-- … -->`。
  */
 const COMMENT_PREFIXES = ['//', '\\*'];
 const isMarker = (line, kind, name) =>
-  COMMENT_PREFIXES.some((prefix) => line.trim() === `${prefix} article:${kind} ${name}`);
+  COMMENT_PREFIXES.some((prefix) => line.trim() === `${prefix} article:${kind} ${name}`) ||
+  line.trim() === `<!-- article:${kind} ${name} -->`;
 const isBegin = (line, name) => isMarker(line, 'begin', name);
 const isEnd = (line, name) => isMarker(line, 'end', name);
 

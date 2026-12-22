@@ -233,3 +233,8 @@ test('checkLinks: 相対リンクの先が無ければ報告する。URL・ペ�
   assert.equal(problems.length, 1);
   assert.match(problems[0], /missing\.md/);
 });
+
+test('extractSnippet: Markdown の HTML コメントの目印（<!-- article:begin 名前 -->）でも取り出せる', () => {
+  const md = ['前文', '<!-- article:begin tbl -->', '| a | b |', '| 1 | 2 |', '<!-- article:end tbl -->', '後文'].join('\n');
+  assert.equal(extractSnippet(md, 'tbl'), '| a | b |\n| 1 | 2 |');
+});
