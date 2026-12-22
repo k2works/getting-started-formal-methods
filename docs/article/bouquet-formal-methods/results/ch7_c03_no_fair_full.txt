@@ -1,0 +1,105 @@
+$ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Bouquet_L_NoFair.cfg Bouquet
+（TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
+Implied-temporal checking--satisfiability problem has 6 branches.
+Finished computing initial states: 1 distinct state generated at 2026-12-22 02:43:22.
+Checking 6 branches of temporal properties for the current state space with 121380 total distinct states at (2026-12-22 02:43:25)
+Error: Temporal properties OrderEventuallyShipped and PurchaseEventuallyArrives were violated.
+
+Error: The following behavior constitutes a counter-example:
+
+State 1: <Initial predicate>
+/\ changes = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ st = [o1 |-> "未受付", o2 |-> "未受付", o3 |-> "未受付"]
+/\ alloc = [ o1 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 0],
+  o2 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 0],
+  o3 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 0] ]
+/\ today = 1
+/\ shipCount = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ dd = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ po = [l1 |-> "入荷済", l2 |-> "発注済", l3 |-> "発注済"]
+/\ avail = [l1 |-> 2, l2 |-> 2, l3 |-> 2]
+/\ arrived = [l1 |-> 2, l2 |-> 0, l3 |-> 0]
+
+State 2: <PlaceOrder("o1") line 76, col 3 to line 83, col 57 of module Bouquet>
+/\ changes = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ st = [o1 |-> "受注済", o2 |-> "未受付", o3 |-> "未受付"]
+/\ alloc = [ o1 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 1],
+  o2 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 0],
+  o3 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 0] ]
+/\ today = 1
+/\ shipCount = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ dd = [o1 |-> 5, o2 |-> 0, o3 |-> 0]
+/\ po = [l1 |-> "入荷済", l2 |-> "発注済", l3 |-> "発注済"]
+/\ avail = [l1 |-> 2, l2 |-> 2, l3 |-> 1]
+/\ arrived = [l1 |-> 2, l2 |-> 0, l3 |-> 0]
+
+State 3: <PlaceOrder("o2") line 76, col 3 to line 83, col 57 of module Bouquet>
+/\ changes = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ st = [o1 |-> "受注済", o2 |-> "受注済", o3 |-> "未受付"]
+/\ alloc = [ o1 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 1],
+  o2 |-> [l1 |-> 0, l2 |-> 1, l3 |-> 0],
+  o3 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 0] ]
+/\ today = 1
+/\ shipCount = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ dd = [o1 |-> 5, o2 |-> 3, o3 |-> 0]
+/\ po = [l1 |-> "入荷済", l2 |-> "発注済", l3 |-> "発注済"]
+/\ avail = [l1 |-> 2, l2 |-> 1, l3 |-> 1]
+/\ arrived = [l1 |-> 2, l2 |-> 0, l3 |-> 0]
+
+State 4: <PlaceOrder("o3") line 76, col 3 to line 83, col 57 of module Bouquet>
+/\ changes = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ st = [o1 |-> "受注済", o2 |-> "受注済", o3 |-> "受注済"]
+/\ alloc = [ o1 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 1],
+  o2 |-> [l1 |-> 0, l2 |-> 1, l3 |-> 0],
+  o3 |-> [l1 |-> 1, l2 |-> 1, l3 |-> 0] ]
+/\ today = 1
+/\ shipCount = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ dd = [o1 |-> 5, o2 |-> 3, o3 |-> 5]
+/\ po = [l1 |-> "入荷済", l2 |-> "発注済", l3 |-> "発注済"]
+/\ avail = [l1 |-> 1, l2 |-> 0, l3 |-> 1]
+/\ arrived = [l1 |-> 2, l2 |-> 0, l3 |-> 0]
+
+State 5: <ChangeDate("o2") line 101, col 3 to line 114, col 52 of module Bouquet>
+/\ changes = [o1 |-> 0, o2 |-> 1, o3 |-> 0]
+/\ st = [o1 |-> "受注済", o2 |-> "受注済", o3 |-> "受注済"]
+/\ alloc = [ o1 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 1],
+  o2 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 1],
+  o3 |-> [l1 |-> 1, l2 |-> 1, l3 |-> 0] ]
+/\ today = 1
+/\ shipCount = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ dd = [o1 |-> 5, o2 |-> 5, o3 |-> 5]
+/\ po = [l1 |-> "入荷済", l2 |-> "発注済", l3 |-> "発注済"]
+/\ avail = [l1 |-> 1, l2 |-> 1, l3 |-> 0]
+/\ arrived = [l1 |-> 2, l2 |-> 0, l3 |-> 0]
+
+State 6: <ChangeDate("o1") line 101, col 3 to line 114, col 52 of module Bouquet>
+/\ changes = [o1 |-> 1, o2 |-> 1, o3 |-> 0]
+/\ st = [o1 |-> "受注済", o2 |-> "受注済", o3 |-> "受注済"]
+/\ alloc = [ o1 |-> [l1 |-> 0, l2 |-> 1, l3 |-> 0],
+  o2 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 1],
+  o3 |-> [l1 |-> 1, l2 |-> 1, l3 |-> 0] ]
+/\ today = 1
+/\ shipCount = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ dd = [o1 |-> 3, o2 |-> 5, o3 |-> 5]
+/\ po = [l1 |-> "入荷済", l2 |-> "発注済", l3 |-> "発注済"]
+/\ avail = [l1 |-> 1, l2 |-> 0, l3 |-> 1]
+/\ arrived = [l1 |-> 2, l2 |-> 0, l3 |-> 0]
+
+State 7: <ChangeDate("o3") line 101, col 3 to line 114, col 52 of module Bouquet>
+/\ changes = [o1 |-> 1, o2 |-> 1, o3 |-> 1]
+/\ st = [o1 |-> "受注済", o2 |-> "受注済", o3 |-> "受注済"]
+/\ alloc = [ o1 |-> [l1 |-> 0, l2 |-> 1, l3 |-> 0],
+  o2 |-> [l1 |-> 0, l2 |-> 0, l3 |-> 1],
+  o3 |-> [l1 |-> 0, l2 |-> 1, l3 |-> 1] ]
+/\ today = 1
+/\ shipCount = [o1 |-> 0, o2 |-> 0, o3 |-> 0]
+/\ dd = [o1 |-> 3, o2 |-> 5, o3 |-> 4]
+/\ po = [l1 |-> "入荷済", l2 |-> "発注済", l3 |-> "発注済"]
+/\ avail = [l1 |-> 2, l2 |-> 0, l3 |-> 0]
+/\ arrived = [l1 |-> 2, l2 |-> 0, l3 |-> 0]
+
+State 8: Stuttering
+Finished checking temporal properties in 00s at 2026-12-22 02:43:26
+131454 states generated, 20230 distinct states found, 9403 states left on queue.
+The depth of the complete state graph search is 8.
+Finished in 03s at (2026-12-22 02:43:26)

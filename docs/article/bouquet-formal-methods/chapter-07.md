@@ -142,7 +142,7 @@ State 8: Stuttering
 The depth of the complete state graph search is 8.
 ```
 
-L-01 も L-02 も破られました。道筋は、次のとおりです。
+L-01 も L-02 も破られました（出力は、状態の値を省いています。値を含む全文は、リポジトリの `results/ch7_c03_no_fair_full.txt` にあります。C-04・C-05 にも、同じ名前の `_full.txt` があります）。道筋は、次のとおりです。
 
 1. 初期状態
 2. `PlaceOrder("o1")`・`PlaceOrder("o2")`・`PlaceOrder("o3")`：3 件を受け付ける
