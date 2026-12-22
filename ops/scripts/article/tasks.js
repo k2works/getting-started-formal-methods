@@ -16,9 +16,11 @@ const TEMPLATE_DIR = path.join(ARTICLE_DIR, '_templates');
 const RECORD_FILE = path.join(ARTICLE_DIR, 'results', 'bouquet.json');
 
 /** 記事の元になる実装・テストのディレクトリ。変わると記録は古くなる */
+/** 記事が差し込む実装の置き場と、その拡張子（変わったら記録が古くなる） */
 const SOURCE_DIRS = [
-  path.join('apps', 'bouquet', 'domain', 'src'),
-  path.join('apps', 'bouquet', 'domain-test', 'src'),
+  { dir: path.join('apps', 'bouquet', 'domain', 'src'), exts: ['.scala'] },
+  { dir: path.join('apps', 'bouquet', 'domain-test', 'src'), exts: ['.scala'] },
+  { dir: path.join('apps', 'bouquet', 'verification'), exts: ['.tla', '.cfg', '.pml'] },
 ];
 
 const readFile = (p) => fs.readFileSync(p, 'utf8');
@@ -34,7 +36,10 @@ function listFiles(dir, ext) {
 }
 
 const sourceHash = () =>
-  hashSources(SOURCE_DIRS.flatMap((d) => listFiles(d, '.scala')), readFile);
+  hashSources(
+    SOURCE_DIRS.flatMap(({ dir, exts }) => exts.flatMap((ext) => listFiles(dir, ext))),
+    readFile,
+  );
 
 const loadRecord = () => JSON.parse(readFile(RECORD_FILE));
 

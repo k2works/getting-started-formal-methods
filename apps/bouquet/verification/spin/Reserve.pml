@@ -13,6 +13,7 @@
 #define MODE 0
 #endif
 
+// article:begin globals
 #define NL 2                      /* ロットの数 */
 
 byte total[NL];                   /* ロットの数量（各 1） */
@@ -23,18 +24,24 @@ byte stA = 0;                     /* 受注 A の状態：0 受注済、1 出荷
 byte dateA = 1;                   /* 受注 A の届け日 */
 bit lockL[NL];                    /* ロットのロック */
 bit lockA;                        /* 受注 A のロック */
+// article:end globals
 
+// article:begin conserved
 /* INV-10：ロットの数量は、引当と残りに過不足なく分かれる */
 inline conserved() {
   assert(avail[0] + resvA[0] + resvB[0] == total[0]);
   assert(avail[1] + resvA[1] + resvB[1] == total[1])
 }
+// article:end conserved
 
+// article:begin locks
 inline lock_l(i)   { atomic { !lockL[i] -> lockL[i] = 1 } }
 inline unlock_l(i) { lockL[i] = 0 }
 inline lock_a()    { atomic { !lockA -> lockA = 1 } }
 inline unlock_a()  { lockA = 0 }
+// article:end locks
 
+// article:begin place-b
 /* P1：新規受注 B を受け付け、使えるロットを 1 つ引き当てる */
 proctype PlaceB() {
   byte s[NL];
@@ -63,7 +70,9 @@ proctype PlaceB() {
   }
 #endif
 }
+// article:end place-b
 
+// article:begin change-a
 /* P2：受注 A の届け日を変更する。引当を戻して、変更後の出荷日に使えるロットを引き当て直す */
 proctype ChangeA() {
   byte s[NL];
@@ -114,6 +123,7 @@ proctype ChangeA() {
   }
 #endif
 }
+// article:end change-a
 
 /* P3：受注 A を出荷する */
 proctype ShipA() {
@@ -132,6 +142,7 @@ proctype ShipA() {
 #endif
 }
 
+// article:begin init-process
 init {
   byte k;
   for (k : 0 .. NL - 1) { total[k] = 1; avail[k] = 1 }
@@ -144,3 +155,4 @@ init {
   (_nr_pr == 1);                                      /* 全プロセスの終了を待つ */
   conserved()
 }
+// article:end init-process

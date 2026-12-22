@@ -56,7 +56,7 @@ sbt domain/compile domainTest/test
 
 ```text
 total: 428  valid: 428 ... invalid: 0    unknown: 0
-Tests: succeeded 95, failed 0
+Tests: succeeded 96, failed 0
 ```
 
 この章で見るのは、そのうち `shipDate` の 1 件と、`ShipDateSpec`・`ShipDatePropertySpec` の 5 件です。

@@ -1,0 +1,20 @@
+$ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Bouquet_L_NoTickGuard.cfg Bouquet
+（TLC の出力から、起動時の行と、各状態の変数の値を省いた。残したのは、破られた性質と、道筋の各段（どの動作を選んだか）と、最後の集計）
+Error: Temporal property OrderEventuallyShipped was violated.
+Error: The following behavior constitutes a counter-example:
+State 1: <Initial predicate>
+State 2: <Tick line 155, col 3 to line 158, col 72 of module Bouquet>
+State 3: <PlaceOrder("o3") line 76, col 3 to line 83, col 57 of module Bouquet>
+State 4: <PlaceOrder("o2") line 76, col 3 to line 83, col 57 of module Bouquet>
+State 5: <PlaceOrder("o1") line 76, col 3 to line 83, col 57 of module Bouquet>
+State 6: <Tick line 155, col 3 to line 158, col 72 of module Bouquet>
+State 7: <Arrive("l2") line 138, col 3 to line 145, col 66 of module Bouquet>
+State 8: <ChangeDate("o3") line 101, col 3 to line 114, col 52 of module Bouquet>
+State 9: <ChangeDate("o1") line 101, col 3 to line 114, col 52 of module Bouquet>
+State 10: <Arrive("l3") line 138, col 3 to line 145, col 66 of module Bouquet>
+State 11: <ChangeDate("o2") line 101, col 3 to line 114, col 52 of module Bouquet>
+State 12: <Tick line 155, col 3 to line 158, col 72 of module Bouquet>
+State 13: <Ship("o1") line 128, col 3 to line 134, col 64 of module Bouquet>
+State 14: Stuttering
+1159707 states generated, 234519 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 15.

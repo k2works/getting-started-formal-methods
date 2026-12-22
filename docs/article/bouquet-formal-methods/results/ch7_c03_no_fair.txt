@@ -1,0 +1,14 @@
+$ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Bouquet_L_NoFair.cfg Bouquet
+（TLC の出力から、起動時の行と、各状態の変数の値を省いた。残したのは、破られた性質と、道筋の各段（どの動作を選んだか）と、最後の集計）
+Error: Temporal properties OrderEventuallyShipped and PurchaseEventuallyArrives were violated.
+Error: The following behavior constitutes a counter-example:
+State 1: <Initial predicate>
+State 2: <PlaceOrder("o1") line 76, col 3 to line 83, col 57 of module Bouquet>
+State 3: <PlaceOrder("o2") line 76, col 3 to line 83, col 57 of module Bouquet>
+State 4: <PlaceOrder("o3") line 76, col 3 to line 83, col 57 of module Bouquet>
+State 5: <ChangeDate("o2") line 101, col 3 to line 114, col 52 of module Bouquet>
+State 6: <ChangeDate("o1") line 101, col 3 to line 114, col 52 of module Bouquet>
+State 7: <ChangeDate("o3") line 101, col 3 to line 114, col 52 of module Bouquet>
+State 8: Stuttering
+131454 states generated, 20230 distinct states found, 9403 states left on queue.
+The depth of the complete state graph search is 8.

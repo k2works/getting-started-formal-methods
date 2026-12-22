@@ -17,13 +17,13 @@
 @startuml
 title 在庫の考え方（この章の範囲）
 
-rectangle "ロット" as lot {
-  rectangle "利用可能 (available)" as a
-  rectangle "引当済 (reserved)" as r
+state "ロット" as lot {
+  state "利用可能 (available)" as a
+  state "引当済 (reserved)" as r
+  a --> r : 引当（総量は変わらない）
+  r --> a : 解放（第 6 章）
 }
 
-a --> r : 引当（総量は変わらない）
-r --> a : 解放（第 6 章）
 r --> [*] : 消費（出荷）
 
 note bottom of lot
@@ -52,7 +52,7 @@ cd apps/bouquet
 sbt "domainTest/testOnly bouquet.inventory.AllocateSpec bouquet.inventory.ProjectionPropertySpec"
 ```
 
-`Tests: succeeded 12` と出れば準備完了です。
+`Tests: succeeded 13` と出れば準備完了です。
 
 ## 予想する
 
@@ -225,14 +225,18 @@ ADR を書いたときの関数の書き方は残っておらず、同じ書き�
 
 ## 練習問題
 
-1. `Lot` の `require` から `arrivedOn.value <= expiresOn.value` を消して、`sbt domain/compile domainTest/test` を実行してください。何が起きますか。その結果から、INV-01 のこの部分は何によって守られていると言えますか
+1. `Lot` の `require` から `arrivedOn.value <= expiresOn.value` を消して、`sbt domain/compile "domainTest/testOnly bouquet.inventory.AllocateSpec"` を実行してください。Stainless とテストは、それぞれ何と言いますか。その結果から、INV-01 のこの部分は何によって守られていると言えますか
 2. `usableOn` の `shipDate.value <= lot.expiresOn.value` を `<` に変えると、Stainless とテストはそれぞれ何と言いますか
 3. `reserve` の事後条件から `res.size == lots.size` を消して、`domain/compile` を実行してください。どうなりますか（制限時間をつけて実行してください）
 
 <details>
 <summary>ヒント</summary>
 
-1. 筆者の環境では、Stainless は 428 件すべて Valid のまま、`domainTest` も 95 件すべて成功のままでした。この条件を使う証明も、この条件を確かめるテストもないためです。型の不変条件は、書いてあるだけでは守られているとは言えません。「入荷日が期限より後のロットは作れない」を確かめるテストを書いてみてください（変異を戻したあとで、Red を確認してから）
+1. 筆者の環境では、Stainless は 428 件すべて Valid のままでした。この条件を使う証明がないためです。一方、テストは 1 件落ちました（下の出力）。この連載を書いている途中で、**この条件を守るテストがない**ことに気づき、あとから「入荷日が期限より後のロットは作れない」テストを足したものです。型の不変条件は、書いてあるだけでは守られているとは言えません。足したテストの手順は、条件を消して落ちること（Red）を確かめてから、戻して通ること（Green）を確かめる順でした
+
+```text
+{{出力:docs/article/bouquet-formal-methods/results/ch4_lot_red.txt}}
+```
 2. 筆者の環境では、Stainless は 428 件 Valid のまま、テストは「出荷日が品質維持期限と同じ日のロットは使える」の 1 件だけが落ちました。証明は、定義と事後条件が同じ `usableOn` を使うので整合します。定義そのものが正しいかは、境界のテストが見ています
 3. 筆者の環境では、280 秒の制限で終わりませんでした（Invalid の反例が出る形ではなく、第 7 節と同じ「終わらない」でした）。`reservePicks` の事後条件にも件数があり、`reserve` の件数に頼っています
 

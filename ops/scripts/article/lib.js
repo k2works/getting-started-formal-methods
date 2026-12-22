@@ -1,8 +1,14 @@
 import { createHash } from 'node:crypto';
 
-/** 実装側に書く、記事に差し込む範囲の目印 */
-const BEGIN = (name) => `// article:begin ${name}`;
-const END = (name) => `// article:end ${name}`;
+/**
+ * 実装側に書く、記事に差し込む範囲の目印。
+ * コメントの書き方は、Scala・Promela は `//`、TLA+ は `\*`。
+ */
+const COMMENT_PREFIXES = ['//', '\\*'];
+const isMarker = (line, kind, name) =>
+  COMMENT_PREFIXES.some((prefix) => line.trim() === `${prefix} article:${kind} ${name}`);
+const isBegin = (line, name) => isMarker(line, 'begin', name);
+const isEnd = (line, name) => isMarker(line, 'end', name);
 
 /** テンプレートの差し込み記法 */
 const PLACEHOLDER = /\{\{(コード|記録|出力):([^}]+)\}\}/g;
@@ -16,15 +22,15 @@ function dedent(lines) {
 
 /**
  * 実装の原文から、名前付きの範囲を取り出す。
- * 範囲は `// article:begin 名前` と `// article:end 名前` の間の行。
+ * 範囲は `// article:begin 名前`（TLA+ は `\\* article:begin 名前`）と、対応する end の間の行。
  */
 export function extractSnippet(source, name) {
   const lines = source.split('\n');
-  const begins = lines.flatMap((l, i) => (l.trim() === BEGIN(name) ? [i] : []));
+  const begins = lines.flatMap((l, i) => (isBegin(l, name) ? [i] : []));
   if (begins.length === 0) throw new Error(`範囲 "${name}" の begin が見つかりません`);
   if (begins.length > 1) throw new Error(`範囲 "${name}" の begin が ${begins.length} 回あります`);
   const start = begins[0] + 1;
-  const endIndex = lines.findIndex((l, i) => i >= start && l.trim() === END(name));
+  const endIndex = lines.findIndex((l, i) => i >= start && isEnd(l, name));
   if (endIndex === -1) throw new Error(`範囲 "${name}" の end が見つかりません`);
   return dedent(lines.slice(start, endIndex)).join('\n');
 }

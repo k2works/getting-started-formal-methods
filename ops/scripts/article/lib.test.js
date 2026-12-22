@@ -26,6 +26,22 @@ test('extractSnippet: マーカーの間の行を、共通のインデントを�
   );
 });
 
+const TLA_SOURCE = [
+  '---- MODULE Bouquet ----',
+  '\\* article:begin change-date',
+  'ChangeDate(o) ==',
+  '  /\\ state[o] = "受注済"',
+  '\\* article:end change-date',
+  '====',
+].join('\n');
+
+test('extractSnippet: TLA+ のコメント（\\*）の目印でも取り出せる', () => {
+  assert.equal(
+    extractSnippet(TLA_SOURCE, 'change-date'),
+    ['ChangeDate(o) ==', '  /\\ state[o] = "受注済"'].join('\n'),
+  );
+});
+
 test('extractSnippet: 名前がなければ、名前を含むエラーにする', () => {
   assert.throws(() => extractSnippet(SOURCE, 'nothing'), /nothing/);
 });

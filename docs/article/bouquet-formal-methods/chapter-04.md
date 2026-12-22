@@ -17,13 +17,13 @@
 @startuml
 title 在庫の考え方（この章の範囲）
 
-rectangle "ロット" as lot {
-  rectangle "利用可能 (available)" as a
-  rectangle "引当済 (reserved)" as r
+state "ロット" as lot {
+  state "利用可能 (available)" as a
+  state "引当済 (reserved)" as r
+  a --> r : 引当（総量は変わらない）
+  r --> a : 解放（第 6 章）
 }
 
-a --> r : 引当（総量は変わらない）
-r --> a : 解放（第 6 章）
 r --> [*] : 消費（出荷）
 
 note bottom of lot
@@ -52,7 +52,7 @@ cd apps/bouquet
 sbt "domainTest/testOnly bouquet.inventory.AllocateSpec bouquet.inventory.ProjectionPropertySpec"
 ```
 
-`Tests: succeeded 12` と出れば準備完了です。
+`Tests: succeeded 13` と出れば準備完了です。
 
 ## 予想する
 
@@ -287,13 +287,14 @@ AllocateSpec:
 - INV-06（A-17）: 出荷日より後に入荷したロットは使わない
 - A-16: 足りないときは InsufficientStock で不足数量を返し、何も引かない
 - INV-07: evolve は利用可能から引当済へ移し、総量は変わらない
+- INV-01: 入荷日が品質維持期限より後のロットは作れない（期限の日と同じ日は作れる）
 - 入荷：同じ LotId を 2 回入荷すると DuplicateLot
 - 入荷：LotReceived でロットが加わり、期限の昇順に並ぶ
 ProjectionPropertySpec:
 - INV-12: 任意の日の予定在庫は、日ごとの畳み込みと一致する
 - A-19: 予定在庫は負になりうる（非負を要求しない）
 - A-20: 廃棄予定は期限の翌日から数え、引当済は含めない
-Tests: succeeded 12, failed 0, canceled 0, ignored 0, pending 0
+Tests: succeeded 13, failed 0, canceled 0, ignored 0, pending 0
 ```
 
 | 予想 | 答え |
@@ -327,14 +328,22 @@ ADR を書いたときの関数の書き方は残っておらず、同じ書き�
 
 ## 練習問題
 
-1. `Lot` の `require` から `arrivedOn.value <= expiresOn.value` を消して、`sbt domain/compile domainTest/test` を実行してください。何が起きますか。その結果から、INV-01 のこの部分は何によって守られていると言えますか
+1. `Lot` の `require` から `arrivedOn.value <= expiresOn.value` を消して、`sbt domain/compile "domainTest/testOnly bouquet.inventory.AllocateSpec"` を実行してください。Stainless とテストは、それぞれ何と言いますか。その結果から、INV-01 のこの部分は何によって守られていると言えますか
 2. `usableOn` の `shipDate.value <= lot.expiresOn.value` を `<` に変えると、Stainless とテストはそれぞれ何と言いますか
 3. `reserve` の事後条件から `res.size == lots.size` を消して、`domain/compile` を実行してください。どうなりますか（制限時間をつけて実行してください）
 
 <details>
 <summary>ヒント</summary>
 
-1. 筆者の環境では、Stainless は 428 件すべて Valid のまま、`domainTest` も 95 件すべて成功のままでした。この条件を使う証明も、この条件を確かめるテストもないためです。型の不変条件は、書いてあるだけでは守られているとは言えません。「入荷日が期限より後のロットは作れない」を確かめるテストを書いてみてください（変異を戻したあとで、Red を確認してから）
+1. 筆者の環境では、Stainless は 428 件すべて Valid のままでした。この条件を使う証明がないためです。一方、テストは 1 件落ちました（下の出力）。この連載を書いている途中で、**この条件を守るテストがない**ことに気づき、あとから「入荷日が期限より後のロットは作れない」テストを足したものです。型の不変条件は、書いてあるだけでは守られているとは言えません。足したテストの手順は、条件を消して落ちること（Red）を確かめてから、戻して通ること（Green）を確かめる順でした
+
+```text
+（Lot の require から「入荷日 ≦ 品質維持期限」を消して、新しいテストを実行）
+- INV-01: 入荷日が品質維持期限より後のロットは作れない（期限の日と同じ日は作れる） *** FAILED ***
+Tests: succeeded 9, failed 1, canceled 0, ignored 0, pending 0
+（条件を戻すと）
+Tests: succeeded 10, failed 0, canceled 0, ignored 0, pending 0
+```
 2. 筆者の環境では、Stainless は 428 件 Valid のまま、テストは「出荷日が品質維持期限と同じ日のロットは使える」の 1 件だけが落ちました。証明は、定義と事後条件が同じ `usableOn` を使うので整合します。定義そのものが正しいかは、境界のテストが見ています
 3. 筆者の環境では、280 秒の制限で終わりませんでした（Invalid の反例が出る形ではなく、第 7 節と同じ「終わらない」でした）。`reservePicks` の事後条件にも件数があり、`reserve` の件数に頼っています
 

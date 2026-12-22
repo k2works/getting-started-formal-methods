@@ -69,11 +69,14 @@ object OrderProperties:
   }.holds
   // article:end shipped-at-most-once
 
+  // article:begin shipped-rejects-date-change
   /** INV-08：出荷済の受注には、どの届け日変更も通らない（足りる場合でも）。 */
   def shippedOrderRejectsDateChange(order: Order, c: ChangeDeliveryDate): Boolean = {
     OrderDecider.decide(Shipped(order), c).isLeft
   }.holds
+  // article:end shipped-rejects-date-change
 
+  // article:begin date-change-only-when-stock-enough
   /** INV-11：届け日変更が通るのは、変更後の出荷日に花材が足りる場合だけ。通ったあとの出荷日は新しい届け日の前日。 */
   def changeDateOnlyWhenStockEnough(state: OrderState, c: ChangeDeliveryDate): Boolean = {
     OrderDecider.decide(state, c) match
@@ -83,6 +86,7 @@ object OrderProperties:
       case Right(_)                                           => false
       case Left(_)                                            => true
   }.holds
+  // article:end date-change-only-when-stock-enough
 
   /** 届け日変更は、受注の商品・数量・届け先・識別子を変えない（BR-01、INV-03）。 */
   def changeDateKeepsOrderIdentity(order: Order, e: DeliveryDateChanged): Boolean = {

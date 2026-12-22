@@ -1,0 +1,12 @@
+$ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Bouquet.cfg Bouquet
+（TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
+Finished computing initial states: 1 distinct state generated at 2026-12-22 02:26:38.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.6E-10
+  based on the actual fingerprints:  val = 6.2E-13
+208281 states generated, 15567 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 14.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 30 and the 95th percentile is 2).
+Finished in 04s at (2026-12-22 02:26:42)
