@@ -1,6 +1,6 @@
 $ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Resend_Loose.cfg BouquetResend
 （TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
-Finished computing initial states: 1 distinct state generated at 2026-12-22 03:43:58.
+Finished computing initial states: 1 distinct state generated at 2026-12-22 03:50:09.
 Error: Invariant AppliedAtMostOnce is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -13,7 +13,7 @@ State 1: <Initial predicate>
 /\ sent = {}
 /\ ledger = {}
 
-State 2: <Send(<<o1, "change">>) line 55, col 12 to line 55, col 66 of module BouquetResend>
+State 2: <Send(<<o1, "change">>) line 57, col 12 to line 57, col 66 of module BouquetResend>
 /\ changes = (o1 :> 1 @@ o2 :> 0)
 /\ st = (o1 :> "受注済" @@ o2 :> "受注済")
 /\ applied = ( <<o1, "ship">> :> 0 @@
@@ -23,7 +23,7 @@ State 2: <Send(<<o1, "change">>) line 55, col 12 to line 55, col 66 of module Bo
 /\ sent = {<<o1, "change">>}
 /\ ledger = {<<o1, "change">>}
 
-State 3: <Resend(<<o1, "change">>) line 56, col 14 to line 56, col 58 of module BouquetResend>
+State 3: <Resend(<<o1, "change">>) line 58, col 14 to line 58, col 58 of module BouquetResend>
 /\ changes = (o1 :> 2 @@ o2 :> 0)
 /\ st = (o1 :> "受注済" @@ o2 :> "受注済")
 /\ applied = ( <<o1, "ship">> :> 0 @@
@@ -33,6 +33,6 @@ State 3: <Resend(<<o1, "change">>) line 56, col 14 to line 56, col 58 of module 
 /\ sent = {<<o1, "change">>}
 /\ ledger = {<<o1, "change">>}
 
-41 states generated, 24 distinct states found, 9 states left on queue.
+51 states generated, 23 distinct states found, 6 states left on queue.
 The depth of the complete state graph search is 5.
-Finished in 00s at (2026-12-22 03:43:58)
+Finished in 00s at (2026-12-22 03:50:09)
