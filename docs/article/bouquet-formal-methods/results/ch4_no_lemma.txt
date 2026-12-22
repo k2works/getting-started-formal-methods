@@ -1,0 +1,5 @@
+$ timeout 600 sbt -Dsbt.override.build.repos=true domain/compile
+（補題を呼ばず、漸化式を 1 つの事後条件に書いた関数を 1 つ足して実行）
+結果: 600 秒で打ち切り（終了コード 124）。Valid も Invalid も出力されなかった
+最後に表示された進捗: Verified: 172 / 429
+（足した関数がなければ全体は 428 件。429 件目がこの関数の検証条件）
