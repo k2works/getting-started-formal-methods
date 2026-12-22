@@ -1,0 +1,12 @@
+$ spin -DMODE=3 -run Reserve.pml
+（SPIN の出力から、検証器の設定の表を省いた）
+pan:1: invalid end state (at depth 16)
+State-vector 48 byte, depth reached 65, errors: 1
+       95 states, stored
+      103 transitions (= stored+matched)
+$ spin -t -p -DMODE=3 Reserve.pml
+（反例の道筋。実行した文を、プロセスごとにまとめた。手順の番号は、SPIN の出力のまま）
+手順  1〜14 :init:   最後の実行：151 行 (run ChangeA())
+手順 15〜16 ChangeA  最後の実行：38 行 lockL[1] = 1
+手順 17〜17 PlaceB   最後の実行：38 行 lockL[0] = 1
+spin: trail ends after 17 steps

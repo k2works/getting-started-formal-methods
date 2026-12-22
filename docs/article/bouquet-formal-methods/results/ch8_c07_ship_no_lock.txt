@@ -1,0 +1,18 @@
+$ spin -DSHIP -DMODE=0 -run Reserve.pml
+（SPIN の出力から、検証器の設定の表を省いた）
+pan:1: assertion violated (stA==0) (at depth 38)
+State-vector 44 byte, depth reached 43, errors: 1
+       85 states, stored
+       88 transitions (= stored+matched)
+$ spin -t -p -DSHIP -DMODE=0 Reserve.pml
+（反例の道筋。実行した文を、プロセスごとにまとめた。手順の番号は、SPIN の出力のまま）
+手順  1〜13 :init:   最後の実行：150 行 (run PlaceB())
+手順 14〜15 PlaceB   最後の実行：55 行 ((k<=(2-1)))
+手順 16〜17 :init:   最後の実行：153 行 (run ShipA())
+手順 18〜18 ShipA    最後の実行：136 行 ((stA==0))
+手順 19〜21 ChangeA  最後の実行：93 行 ((k<=(2-1)))
+手順 22〜22 ShipA    最後の実行：136 行 stA = 1
+手順 24〜39 ChangeA  最後の実行：33 行 assert((((avail[1]+resvA[1])+resvB[1])==total[1]))
+spin: Reserve.pml:100, Error: assertion violated
+spin: text of failed assertion: assert((stA==0))
+spin: trail ends after 39 steps
