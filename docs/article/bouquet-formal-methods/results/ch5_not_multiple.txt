@@ -1,0 +1,13 @@
+-- Error: domain/src/main/scala/bouquet/purchase/PurchaseDecider.scala:73:9 
+73 |        PurchaseOrder(
+   |        ^
+   |VC 'class invariant: inv' @ 63:9: INVALID
+   |Found counter-example:
+   |  c: { v: PurchaseCommand | v.isInstanceOf[PlaceOrder] } -> PlaceOrder(PurchaseOrderId(BigInt("6")), Item(ItemId(BigInt("4")), ShelfLifeDays(BigIn …
+-- Error: domain/src/main/scala/bouquet/purchase/PurchaseDecider.scala:74:7 
+74 |      Right(
+   |      ^
+   |VC 'postcondition' @ 62:7: INVALID
+   |Found counter-example:
+   |  c: { v: PurchaseCommand | v.isInstanceOf[PlaceOrder] } -> PlaceOrder(PurchaseOrderId(BigInt("6")), Item(ItemId(BigInt("4")), ShelfLifeDays(BigIn …
+two errors found
