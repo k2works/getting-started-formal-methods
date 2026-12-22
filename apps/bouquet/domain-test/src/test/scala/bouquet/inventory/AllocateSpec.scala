@@ -16,12 +16,14 @@ class AllocateSpec extends AnyFunSuite:
     ps.toScala.map(p => (p.lot.value.toInt, p.quantity.value.toInt))
   }.flatten
 
+  // article:begin fefo-test
   test("INV-07: 引当は期限の近いロットから先に使う（FEFO）") {
     val s = stock(lot(1, 5, 120), lot(2, 5, 110))
     InventoryDecider.decide(s, allocate(1, 100, 3)) match
       case Right(es) => assert(picksOf(es) == Seq((2, 3)))
       case Left(e)   => fail(e.toString)
   }
+  // article:end fefo-test
 
   test("INV-07: 1 つのロットで足りなければ、次のロットへまたがって引き当てる") {
     val s = stock(lot(1, 5, 110), lot(2, 5, 120))
@@ -37,6 +39,7 @@ class AllocateSpec extends AnyFunSuite:
       case Left(e)   => fail(e.toString)
   }
 
+  // article:begin usable-boundary-test
   test("INV-06（A-13）: 出荷日が品質維持期限と同じ日のロットは使える") {
     val s = stock(lot(1, 5, 100))
     assert(picksOf(InventoryDecider.decide(s, allocate(1, 100, 5)).toOption.get) == Seq((1, 5)))
@@ -45,6 +48,7 @@ class AllocateSpec extends AnyFunSuite:
       allocate(1, 101, 1)
     ) == Left(InsufficientStock(OrderId(BigInt(1)), Day(BigInt(101)), BigInt(1))))
   }
+  // article:end usable-boundary-test
 
   test("INV-06（A-17）: 出荷日より後に入荷したロットは使わない") {
     val s = stock(lot(1, 5, 200, arrivedOn = 101))

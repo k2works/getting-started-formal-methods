@@ -13,11 +13,13 @@ import InventoryEvent.*
 /** 在庫の Decider の性質（補題）。Stainless が Valid にする。 */
 object InventoryProperties:
 
+  // article:begin allocation-keeps-total
   /** INV-07：引当のイベントを適用しても、ロットの総量（利用可能 + 引当済）は変わらない。件数も変わらない。 */
   def allocationKeepsTotal(stock: Stock, orderId: bouquet.order.OrderId, shipDate: Day, picks: List[Pick]): Boolean = {
     val after = InventoryDecider.evolve(stock, StockAllocated(orderId, shipDate, picks))
     totalOf(after.lots) == totalOf(stock.lots) && after.lots.size == stock.lots.size
   }.holds
+  // article:end allocation-keeps-total
 
   /** INV-06：引当のイベントを適用しても、出荷日に使えないロットは 1 つも変わらない。 */
   def allocationLeavesUnusableLots(
