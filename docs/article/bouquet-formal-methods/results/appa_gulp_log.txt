@@ -1,0 +1,4 @@
+$ npx gulp article:record --log=/tmp/ci9.log
+Error: illegal value for flag --log=/tmp/ci9.log of type bool
+To set or unset a boolean flag, use --flag or --no-flag.
+Try --help for options
