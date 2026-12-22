@@ -2150,6 +2150,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/chapter-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 6 章 TLA+ で届け日変更を調べる
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/chapter-07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 7 章 「いつかは起きる」を調べる
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/chapter-08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 8 章 SPIN で競合を調べる
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../../article/bouquet-formal-methods/outline/" class="md-nav__link">
         
   
@@ -2326,6 +2410,62 @@
     
   
     Bolt C 終了報告
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/bolt_d_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt D 計画
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../article/bouquet-formal-methods/bolt_d_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt D 終了報告
   
 
     
@@ -5039,6 +5179,13 @@
 <li><strong><code>evolve</code> は全域関数にした</strong>（ADR 0003 が代替案として挙げた形）。<code>canApply</code> と事後条件の <code>applicable</code> は置かない。理由：引当の <code>picks</code> を「適用できる」と証明するには、LotId が重複しないこと、<code>picks</code> が指すロットが在庫にあることなどの補題が要り、試した証明が 5 分以上終わらなかった。全域にすると、適用できないイベントは状態を変えず（<code>reserve</code> は該当ロットが無ければ何もせず、利用可能の範囲でだけ移す）、INV-01・06・07 は<strong>どんなイベントを渡しても</strong>守られることが補題なしで証明できた</li>
 <li>代わりに失うもの：<code>decide</code> が返したイベントが「想定どおり」に反映されること（<code>evolve</code> の結果が <code>allocate</code> の返したロットと一致すること）を、Stainless では証明していない。LotId が重複しない前提の補題（<code>distinctIds</code>・<code>picksInLots</code> など）を書いて試したが、終わらず打ち切った。ScalaCheck の性質（拒否を含むコマンド列）で確かめている</li>
 <li>INV-12 は、予定在庫の定義と、1 日進めたときの漸化式（その日の入荷・出庫・廃棄の分だけ増減する）を Stainless で証明した。漸化式は、入荷・出庫・廃棄それぞれの累計について帰納の補題を別に立て、<code>Unit</code> を返す補題から呼ぶ形にすると Valid になった（1 つの <code>holds</code> に全部まとめると終わらなかった）。0 日目の値（総量）と日ごとの畳み込みとの一致は ScalaCheck</li>
+</ul>
+<h2 id="2026-12-22">注記（2026-12-22）<a class="headerlink" href="#2026-12-22" title="Permanent link">&para;</a></h2>
+<p>決定は変えない。次の事実を追記する（連載「花束問題で学ぶ形式手法プログラミング」の第 4 章を書くための実測。k2works が 2026-12-22 に追記を承認）。</p>
+<ul>
+<li>上の「期限の昇順を前提にする案（a）」は「5 分以上応答せず打ち切り」と記録したが、同種の関数（<code>sortedByExpiry</code> を述語にして、<code>insertSorted</code> が昇順と件数を保つことを事後条件にした）を書き直して試すと、<strong>37 秒で Valid</strong> だった（Stainless 437 件、invalid 0、unknown 0。実測は連載の <code>results/ch4_sorted_insert.txt</code>）</li>
+<li>当時の書き方は残っておらず、同じ書き方での再現はできていない。したがって「昇順の前提は証明できない」とは言えない。決定 3（順序は証明せず ScalaCheck で確かめる）の理由は、「当時の書き方では終わらなかった」までが事実である</li>
+<li>決定を変えるかどうかは、別の Bolt で人が決める</li>
 </ul>
 
 
