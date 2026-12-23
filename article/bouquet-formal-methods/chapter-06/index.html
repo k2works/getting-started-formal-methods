@@ -5569,7 +5569,7 @@
 <p>届け日は、受注したあとで変更されることがあります。ただし、<strong>もう出荷した受注の届け日は変えられません</strong>（INV-08）。また、変更後の出荷日に花が足りないなら、変更は確定できません（INV-11）。</p>
 <p>この 2 つを、実装の前に、設計の段階で確かめます。道具は <strong>TLA+</strong> と、モデル検査器の <strong>TLC</strong> です。TLC は、決めた範囲のすべての状態を調べ、守られていない約束があれば、そこへ至る<strong>最短の道筋（反例）</strong>を見せます。</p>
 <h2 id="_1">この章の地図<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJTVEFURSIgc3R5bGU9IndpZHRoOjQzMHB4O2hlaWdodDo1NTVweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNDMwcHgiIGhlaWdodD0iNTU1cHgiIHZpZXdCb3g9IjAgMCA0MzAgNTU1IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjU3LjUwMSIgeT0iMjIuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIzMDcuOTk5IiBmb250LXdlaWdodD0iNzAwIj7lsYrjgZHml6XlpInmm7TjgpLlkKvjgoDnirbmhYvjga7li5XjgY3vvIjjgZPjga7nq6Djga7jg6Ljg4fjg6vvvIk8L3RleHQ+PC9nPjxnIGNsYXNzPSJzdGFydF9lbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii5zdGFydC4iIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48ZWxsaXBzZSBjeD0iMzgiIGN5PSI1My4yOTciIHJ4PSIxMCIgcnk9IjEwIiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLiIgaWQ9ImVudDAwMDIiIGRhdGEtc291cmNlLWxpbmU9IjMiPjxyZWN0IHg9IjciIHk9IjEyNC4yOTciIHdpZHRoPSI2MiIgaGVpZ2h0PSI1MCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48bGluZSB4MT0iNyIgeTE9IjE1MC41OTQiIHgyPSI2OSIgeTI9IjE1MC41OTQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjE3IiB5PSIxNDIuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MiI+5pyq5Y+X5LuYPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4iIGlkPSJlbnQwMDA0IiBkYXRhLXNvdXJjZS1saW5lPSI0Ij48cmVjdCB4PSI3IiB5PSIyNjYuMjk3IiB3aWR0aD0iNjIiIGhlaWdodD0iNTAiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PGxpbmUgeDE9IjciIHkxPSIyOTIuNTk0IiB4Mj0iNjkiIHkyPSIyOTIuNTk0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIxNyIgeT0iMjg0LjI5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDIiPuWPl+azqOa4iDwvdGV4dD48L2c+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uIiBpZD0iZW50MDAwNyIgZGF0YS1zb3VyY2UtbGluZT0iNiI+PHJlY3QgeD0iNyIgeT0iNDA4LjI5NyIgd2lkdGg9IjYyIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjxsaW5lIHgxPSI3IiB5MT0iNDM0LjU5NCIgeDI9IjY5IiB5Mj0iNDM0LjU5NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTciIHk9IjQyNi4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjQyIj7lh7rojbfmuIg8L3RleHQ+PC9nPjxnIGNsYXNzPSJlbmRfZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuZW5kLiIgaWQ9ImVudDAwMDkiIGRhdGEtc291cmNlLWxpbmU9IjciPjxlbGxpcHNlIGN4PSIzOCIgY3k9IjUzMC4yOTciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PGVsbGlwc2UgY3g9IjM4IiBjeT0iNTMwLjI5NyIgcng9IjYiIHJ5PSI2IiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjwhLS1saW5rICpzdGFydCogdG8g5pyq5Y+X5LuYLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDEiIGRhdGEtZW50aXR5LTI9ImVudDAwMDIiIGlkPSJsbmszIiBkYXRhLXNvdXJjZS1saW5lPSIzIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTM4LDYzLjY1NyBDMzgsNzcuNTg3IDM4LDk5LjI0NyAzOCwxMTguOTQ3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0iKnN0YXJ0Ki10by3mnKrlj5fku5giLz48cG9seWdvbiBwb2ludHM9IjM4LDEyMy45NDcsNDIsMTE0Ljk0NywzOCwxMTguOTQ3LDM0LDExNC45NDcsMzgsMTIzLjk0NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsg5pyq5Y+X5LuYIHRvIOWPl+azqOa4iC0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAyIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA0IiBpZD0ibG5rNSIgZGF0YS1zb3VyY2UtbGluZT0iNCIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0zOCwxNzQuNjg3IEMzOCwyMDAuMzc3IDM4LDIzNS41OTcgMzgsMjYxLjE4NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuacquWPl+S7mC10by3lj5fms6jmuIgiLz48cG9seWdvbiBwb2ludHM9IjM4LDI2Ni4xODcsNDIsMjU3LjE4NywzOCwyNjEuMTg3LDM0LDI1Ny4xODcsMzgsMjY2LjE4NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxMDAuNjMzIiB5PSIyMTcuMzY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI3MS43MzUiPlBsYWNlT3JkZXI8L3RleHQ+PHRleHQgeD0iMzkiIHk9IjIzMi40OTciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE5NSI+77yI5Ye66I235pel44Gr5L2/44GI44KL44Ot44OD44OI44KS5byV5b2T77yJPC90ZXh0PjwvZz48IS0tbGluayDlj5fms6jmuIggdG8g5Y+X5rOo5riILS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDQiIGRhdGEtZW50aXR5LTI9ImVudDAwMDQiIGlkPSJsbms2IiBkYXRhLXNvdXJjZS1saW5lPSI1IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTY5LjIzLDI3OC43MTcgQzg3LjI0LDI3Ni4xNDcgMTA0LDI4MC4zMzcgMTA0LDI5MS4yOTcgQzEwNCwzMDIuMjU3IDkyLjE5LDMwNy4xNTMgNzQuMTgsMzA0LjU4MyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuWPl+azqOa4iC10by3lj5fms6jmuIgiLz48cG9seWdvbiBwb2ludHM9IjY5LjIzLDMwMy44NzcsNzcuNTc1LDMwOS4xMDgsNzQuMTgsMzA0LjU4Myw3OC43MDUsMzAxLjE4OCw2OS4yMywzMDMuODc3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjIxOS4wNzgiIHk9IjI4OC4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjgwLjg0NCI+Q2hhbmdlRGF0ZTwvdGV4dD48dGV4dCB4PSIxMTAiIHk9IjMwMy40OTciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI5OSI+77yI5byV5b2T44KS5oi744GX44Gm44CB5aSJ5pu05b6M44Gu5Ye66I235pel44Gn5byV44GN5b2T44Gm55u044GZ77yJPC90ZXh0PjwvZz48IS0tbGluayDlj5fms6jmuIggdG8g5Ye66I235riILS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDQiIGRhdGEtZW50aXR5LTI9ImVudDAwMDciIGlkPSJsbms4IiBkYXRhLXNvdXJjZS1saW5lPSI2IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTM4LDMxNi42ODcgQzM4LDM0Mi4zNzcgMzgsMzc3LjU5NyAzOCw0MDMuMTg3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i5Y+X5rOo5riILXRvLeWHuuiNt+a4iCIvPjxwb2x5Z29uIHBvaW50cz0iMzgsNDA4LjE4Nyw0MiwzOTkuMTg3LDM4LDQwMy4xODcsMzQsMzk5LjE4NywzOCw0MDguMTg3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjE2Ny44MjMiIHk9IjM1OS4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI4LjM1NSI+U2hpcDwvdGV4dD48dGV4dCB4PSIzOSIgeT0iMzc0LjQ5NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMjg2Ij7vvIjlh7rojbfml6Xjga7liY3ml6XjgavjgIHlvJXlvZPjgYzotrPjgorjgabjgYTjgabjgIHlhaXojbfmuIjvvIk8L3RleHQ+PC9nPjwhLS1saW5rIOWHuuiNt+a4iCB0byAqZW5kKi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA3IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA5IiBpZD0ibG5rMTAiIGRhdGEtc291cmNlLWxpbmU9IjciIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMzgsNDU4Ljc1NyBDMzgsNDc4LjMzNyAzOCw0OTkuNzg3IDM4LDUxNC4wOTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLlh7rojbfmuIgtdG8tKmVuZCoiLz48cG9seWdvbiBwb2ludHM9IjM4LDUxOS4wOTcsNDIsNTEwLjA5NywzOCw1MTQuMDk3LDM0LDUxMC4wOTcsMzgsNTE5LjA5NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PD9wbGFudHVtbC1zcmMgUlAzRElpRDA1OE50VU9mUDJ0cTE1c3ZxaC0xSU5HR1RSQTRLQU5jMHRlb2Jhd0oxZHJBWXc0QjRMWjVPYTlPZ0RqTTdrUHI5VHRxNXhzSWFYVTljazNFU1V4dnBuZ2p1TFN4S1V1WG1mUEVVVVdocXRHWnpRdE1QZWpfOG14NWtIV1czNU5LSHVhS2M0SmZxcFRDN0ViNHllY1lYSTFUUHUzVzc2cVVpTERmWS1sdkxOSUlwb09zcGQ4ZnQ2bE5tSE56QWppZHNna3VudHdzVnlGZlhaS25Md3NpVVZuMFU4UHJEVm4wYS1YNkFEbkcyWEpIZmlnd1FUV25jdlJCa2tMcnNRd1R5bl9NdXpJbk1RNVZCMktBMnFDUzZzN2hna3NxZ2hRM0Y5QVB3SFdfemRGaDN4SnlpZ296Ty0tTkFzTmhvV0dmWU15NjBCMXRReV80R19UM0d1Vm1sR3hEZFZHaDRxakdXdzBqXzBHMDA/PjwvZz48L3N2Zz4=" class="uml" alt="uml diagram" title="" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIGRhdGEtZGlhZ3JhbS10eXBlPSJTVEFURSIgc3R5bGU9IndpZHRoOjQzMHB4O2hlaWdodDo1NTVweDtiYWNrZ3JvdW5kOiNGRkZGRkY7IiB3aWR0aD0iNDMwcHgiIGhlaWdodD0iNTU1cHgiIHZpZXdCb3g9IjAgMCA0MzAgNTU1IiB6b29tQW5kUGFuPSJtYWduaWZ5IiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBjb250ZW50U3R5bGVUeXBlPSJ0ZXh0L2NzcyI+PD9wbGFudHVtbCAxLjIwMjYuMTA/PjxkZWZzLz48ZyBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgbGVuZ3RoQWRqdXN0PSJzcGFjaW5nIj48ZyBjbGFzcz0idGl0bGUiIGRhdGEtc291cmNlLWxpbmU9IjEiPjx0ZXh0IHg9IjU3LjUwMSIgeT0iMjIuOTk1IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSIzMDcuOTk5IiBmb250LXdlaWdodD0iNzAwIj7lsYrjgZHml6XlpInmm7TjgpLlkKvjgoDnirbmhYvjga7li5XjgY3vvIjjgZPjga7nq6Djga7jg6Ljg4fjg6vvvIk8L3RleHQ+PC9nPjxnIGNsYXNzPSJzdGFydF9lbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii5zdGFydC4iIGlkPSJlbnQwMDAxIiBkYXRhLXNvdXJjZS1saW5lPSIzIj48ZWxsaXBzZSBjeD0iMzgiIGN5PSI1My4yOTciIHJ4PSIxMCIgcnk9IjEwIiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjxnIGNsYXNzPSJlbnRpdHkiIGRhdGEtcXVhbGlmaWVkLW5hbWU9Ii4uLiIgaWQ9ImVudDAwMDIiIGRhdGEtc291cmNlLWxpbmU9IjMiPjxyZWN0IHg9IjciIHk9IjEyNC4yOTciIHdpZHRoPSI2MiIgaGVpZ2h0PSI1MCIgZmlsbD0iI0YxRjFGMSIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7IiByeD0iMTIuNSIgcnk9IjEyLjUiLz48bGluZSB4MT0iNyIgeTE9IjE1MC41OTQiIHgyPSI2OSIgeTI9IjE1MC41OTQiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIvPjx0ZXh0IHg9IjE3IiB5PSIxNDIuMjkyIiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjE0IiB0ZXh0TGVuZ3RoPSI0MiI+5pyq5Y+X5LuYPC90ZXh0PjwvZz48ZyBjbGFzcz0iZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuLi4iIGlkPSJlbnQwMDA0IiBkYXRhLXNvdXJjZS1saW5lPSI0Ij48cmVjdCB4PSI3IiB5PSIyNjYuMjk3IiB3aWR0aD0iNjIiIGhlaWdodD0iNTAiIGZpbGw9IiNGMUYxRjEiIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MC41OyIgcng9IjEyLjUiIHJ5PSIxMi41Ii8+PGxpbmUgeDE9IjciIHkxPSIyOTIuNTk0IiB4Mj0iNjkiIHkyPSIyOTIuNTk0IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiLz48dGV4dCB4PSIxNyIgeT0iMjg0LjI5MiIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxNCIgdGV4dExlbmd0aD0iNDIiPuWPl+azqOa4iDwvdGV4dD48L2c+PGcgY2xhc3M9ImVudGl0eSIgZGF0YS1xdWFsaWZpZWQtbmFtZT0iLi4uIiBpZD0iZW50MDAwNyIgZGF0YS1zb3VyY2UtbGluZT0iNiI+PHJlY3QgeD0iNyIgeT0iNDA4LjI5NyIgd2lkdGg9IjYyIiBoZWlnaHQ9IjUwIiBmaWxsPSIjRjFGMUYxIiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjAuNTsiIHJ4PSIxMi41IiByeT0iMTIuNSIvPjxsaW5lIHgxPSI3IiB5MT0iNDM0LjU5NCIgeDI9IjY5IiB5Mj0iNDM0LjU5NCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDowLjU7Ii8+PHRleHQgeD0iMTciIHk9IjQyNi4yOTIiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTQiIHRleHRMZW5ndGg9IjQyIj7lh7rojbfmuIg8L3RleHQ+PC9nPjxnIGNsYXNzPSJlbmRfZW50aXR5IiBkYXRhLXF1YWxpZmllZC1uYW1lPSIuZW5kLiIgaWQ9ImVudDAwMDkiIGRhdGEtc291cmNlLWxpbmU9IjciPjxlbGxpcHNlIGN4PSIzOCIgY3k9IjUzMC4yOTciIHJ4PSIxMSIgcnk9IjExIiBmaWxsPSJub25lIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PGVsbGlwc2UgY3g9IjM4IiBjeT0iNTMwLjI5NyIgcng9IjYiIHJ5PSI2IiBmaWxsPSIjMjIyIiBzdHlsZT0ic3Ryb2tlOiMyMjI7c3Ryb2tlLXdpZHRoOjE7Ii8+PC9nPjwhLS1saW5rICpzdGFydCogdG8g5pyq5Y+X5LuYLS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDEiIGRhdGEtZW50aXR5LTI9ImVudDAwMDIiIGlkPSJsbmszIiBkYXRhLXNvdXJjZS1saW5lPSIzIiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTM4LDYzLjY1NyBDMzgsNzcuNTg3IDM4LDk5LjI0NyAzOCwxMTguOTQ3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0iKnN0YXJ0Ki10by3mnKrlj5fku5giLz48cG9seWdvbiBwb2ludHM9IjM4LDEyMy45NDcsNDIsMTE0Ljk0NywzOCwxMTguOTQ3LDM0LDExNC45NDcsMzgsMTIzLjk0NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PCEtLWxpbmsg5pyq5Y+X5LuYIHRvIOWPl+azqOa4iC0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDAyIiBkYXRhLWVudGl0eS0yPSJlbnQwMDA0IiBpZD0ibG5rNSIgZGF0YS1zb3VyY2UtbGluZT0iNCIgZGF0YS1saW5rLXR5cGU9ImRlcGVuZGVuY3kiPjxwYXRoIGQ9Ik0zOCwxNzQuNjg3IEMzOCwyMDAuMzc3IDM4LDIzNS41OTcgMzgsMjYxLjE4NyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuacquWPl+S7mC10by3lj5fms6jmuIgiLz48cG9seWdvbiBwb2ludHM9IjM4LDI2Ni4xODcsNDIsMjU3LjE4NywzOCwyNjEuMTg3LDM0LDI1Ny4xODcsMzgsMjY2LjE4NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48dGV4dCB4PSIxMDAuNjMzIiB5PSIyMTcuMzY0IiBmaWxsPSIjMDAwIiBmb250LXNpemU9IjEzIiB0ZXh0TGVuZ3RoPSI3MS43MzUiPlBsYWNlT3JkZXI8L3RleHQ+PHRleHQgeD0iMzkiIHk9IjIzMi40OTciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjE5NSI+77yI5Ye66I235pel44Gr5L2/44GI44KL44Ot44OD44OI44KS5byV5b2T77yJPC90ZXh0PjwvZz48IS0tbGluayDlj5fms6jmuIggdG8g5Y+X5rOo5riILS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDQiIGRhdGEtZW50aXR5LTI9ImVudDAwMDQiIGlkPSJsbms2IiBkYXRhLXNvdXJjZS1saW5lPSI1IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTY5LjIzLDI3OC43MTcgQzg3LjI0LDI3Ni4xNDcgMTA0LDI4MC4zMzcgMTA0LDI5MS4yOTcgQzEwNCwzMDIuMjU3IDkyLjE5LDMwNy4xNTMgNzQuMTgsMzA0LjU4MyIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxOyIgZmlsbD0ibm9uZSIgaWQ9IuWPl+azqOa4iC10by3lj5fms6jmuIgiLz48cG9seWdvbiBwb2ludHM9IjY5LjIzLDMwMy44NzcsNzcuNTc1LDMwOS4xMDgsNzQuMTgsMzA0LjU4Myw3OC43MDUsMzAxLjE4OCw2OS4yMywzMDMuODc3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjIxOS4wNzgiIHk9IjI4OC4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjgwLjg0NCI+Q2hhbmdlRGF0ZTwvdGV4dD48dGV4dCB4PSIxMTAiIHk9IjMwMy40OTciIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI5OSI+77yI5byV5b2T44KS5oi744GX44Gm44CB5aSJ5pu05b6M44Gu5Ye66I235pel44Gn5byV44GN5b2T44Gm55u044GZ77yJPC90ZXh0PjwvZz48IS0tbGluayDlj5fms6jmuIggdG8g5Ye66I235riILS0+PGcgY2xhc3M9ImxpbmsiIGRhdGEtZW50aXR5LTE9ImVudDAwMDQiIGRhdGEtZW50aXR5LTI9ImVudDAwMDciIGlkPSJsbms4IiBkYXRhLXNvdXJjZS1saW5lPSI2IiBkYXRhLWxpbmstdHlwZT0iZGVwZW5kZW5jeSI+PHBhdGggZD0iTTM4LDMxNi42ODcgQzM4LDM0Mi4zNzcgMzgsMzc3LjU5NyAzOCw0MDMuMTg3IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7IiBmaWxsPSJub25lIiBpZD0i5Y+X5rOo5riILXRvLeWHuuiNt+a4iCIvPjxwb2x5Z29uIHBvaW50cz0iMzgsNDA4LjE4Nyw0MiwzOTkuMTg3LDM4LDQwMy4xODcsMzQsMzk5LjE4NywzOCw0MDguMTg3IiBmaWxsPSIjMTgxODE4IiBzdHlsZT0ic3Ryb2tlOiMxODE4MTg7c3Ryb2tlLXdpZHRoOjE7c3Ryb2tlLWxpbmVqb2luOm1pdGVyO3N0cm9rZS1taXRlcmxpbWl0OjEwOyIvPjx0ZXh0IHg9IjIwMC4zMjMiIHk9IjM1OS4zNjQiIGZpbGw9IiMwMDAiIGZvbnQtc2l6ZT0iMTMiIHRleHRMZW5ndGg9IjI4LjM1NSI+U2hpcDwvdGV4dD48dGV4dCB4PSIzOSIgeT0iMzc0LjQ5NyIgZmlsbD0iIzAwMCIgZm9udC1zaXplPSIxMyIgdGV4dExlbmd0aD0iMzUxIj7vvIjlh7rojbfml6XvvIjlsYrjgZHml6Xjga7liY3ml6XvvInjgavjgIHlvJXlvZPjgYzotrPjgorjgabjgYTjgabjgIHlhaXojbfmuIjvvIk8L3RleHQ+PC9nPjwhLS1saW5rIOWHuuiNt+a4iCB0byAqZW5kKi0tPjxnIGNsYXNzPSJsaW5rIiBkYXRhLWVudGl0eS0xPSJlbnQwMDA3IiBkYXRhLWVudGl0eS0yPSJlbnQwMDA5IiBpZD0ibG5rMTAiIGRhdGEtc291cmNlLWxpbmU9IjciIGRhdGEtbGluay10eXBlPSJkZXBlbmRlbmN5Ij48cGF0aCBkPSJNMzgsNDU4Ljc1NyBDMzgsNDc4LjMzNyAzOCw0OTkuNzg3IDM4LDUxNC4wOTciIHN0eWxlPSJzdHJva2U6IzE4MTgxODtzdHJva2Utd2lkdGg6MTsiIGZpbGw9Im5vbmUiIGlkPSLlh7rojbfmuIgtdG8tKmVuZCoiLz48cG9seWdvbiBwb2ludHM9IjM4LDUxOS4wOTcsNDIsNTEwLjA5NywzOCw1MTQuMDk3LDM0LDUxMC4wOTcsMzgsNTE5LjA5NyIgZmlsbD0iIzE4MTgxOCIgc3R5bGU9InN0cm9rZTojMTgxODE4O3N0cm9rZS13aWR0aDoxO3N0cm9rZS1saW5lam9pbjptaXRlcjtzdHJva2UtbWl0ZXJsaW1pdDoxMDsiLz48L2c+PD9wbGFudHVtbC1zcmMgUlAzRklpRDA0Q1JsVU9lejJ0cTEzcnhxaGsxSEZHSFRSQTRLQU5jMEpqUklKVEJXZHJBWXc0NzRMWjRlSTRpTGMtaDNKN1ZKTXJfMXNRb3NBNXdNc003Yy10dFZVMU1sb2ZidzJIN0VURDlKVHU2LTZnOV9oYXZKejFqdkVEQkQyRTVQSExzNFU5djlYMHZ6eV9JNk5YSXRBNWVlcWRhTUVDeEVvWHVoYlRRT2xkdks5eWJxVkU0aWdnOUZmSHV5dzNWOUxqYk1yVHRkY19LM05qLWphUVhnbFNfWUx5OFpmREY5OXU5NEZxQm5YNEFXYUNQRHJiTUpaaTRpTFZ2Z2hmVlRzWTdWUzNya0RPaUxzakxvWjkwV3pCNDFEZnh3UTlqOEktV3ozTEN5Q21femRGQjN2SnlpRXItbWppa0xlel9FSlZycEgyQ1VuNEtwZTRJNlF5cjBVcE9RZTF5UUN0M3lSUWRQaXg4NVNTNG1IQmhlNW0wMD8+PC9nPjwvc3ZnPg==" class="uml" alt="uml diagram" title="" /></p>
 <table>
 <thead>
 <tr>
@@ -5605,6 +5605,10 @@
 <div class="highlight"><pre><span></span><code>apps/bouquet/verification/run-tla.sh<span class="w"> </span>Bouquet
 </code></pre></div>
 <p><code>OK   Bouquet   期待=pass 実際=pass</code> と出れば準備完了です。実行は、筆者の環境では数秒です。</p>
+<p>この章からのコマンドは、<strong>リポジトリのルート</strong>で実行します。反例の道筋を自分で見るときは、モデルのあるディレクトリで TLC を直接実行します（<code>run-tla.sh</code> は、結果の要約だけを出します）。</p>
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>apps/bouquet/verification/tla
+java<span class="w"> </span>-cp<span class="w"> </span>../.cache/tla2tools.jar<span class="w"> </span>tlc2.TLC<span class="w"> </span>-deadlock<span class="w"> </span>-config<span class="w"> </span>Bouquet_NoStateCheck.cfg<span class="w"> </span>Bouquet
+</code></pre></div>
 <blockquote>
 <p>TLC の出力は、日本語の文字列を含みます。出力が <code>???</code> と化けるときは、<code>LC_ALL=C.UTF-8</code> を付けて実行してください。</p>
 </blockquote>
@@ -5623,7 +5627,7 @@
 <li><strong>不変条件</strong>：どの状態でも成り立つこと。例：<code>ReservedEnough</code></li>
 <li><strong>動作の性質</strong>：状態の変わり方についての約束。例：<code>ShippedDateFixed</code>（出荷済の受注の届け日は、動作の前後で変わらない）</li>
 </ul>
-<p>TLC は、初期状態から、動作で行ける状態を<strong>幅優先</strong>ですべて調べます。幅優先なので、約束を破る状態が見つかったときの道筋は、<strong>最短</strong>になります。</p>
+<p>TLC は、初期状態から、動作で行ける状態を<strong>幅優先</strong>ですべて調べます。幅優先なので、約束を破る状態が見つかったときの道筋は、短くなります。ただし、この連載の実行は複数のスレッド（<code>-workers auto</code>）なので、<strong>最短であることは保証されません</strong>。筆者は、反例の長さ（状態の数）を、実測した値として載せます。</p>
 <h3 id="_6">範囲を決める<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
 <p>すべての状態を調べるので、範囲は有限に切ります。この章のモデルは、次のとおりです。</p>
 <div class="highlight"><pre><span></span><code>SPECIFICATION Spec
@@ -5653,7 +5657,7 @@ PROPERTY ShippedDateFixed
 <p>受注 <code>o1</code>〜<code>o3</code>、ロット <code>l1</code>〜<code>l3</code>、日数 4。<code>CheckState</code>・<code>CheckStock</code> が、この章で外して試す 2 つの検査です。範囲の外（単品が 2 種、受注が 4 つ）で何が起きるかは、このモデルは何も言いません。</p>
 <h2 id="_7">プログラミング<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <h3 id="1">1. 引当の候補<a class="headerlink" href="#1" title="Permanent link">&para;</a></h3>
-<p>出荷日の前日までに入荷するロットから、必要な数量を引き当てる方法を、すべて列挙します（TLC が全部の組み合わせを試します）。</p>
+<p>出荷日までに入荷するロットから、必要な数量を引き当てる方法を、すべて列挙します（TLC が全部の組み合わせを試します）。</p>
 <div class="highlight"><pre><span></span><code>\* 出荷日 d-1 に使えるロットから、必要数量を引き当てる方法（予定在庫を含む）。
 \* AcceptShort のときは必要数量に満たなくても受け付ける。
 Alloc(o, d, av) ==
@@ -5857,9 +5861,10 @@ Finished in 04s at (2026-12-22 02:26:42)
 <p><code>No error has been found</code>。調べた状態は、出力の <code>distinct states found</code> の行のとおりです。<strong>この範囲では</strong>、INV-08・INV-11 は守られています。</p>
 <h3 id="7-scala">7. 反例を Scala の約束にする<a class="headerlink" href="#7-scala" title="Permanent link">&para;</a></h3>
 <p>TLA+ のモデルは、Scala の Decider を機械的に生成するものではありません。反例が教えてくれた「足りない前提」を、<strong>人が</strong> Decider に写します。C-01 と C-02 は、実装では次の約束になりました。</p>
-<p>届け日変更のコマンドは、変更後の出荷日に花が足りるか（<code>stockEnough</code>）を引数に受けます。在庫の判定は在庫側が行い、結果だけを渡します（ADR 0008）。</p>
-<div class="highlight"><pre><span></span><code><span class="cm">/** 届け日変更（BUC-04）。`stockEnough` は、変更後の出荷日に花材が足りるか（INV-11）。在庫の判定は在庫側（`projectedStock`）で</span>
-<span class="cm">  * 行い、結果だけをここに渡す（ADR 0008）。</span>
+<p>届け日変更のコマンドは、変更後の出荷日に花が足りるか（<code>stockEnough</code>）を引数に受けます。在庫の判定は在庫側が行い、結果だけを渡します（ADR 0008）。実装では、旧い引当を解放した在庫に対して、<code>InventoryDecider</code> が引当を受け付けるかどうかを、殻の <code>CommandHandler</code> が確かめて渡します。</p>
+<p>人が写したものと、写していないものは、次のとおりです（全体レビューの指摘で、書き足しました）。</p>
+<div class="highlight"><pre><span></span><code><span class="cm">/** 届け日変更（BUC-04）。`stockEnough` は、変更後の出荷日に花材が足りるか（INV-11）。在庫の判定は、殻（`CommandHandler`）が、旧い</span>
+<span class="cm">  * 引当を解放した在庫に対する `InventoryDecider` の引当の可否で行い、結果だけをここに渡す（ADR 0008）。</span>
 <span class="cm">  */</span>
 <span class="k">case</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">ChangeDeliveryDate</span><span class="p">(</span><span class="n">orderId</span><span class="p">:</span><span class="w"> </span><span class="nc">OrderId</span><span class="p">,</span><span class="w"> </span><span class="n">newDate</span><span class="p">:</span><span class="w"> </span><span class="nc">DeliveryDate</span><span class="p">,</span><span class="w"> </span><span class="n">stockEnough</span><span class="p">:</span><span class="w"> </span><span class="nc">Boolean</span><span class="p">)</span><span class="w"> </span><span class="k">extends</span><span class="w"> </span><span class="nc">OrderCommand</span>
 </code></pre></div>
@@ -5881,6 +5886,43 @@ Finished in 04s at (2026-12-22 02:26:42)
 <span class="p">}.</span><span class="n">holds</span>
 </code></pre></div>
 <p>第 3 章の最後で触れた、<code>OrderPropertySpec</code> の INV-08・INV-11 のテストが、この 2 つの約束を ScalaCheck で確かめています。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">論点</th>
+<th style="text-align: left;">TLA+ のモデル</th>
+<th style="text-align: left;">Scala の実装</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">引当の対象</td>
+<td style="text-align: left;">入荷予定日までに入荷するロット（未入荷のロットも、予定日で引き当てる）</td>
+<td style="text-align: left;">入荷済のロットだけ（発注と在庫の接続は、<code>application</code> にありません）</td>
+</tr>
+<tr>
+<td style="text-align: left;">品質維持期限</td>
+<td style="text-align: left;"><strong>ありません</strong>（条件は入荷予定日だけ）</td>
+<td style="text-align: left;"><code>usableOn</code> で検査します</td>
+</tr>
+<tr>
+<td style="text-align: left;">受注・出荷の日付</td>
+<td style="text-align: left;"><code>d - 1 &gt;= today</code>、出荷は <code>today = dd - 1</code></td>
+<td style="text-align: left;"><code>CommandHandler</code> の <code>placeOrder</code>・<code>ship</code> は現在日を受け取らず、検査しません</td>
+</tr>
+<tr>
+<td style="text-align: left;">届け日変更の回数の上限・過去日の拒否</td>
+<td style="text-align: left;">変更の回数に上限（A-35）、<code>d - 1 &gt;= today</code>（A-30）</td>
+<td style="text-align: left;">Stainless の証明の外の <code>CommandHandler</code> が検査します</td>
+</tr>
+<tr>
+<td style="text-align: left;">出荷日の当日に出荷する運用</td>
+<td style="text-align: left;"><code>GuardTick</code> で強制</td>
+<td style="text-align: left;">対応する仕組みがありません</td>
+</tr>
+</tbody>
+</table>
+<p>この差は、モデルで見つけた反例が、実装でも同じ形で起きるとは限らないことを意味します。たとえば C-02 は、未入荷のロットを引当に持つ反例ですが、実装の <code>stockEnough</code> は入荷済のロットだけを見ます。期限切れの側は、TLA+ では調べていません。</p>
 <h3 id="_8">予想の答え合わせ<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5908,7 +5950,7 @@ Finished in 04s at (2026-12-22 02:26:42)
 </tr>
 </tbody>
 </table>
-<p>反例の状態数は、実行のたびに少し変わります。TLC は複数のスレッドで探索するためで、筆者が同じ構成を 2 回実行したところ、C-01 で調べた状態数が 796 と 820 でした。変わらないのは、破られる約束と、道筋が最短であることです。</p>
+<p>反例の状態数は、実行のたびに少し変わります。TLC は複数のスレッドで探索するためで、筆者が同じ構成を 2 回実行したところ、C-01 で調べた状態数が 796 と 820 でした。変わらなかったのは、破られる約束と、道筋の長さ（状態の数）です（この 2 回の実行で。1 スレッドなら最短になりますが、筆者は 1 スレッドでは確かめていません）。</p>
 <h2 id="_9">規則で言うと<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -5945,22 +5987,22 @@ Finished in 04s at (2026-12-22 02:26:42)
 <h2 id="_10">練習問題<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
 <ol>
 <li><code>Bouquet.cfg</code> の <code>MaxDay</code> を 4 から 5 に変えて TLC を実行してください。調べる状態の数はどうなりますか。変える前と比べてください</li>
-<li><code>ChangeDate</code> の <code>d - 1 &gt;= today</code>（変更後の出荷日は現在日以上）を消すと、どの性質が破られますか。実行して確かめてください（消したら元に戻します）</li>
+<li><code>ChangeDate</code> の <code>d - 1 &gt;= today</code>（変更後の出荷日は現在日以上。仮定 A-30）を消すと、<code>Bouquet.cfg</code> で破られる性質はあるでしょうか。第 7 章の <code>Bouquet_L.cfg</code> では、どうでしょうか。実行して確かめてください（消したら元に戻します）</li>
 <li>反例の状態数が実行のたびに変わるのに、反例の長さ（C-01 の 4 つの状態）は変わらないのはなぜですか</li>
 </ol>
 <details>
 <summary>ヒント</summary>
 
-1. 筆者はこの変更の結果を測っていません。実行して、元の出力の `distinct states found` と比べてください
-2. 筆者は測っていません。性質は `ShippedDateFixed` と `ReservedEnough` のほかに、`Bouquet.cfg` に並んでいる不変条件もあります。どの性質の名前が `Error:` の行に出るかを見てください
-3. TLC は幅優先で探索します。最も浅い層で最初に見つかった違反を示すので、層の数（道筋の長さ）は変わりません。同じ層のどの状態で止まるかは、スレッドの順番で変わります
+1. 筆者が測ったところ、`MaxDay = 5` では反例なしで、調べた状態は 41,434 でした（`MaxDay = 4` は 15,567）。日数を 1 日増やすと、状態は約 2.7 倍です
+2. 筆者が測ったところ、`Bouquet.cfg` では**何も破られず**、反例なしで終わりました（調べた状態は 33,383）。一方、`Bouquet_L.cfg` では、`OrderEventuallyShipped`（L-01）が破られました。この章の安全性の性質は、A-30 を守る性質を持たないので、通ります。A-30 を外した影響は、「いつかは出荷される」という約束で初めて見えます。筆者は、反例の道筋を読んでいません
+3. TLC は幅優先で探索します。浅い層から調べるので、違反が見つかる層は、同じ構成なら近くなります。筆者の実行では、状態数が変わっても、道筋の長さは変わりませんでした。複数のスレッドでは、最短であることまでは保証されません
 
 </details>
 
 <h2 id="_11">まとめ<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
 <ul>
 <li>TLA+ と TLC で、届け日変更の設計を、実装の前に調べました</li>
-<li>受注済の検査を外すと、出荷済の届け日が変わる最短の道筋（4 つの状態）が見つかりました。在庫の検査を外すと、入荷前のロットを引当に持ったままになる道筋（3 つの状態）が見つかりました</li>
+<li>受注済の検査を外すと、出荷済の届け日が変わる短い道筋（4 つの状態）が見つかりました。在庫の検査を外すと、入荷前のロットを引当に持ったままになる道筋（3 つの状態）が見つかりました</li>
 <li>検査を戻すと、この範囲では反例なしで終わります。保証は、範囲の中だけです</li>
 <li>反例は、人が Scala の Decider の引数（<code>stockEnough</code>）と補題に写しました</li>
 </ul>

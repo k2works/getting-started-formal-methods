@@ -5598,7 +5598,7 @@
 </table>
 <p>前提：第 6 章を読んでいること。Promela を読んだことがなくても読めるように書きます。</p>
 <blockquote>
-<p>この章の反例には、<code>S-01</code>〜<code>S-03</code> の番号を付けます。第 6・7 章の <code>C-01</code>〜<code>C-05</code> は TLC の反例です。検証報告書の <code>C-06</code>・<code>C-07</code> は、第 9 章の実装の反例です。</p>
+<p>この章の反例には、<code>S-01</code>〜<code>S-03</code> の番号を付けます。第 6・7 章の <code>C-01</code>〜<code>C-05</code> は TLC の反例です。検証報告書の <code>C-06</code>（実装の <code>NaiveStore</code>）は第 9 章の実装の反例、<code>C-07</code>（<code>Resend_Loose</code>）は第 9 章の TLC の反例です。</p>
 </blockquote>
 <h2 id="_2">準備<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p><code>spin</code> をインストールして（Ubuntu なら <code>apt-get install spin</code>）、付属のスクリプトを実行します。構成ごとに、期待どおりの結果（通る・反例が出る）かを照合します。</p>
@@ -5769,7 +5769,7 @@ spin: trail ends after 50 steps
 </ol>
 <p>ロット 1 は、残りにも、<code>PlaceB</code> の引当にも載ります。数量が合わなくなります（INV-10）。「読んでから書くまでの間に、別の処理が書いた」ことが、見落とされました。</p>
 <h3 id="3-reds-02">3. 出荷を足すと、別の約束が破られる（Red、S-02）<a class="headerlink" href="#3-reds-02" title="Permanent link">&para;</a></h3>
-<p><code>ShipA</code>（出荷）を足して（<code>-DSHIP</code>）、同じく排他なしで実行します。</p>
+<p><code>ShipA</code>（出荷）を足して（<code>-DSHIP</code>）、同じく排他なしで実行します。<code>ShipA</code> の中身は、<code>apps/bouquet/verification/spin/Reserve.pml</code> の <code>proctype ShipA</code> です（受注 A が受注済のときだけ、出荷済にします）。</p>
 <div class="highlight"><pre><span></span><code>$ spin -DSHIP -DMODE=0 -run Reserve.pml
 （SPIN の出力から、検証器の設定の表を省いた）
 pan:1: assertion violated (stA==0) (at depth 38)

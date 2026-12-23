@@ -5585,7 +5585,7 @@
 </tr>
 <tr>
 <td style="text-align: left;">構成</td>
-<td style="text-align: left;"><code>Bouquet_L</code>（通る）、<code>Bouquet_L_NoFair</code>（C-03）、<code>Bouquet_L_Unlimited</code>（C-05）、<code>Bouquet_L_NoTickGuard</code>（C-04）</td>
+<td style="text-align: left;"><code>Bouquet_L</code>、<code>Bouquet_L_NoFair</code>、<code>Bouquet_L_Unlimited</code>、<code>Bouquet_L_NoTickGuard</code></td>
 </tr>
 </tbody>
 </table>
@@ -5707,6 +5707,7 @@ The depth of the complete state graph search is 6.
 <blockquote>
 <p>この読みは、出力の状態 5〜8 の <code>dd</code>（届け日）と <code>today</code>（現在日）の値から、筆者が読み取ったものです。TLC が理由を説明したわけではありません。</p>
 </blockquote>
+<p>L-02 まで破られる理由も、保存した全文から読み取ったものです。輪の間は、現在日が 2 のまま進みません（<code>o2</code> の届け日が 3 に戻るたびに、<code>GuardTick</code> が <code>Tick</code> を止めます）。入荷予定日が 3 のロット <code>l3</code> は、日が進まないので入荷せず、発注済のままです。つまり、変更の回数に上限がないと、L-01 を守る前提（日を進めない）が、L-02 の前提（日が進む）を妨げます。これも筆者の読みです。</p>
 <p>結論：<strong>届け日変更に回数の上限がないと、L-01 は成り立ちません</strong>。上限が要ります（仮定 A-35）。</p>
 <h3 id="3-redc-04">3. 日を進めるのに制限がないとき（Red、C-04）<a class="headerlink" href="#3-redc-04" title="Permanent link">&para;</a></h3>
 <p>上限を戻し（<code>MaxChanges = 1</code>）、出荷日が来た受注済があっても日を進められる設計にします（<code>GuardTick = FALSE</code>、<code>Bouquet_L_NoTickGuard.cfg</code>）。</p>
@@ -5735,7 +5736,7 @@ The depth of the complete state graph search is 15.
 <ul>
 <li><code>Ship("o1")</code> で、<code>o1</code> だけが出荷済になる</li>
 <li>現在日は 4（探索の最後の日）。<code>o2</code>・<code>o3</code> の届け日は 4 で、出荷日は 3。<strong>出荷日はもう過ぎている</strong></li>
-<li><code>Ship</code> は「現在日が出荷日の前日」のときだけ実行できるので、<code>o2</code>・<code>o3</code> は出荷できないまま、受注済に残る</li>
+<li><code>Ship</code> は「現在日が出荷日（届け日の前日）」のときだけ実行できるので、<code>o2</code>・<code>o3</code> は出荷できないまま、受注済に残る</li>
 </ul>
 <p>出荷日を過ぎた受注済の扱いを、このモデルは決めていません。そこで、<strong>「出荷日が来た受注済がある間は、日を進めない」</strong>（運用では、出荷日の当日に必ず出荷する）という前提を置きました（仮定 A-33）。</p>
 <div class="highlight"><pre><span></span><code>Tick ==

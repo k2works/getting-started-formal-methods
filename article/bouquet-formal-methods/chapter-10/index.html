@@ -5629,6 +5629,7 @@
 </tbody>
 </table>
 <p>「証明済」と「確認」は、強さが違います。表で同じ列に並べても、同じ重さには読ませません。</p>
+<p>1 つの要求を複数の層で守るとき（たとえば INV-08 は、Decider を Stainless が、設計を TLC が、実装をテストが守ります）は、<strong>層ごとに書き分け</strong>ます。要求全体としては、最も弱い層の言葉で読んでください。報告書の結果の列は、この表の言葉に揃えるのが理想ですが、現状は「排他ありで保証」のように条件を含む行が残っています。これは、この連載の報告書の弱点です（全体レビューで指摘されました）。</p>
 <h3 id="_6">「保証されないこと」を、結果と同じ行に書く<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
 <p>保証されないことを、報告書の末尾にまとめて書くと、<strong>読まれません</strong>。結果と同じ行の最後の列に書けば、結果を読む人の目に入ります。この連載では、最後の列を空にできないことにしました。</p>
 <h2 id="_7">プログラミング<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
@@ -5651,7 +5652,7 @@
 <td style="text-align: left;"><code>Lot</code> の型の不変条件。<code>evolve</code> は全域関数</td>
 <td style="text-align: left;">Stainless、ScalaCheck</td>
 <td style="text-align: left;">証明済</td>
-<td style="text-align: left;">Stainless Valid。仮実装で INVALID を確認。入荷日 ≦ 期限の条件は、Stainless が見ないので <code>AllocateSpec</code> のテストで確かめる（条件を消すと 1 件失敗する）</td>
+<td style="text-align: left;">Stainless Valid。仮実装で INVALID を確認。入荷日 ≦ 期限の条件は、条件を残したまま <code>Lot</code> を作る側の計算を誤ると Stainless が INVALID にする。条件そのものを消した場合は Stainless は気づかないので、<code>AllocateSpec</code> のテストで確かめる（条件を消すと 1 件失敗する）</td>
 <td style="text-align: left;">数量の上限は設けない。ScalaCheck は数量 1〜20 など限られた範囲</td>
 </tr>
 <tr>
@@ -5675,7 +5676,7 @@
 <td style="text-align: left;">購入単位は発注時点の値（ADR 0005）</td>
 <td style="text-align: left;">型、Stainless、ScalaCheck</td>
 <td style="text-align: left;">証明済</td>
-<td style="text-align: left;">Valid。変異で 4 件落ちた</td>
+<td style="text-align: left;">Valid。発注の検査を外すと、Stainless が INVALID を 2 つ報告する（連載の第 5 章）</td>
 <td style="text-align: left;">分割入荷・数量違いは扱わない（未確定事項 9 は現状維持）</td>
 </tr>
 <tr>
@@ -5683,8 +5684,8 @@
 <td style="text-align: left;">同上</td>
 <td style="text-align: left;">型、Stainless、ScalaCheck</td>
 <td style="text-align: left;">証明済</td>
-<td style="text-align: left;">Valid</td>
-<td style="text-align: left;">入荷の遅れ・早まりは扱わない</td>
+<td style="text-align: left;">Valid。リードタイムの比較の <code>&gt;=</code> を <code>&gt;</code> に変えると、<code>domainTest</code> の 19 件中 10〜11 件が落ちる（連載の第 5 章。Stainless は Valid のまま。11 件のときは ScalaCheck の 1 件が加わる）</td>
+<td style="text-align: left;">入荷の遅れ・早まりは扱わない。境界の誤りは、Stainless ではなく例示テストが見つける</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-06 期限切れ・入荷前のロットを引き当てない</td>
@@ -5724,7 +5725,7 @@
 <td style="text-align: left;">TLC、SPIN、並行テスト</td>
 <td style="text-align: left;">排他ありで保証</td>
 <td style="text-align: left;">SPIN：排他なしは違反、atomic・ロック（昇順）は通る。実装：2 並行で片方だけ成功、<code>NaiveStore</code> では二重</td>
-<td style="text-align: left;">SPIN はロット 2・受注 2・プロセス 3。実装の並行テストは 2 並行と小さな負荷のみ。永続化ストアでの競合は未検証</td>
+<td style="text-align: left;">SPIN はロット 2・受注 2・プロセス 3。実装の並行テストは、2 件の新規受注の例示と小さな負荷のみ。受注と届け日変更、出荷と届け日変更、出荷どうしの並行はテストがない。永続化ストアでの競合は未検証</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-11 変更後の出荷日に足りる場合だけ確定</td>
@@ -5756,7 +5757,7 @@
 <td style="text-align: left;">TLC、ScalaCheck、例示</td>
 <td style="text-align: left;">確認</td>
 <td style="text-align: left;">TLC：記録ありは反例なし、変更上限 2・記録なし（Loose）は反例。応答消失後の再送は Duplicate</td>
-<td style="text-align: left;">現状は domain の守り（出荷済・変更 1 回）でも拒否される。TLA+ は受注 2。保持期間は無期限</td>
+<td style="text-align: left;">現状は、変更回数の上限（1 回、A-35。<code>application</code> の <code>CommandHandler</code> が守る）と、出荷は受注済のときだけ（Decider）という守りでも拒否される。TLA+ は受注 2。保持期間は無期限</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-15 デッドロックしない</td>
@@ -5776,10 +5777,10 @@
 </tr>
 <tr>
 <td style="text-align: left;">L-02 発注済はいずれ入荷済</td>
-<td style="text-align: left;">弱公平（Arrive）、入荷は入荷予定日以降いつでも（A-34）</td>
+<td style="text-align: left;">弱公平（Tick・Arrive）、入荷は入荷予定日以降いつでも（A-34）、変更回数に上限（A-35）</td>
 <td style="text-align: left;">TLC</td>
 <td style="text-align: left;">前提のもとで保証</td>
-<td style="text-align: left;">反例 C-03</td>
+<td style="text-align: left;">反例 C-03（公平性）・C-05（変更回数の上限）。<code>WF_vars(Tick)</code> を外しても破られる</td>
 <td style="text-align: left;">入荷が遅れる上限（期限）は未モデル</td>
 </tr>
 </tbody>
@@ -5790,6 +5791,8 @@
 <span class="k">-</span><span class="w"> </span>殻（`application`）の性質は、例示・性質・並行テストのみ。Stainless では証明していない。テストが調べた入力の範囲を超えると保証は無い
 <span class="k">-</span><span class="w"> </span>永続化（DB）、ネットワーク、複数プロセス間の競合。Bolt 7 の Event Store はインメモリ
 <span class="k">-</span><span class="w"> </span>要件定義の未確定事項 3・5・9 を現状維持にした前提（キャンセルなし、在庫不足は受け付けない、入荷は 1 回）。変えると L-01 などが成り立たなくなる（ADR 0007）
+<span class="k">-</span><span class="w"> </span>TLA+ のモデルと Scala の実装の対応は、人が手で写したもの。モデルと実装には、次の差がある（モデルは品質維持期限を持たない。実装の <span class="sb">`CommandHandler`</span> は出荷・受注の日付を検査しない。モデルは未入荷のロットも予定日で引き当てるが、実装の在庫は入荷済のロットだけ。届け日変更の回数の上限と過去日の拒否は、Stainless の証明の外の <span class="sb">`CommandHandler`</span> が持つ）
+<span class="k">-</span><span class="w"> </span>並行テストで確かめたのは、新規受注どうしの競合だけ。受注と届け日変更、出荷と届け日変更、出荷どうしの並行は、テストがない
 <span class="k">-</span><span class="w"> </span>要件定義そのものの正しさ。モデルは要件を写したもので、要件が間違っていれば検証も間違った仕様を守る
 </code></pre></div>
 <p>どれも、結果の表の行からは読み取りにくい、<strong>横断的な前提</strong>です。</p>
@@ -5809,7 +5812,7 @@
 <p>書き漏らしを、機械で見つけられるかを確かめます。INV-05 の行の最後の列を、空にして検査を実行しました。</p>
 <div class="highlight"><pre><span></span><code>NG: 検証報告書: INV-05 の「保証されないこと」の欄が空です
 </code></pre></div>
-<p>検査が落ちました。確かめた内容は、次のとおりです。</p>
+<p>検査が落ちました（出力は、報告書の検査の行だけを抜粋しています。実際には、報告書を差し込んだ第 10 章がテンプレートと違う、という NG も出ます）。確かめた内容は、次のとおりです。</p>
 <ul>
 <li>全 17 件の要求 ID が、表に 1 行ずつ載っていること（重複と欠落がないこと）</li>
 <li>各行の最後の列が、空でないこと</li>
@@ -5900,18 +5903,18 @@
 </tr>
 </tbody>
 </table>
-<p><strong>このモデルが成り立たない場面</strong>：最後の列が空でなければ、検査は通ります。「なし」や「特になし」と書かれても、機械は区別できません。その内容を読んで確かめるのは、レビューの仕事です。</p>
+<p><strong>このモデルが成り立たない場面</strong>：報告書の表の検査は、最後の列が空でないことしか見ません。「なし」や「特になし」と書かれても、表の検査は通ります（章の再生成を促す NG は、別に出ます）。その内容を読んで確かめるのは、レビューの仕事です。</p>
 <h2 id="_10">練習問題<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
 <ol>
-<li>INV-05 の「保証されないこと」の列を、<code>なし</code> に書き換えると、<code>article:check</code> は通るでしょうか。予想してから実行してください（元に戻します）</li>
+<li>INV-05 の「保証されないこと」の列を、<code>なし</code> に書き換えると、<code>article:check</code> はどう報告するでしょうか。予想してから実行してください（元に戻します。<code>git checkout -- docs/development/bouquet/verification_report.md</code>）</li>
 <li>報告書の表から INV-07 の行を 1 つ消すと、検査は何を報告するでしょうか。予想してから実行してください（元に戻します）</li>
 <li>「証明済」と「確認」を、別の列に分けるべきでしょうか。読み手の立場で、賛成と反対を 1 つずつ挙げてください</li>
 </ol>
 <details>
 <summary>ヒント</summary>
 
-1. 筆者は測っていません。検査は「空でないこと」を確かめるだけです
-2. 筆者は測っていません。検査は、不足している ID を報告する作りです。メッセージは、実行して確かめてください
+1. 筆者が測ったところ、報告書の表の検査は通りましたが、第 10 章が報告書を差し込んでいるため、「第 10 章がテンプレートと違います」という NG が出ました（`npx gulp article:build` で章を作り直すと、この NG は消えます）。NG の文面は `article:record` を勧めますが、この場合は記録を更新しないでください。記録は、ソースが変わったときだけ更新します
+2. 筆者が測ったところ、`検証報告書: INV-07 の行がありません` が出ました。同時に、第 10 章がテンプレートと違うという NG が、章ごとに出ます
 3. 正解はありません。分けると読み取りやすくなる一方、表が横に長くなり、行ごとの説明が離れます
 
 </details>

@@ -5451,7 +5451,7 @@
 </tr>
 </tbody>
 </table>
-<p>要求の正本は、<a href="https://github.com/k2works/case-study-bouquet-ai-dlc/blob/main/docs/requirements/bouquet/requirements_definition.md">要件定義</a>です。連載は要件を写さず、要求 ID で参照します。要求は全部で INV-01〜15 と L-01・L-02 です。</p>
+<p>業務の要件（BR-xx など）の正本は、<a href="https://github.com/k2works/case-study-bouquet-ai-dlc/blob/main/docs/requirements/bouquet/requirements_definition.md">要件定義</a>です。検証する性質（INV-xx・L-xx）の定義は、このリポジトリの<a href="../../../development/bouquet/learning_development_plan/">学習・開発計画</a>と、<a href="../../../design/bouquet/verification_requirements/">検証要求</a>にあります。連載は要件を写さず、要求 ID で参照します。要求は全部で INV-01〜15 と L-01・L-02 で、全 17 件の結果は第 10 章の表に並びます。</p>
 <h2 id="_4">保証の地図：どの要求をどのツールで確かめるか<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>1 つのツールで全部は確かめられません。受け持ちを分けます。</p>
 <table>
@@ -5468,7 +5468,7 @@
 <td style="text-align: left;">型・<code>require</code></td>
 <td style="text-align: left;">作れない値を作らない</td>
 <td style="text-align: left;">書くだけで効く</td>
-<td style="text-align: left;">値の関係までは書けない</td>
+<td style="text-align: left;">1 つの値の中の条件まで。操作の前後や、履歴の性質は書けない</td>
 </tr>
 <tr>
 <td style="text-align: left;">Stainless</td>
@@ -5545,7 +5545,7 @@
 <li><strong>練習問題</strong></li>
 <li><strong>まとめ</strong></li>
 </ol>
-<p>記事のコードと実行結果は、リポジトリの実装から機械で差し込み、<code>gulp article:check</code> で一致を確かめています。手で転記した箇所はありません。</p>
+<p>記事のコードは、リポジトリの実装から機械で差し込み、<code>gulp article:check</code> で一致を確かめています。実行結果は、取得した出力を保存して差し込みます。件数（Stainless・テスト）は、記録と CI のログを照合します。確かめていないものもあります。保存した出力が最新の実装と合っているか、本文に手で書いた件数、変異で壊した例のコードは、機械では検査していません。</p>
 
 
 

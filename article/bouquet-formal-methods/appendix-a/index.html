@@ -2363,10 +2363,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#a-1-scala-stainless-1" class="md-nav__link">
+  <a href="#1-scala-stainless-1" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A-1 Scala と Stainless のバージョンが 1 つに決まる（筆者の環境で起きた）
+        落とし穴 1 Scala と Stainless のバージョンが 1 つに決まる（筆者の環境で起きた）
       
     </span>
   </a>
@@ -2374,10 +2374,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-2-maven-central-429" class="md-nav__link">
+  <a href="#2-maven-central-429" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A-2 Maven Central が 429 を返す（筆者の環境で起きた）
+        落とし穴 2 Maven Central が 429 を返す（筆者の環境で起きた）
       
     </span>
   </a>
@@ -2385,10 +2385,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-3" class="md-nav__link">
+  <a href="#3" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A-3 日本語が ??? になる（再現した）
+        落とし穴 3 日本語が ??? になる（再現した）
       
     </span>
   </a>
@@ -2396,10 +2396,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-4-gulp-log-node" class="md-nav__link">
+  <a href="#4-gulp-log-node" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A-4 gulp に --log を渡すと Node のオプションとして扱われる（再現した）
+        落とし穴 4 gulp に --log を渡すと Node のオプションとして扱われる（再現した）
       
     </span>
   </a>
@@ -2407,10 +2407,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-5-node-test" class="md-nav__link">
+  <a href="#5-node-test" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A-5 node --test にディレクトリを渡すと動かない（再現した）
+        落とし穴 5 node --test にディレクトリを渡すと動かない（再現した）
       
     </span>
   </a>
@@ -2418,10 +2418,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#a-6-2-ci" class="md-nav__link">
+  <a href="#6-2-ci" class="md-nav__link">
     <span class="md-ellipsis">
       
-        A-6 2 コアの CI で、テストが止まる（筆者の環境で起きた）
+        落とし穴 6 2 コアの CI で、テストが止まる（筆者の環境で起きた）
       
     </span>
   </a>
@@ -5438,10 +5438,10 @@
 <li><strong>再現した</strong>：この付録のために、もう一度起こして出力を保存したもの</li>
 <li><strong>筆者の環境で起きた</strong>：プロジェクトの記録に残っているが、この付録のために再現していないもの。環境によっては、起きません</li>
 </ul>
-<h2 id="a-1-scala-stainless-1">A-1 Scala と Stainless のバージョンが 1 つに決まる（筆者の環境で起きた）<a class="headerlink" href="#a-1-scala-stainless-1" title="Permanent link">&para;</a></h2>
+<h2 id="1-scala-stainless-1">落とし穴 1 Scala と Stainless のバージョンが 1 つに決まる（筆者の環境で起きた）<a class="headerlink" href="#1-scala-stainless-1" title="Permanent link">&para;</a></h2>
 <p>Stainless 0.11.5 が受け付ける Scala は、LARA 版の 3.11.0-RC1 nightly だけでした。一般に配られている Scala 3.6.4 などでは、動きません。そのため、<code>domain</code> はこの版で、sbt は 1.13.2 で動かします。決定の理由は ADR 0001（<a href="../../../adr/bouquet/0001-scala-and-stainless-versions/">Scala と Stainless のバージョン</a>）にあります。</p>
 <p>テストは、Stainless の対象外の別モジュール（<code>domainTest</code>）に置き、<code>-experimental</code> を付けて実行します。</p>
-<h2 id="a-2-maven-central-429">A-2 Maven Central が 429 を返す（筆者の環境で起きた）<a class="headerlink" href="#a-2-maven-central-429" title="Permanent link">&para;</a></h2>
+<h2 id="2-maven-central-429">落とし穴 2 Maven Central が 429 を返す（筆者の環境で起きた）<a class="headerlink" href="#2-maven-central-429" title="Permanent link">&para;</a></h2>
 <p>筆者のクラウド環境では、<code>repo1.maven.org</code> が 429（アクセス過多）を返し、sbt の依存の取得が止まりました。次の 2 つで取得できました。</p>
 <ul>
 <li><code>~/.sbt/repositories</code> に、別のミラー（<code>https://maven-central.storage-download.googleapis.com/maven2/</code>）を書く</li>
@@ -5450,7 +5450,7 @@
 <div class="highlight"><pre><span></span><code><span class="nv">SBT_OPTS</span><span class="o">=</span>-Dsbt.override.build.repos<span class="o">=</span><span class="nb">true</span><span class="w"> </span>sbt<span class="w"> </span><span class="s2">"domainTest/test"</span>
 </code></pre></div>
 <p>429 は、ネットワークと時間帯に左右されます。起きなければ、不要です。</p>
-<h2 id="a-3">A-3 日本語が <code>???</code> になる（再現した）<a class="headerlink" href="#a-3" title="Permanent link">&para;</a></h2>
+<h2 id="3">落とし穴 3 日本語が <code>???</code> になる（再現した）<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
 <p>TLC の出力に出る日本語の値が、<code>???</code> になることがありました。ロケールが <code>C</code> のとき、Java の標準出力の文字コードが ASCII になるためです。</p>
 <div class="highlight"><pre><span></span><code>$ LANG=C LC_ALL=C java -cp tla2tools.jar tlc2.TLC -deadlock -config Resend_Loose.cfg BouquetResend | grep "st ="
 /\ st = (o1 :&gt; "???" @@ o2 :&gt; "???")
@@ -5458,8 +5458,9 @@
 $ LANG=C.UTF-8 LC_ALL=C.UTF-8 java -Dstdout.encoding=UTF-8 -cp tla2tools.jar ... | grep "st ="
 /\ st = (o1 :&gt; "受注済" @@ o2 :&gt; "受注済")
 </code></pre></div>
-<p>対処は、<code>LANG=C.UTF-8 LC_ALL=C.UTF-8</code> を指定し、Java に <code>-Dstdout.encoding=UTF-8</code> を渡すことです。この連載の <code>run-tla.sh</code> や、保存した出力は、この指定で取っています。</p>
-<h2 id="a-4-gulp-log-node">A-4 <code>gulp</code> に <code>--log</code> を渡すと Node のオプションとして扱われる（再現した）<a class="headerlink" href="#a-4-gulp-log-node" title="Permanent link">&para;</a></h2>
+<p>対処は、<code>LANG=C.UTF-8 LC_ALL=C.UTF-8</code> を指定し、Java に <code>-Dstdout.encoding=UTF-8</code> を渡すことです。この連載の保存した出力は、この指定で取りました。<code>run-tla.sh</code> は OK/NG の要約だけを出し、<code>-Dfile.encoding=UTF-8</code> を指定しているだけです。反例の道筋を自分で見るときは、上の指定を付けて、TLC を直接実行してください（第 6 章）。</p>
+<p>sbt のテスト名の日本語が <code>???</code> になるときも、同じ指定（<code>LC_ALL=C.UTF-8</code>）で直ります（第 1 章の準備）。</p>
+<h2 id="4-gulp-log-node">落とし穴 4 <code>gulp</code> に <code>--log</code> を渡すと Node のオプションとして扱われる（再現した）<a class="headerlink" href="#4-gulp-log-node" title="Permanent link">&para;</a></h2>
 <p><code>article:record</code> にログの場所を渡すとき、最初は <code>--log=&lt;file&gt;</code> と書きました。</p>
 <div class="highlight"><pre><span></span><code>$ npx gulp article:record --log=/tmp/ci9.log
 Error: illegal value for flag --log=/tmp/ci9.log of type bool
@@ -5467,7 +5468,7 @@ To set or unset a boolean flag, use --flag or --no-flag.
 Try --help for options
 </code></pre></div>
 <p><code>--log</code> は gulp や Node 側の名前と衝突します。そこで、このタスクのオプション名を <code>--sbt-log=&lt;file&gt;</code> にしました。</p>
-<h2 id="a-5-node-test">A-5 <code>node --test</code> にディレクトリを渡すと動かない（再現した）<a class="headerlink" href="#a-5-node-test" title="Permanent link">&para;</a></h2>
+<h2 id="5-node-test">落とし穴 5 <code>node --test</code> にディレクトリを渡すと動かない（再現した）<a class="headerlink" href="#5-node-test" title="Permanent link">&para;</a></h2>
 <p>検査ツールのテストを、ディレクトリを指定して実行すると、モジュールが見つからないエラーになりました（Node 22.23）。</p>
 <div class="highlight"><pre><span></span><code>$ node --test ops/scripts/article
 # node:internal/modules/cjs/loader:1433
@@ -5481,7 +5482,7 @@ Try --help for options
 # pass 29
 # fail 0
 </code></pre></div>
-<h2 id="a-6-2-ci">A-6 2 コアの CI で、テストが止まる（筆者の環境で起きた）<a class="headerlink" href="#a-6-2-ci" title="Permanent link">&para;</a></h2>
+<h2 id="6-2-ci">落とし穴 6 2 コアの CI で、テストが止まる（筆者の環境で起きた）<a class="headerlink" href="#6-2-ci" title="Permanent link">&para;</a></h2>
 <p>Bolt 7 で、手元では通る並行のテストが、CI（2 コア）で 20 分止まりました。プロジェクトの記録（<code>aidlc/spaces/default/knowledge/documents/bouquet/学びとガードレール.md</code>）には、原因が次のように書かれています。</p>
 <ul>
 <li>fs2 の <code>take(2)</code> は、購読を始める前に追記が済んでしまうと、終わらない</li>
@@ -5505,23 +5506,23 @@ Try --help for options
 <tbody>
 <tr>
 <td style="text-align: left;">依存の取得が止まる・429</td>
-<td style="text-align: left;">A-2。ミラーと <code>-Dsbt.override.build.repos=true</code></td>
+<td style="text-align: left;">落とし穴 2。ミラーと <code>-Dsbt.override.build.repos=true</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">Stainless が Scala を受け付けない</td>
-<td style="text-align: left;">A-1。LARA 版の Scala と、sbt のバージョン</td>
+<td style="text-align: left;">落とし穴 1。LARA 版の Scala と、sbt のバージョン</td>
 </tr>
 <tr>
 <td style="text-align: left;">TLC の出力が <code>???</code></td>
-<td style="text-align: left;">A-3。ロケールと <code>-Dstdout.encoding=UTF-8</code></td>
+<td style="text-align: left;">落とし穴 3。ロケールと <code>-Dstdout.encoding=UTF-8</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>gulp</code> が不明なオプションで落ちる</td>
-<td style="text-align: left;">A-4。<code>--sbt-log=</code></td>
+<td style="text-align: left;">落とし穴 4。<code>--sbt-log=</code></td>
 </tr>
 <tr>
 <td style="text-align: left;">CI だけテストが終わらない</td>
-<td style="text-align: left;">A-6。コアを絞って再現し、購読の待ち合わせを疑う</td>
+<td style="text-align: left;">落とし穴 6。コアを絞って再現し、購読の待ち合わせを疑う</td>
 </tr>
 </tbody>
 </table>

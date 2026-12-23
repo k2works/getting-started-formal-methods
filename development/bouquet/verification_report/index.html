@@ -5353,7 +5353,7 @@
 <td style="text-align: left;"><code>Lot</code> の型の不変条件。<code>evolve</code> は全域関数</td>
 <td style="text-align: left;">Stainless、ScalaCheck</td>
 <td style="text-align: left;">証明済</td>
-<td style="text-align: left;">Stainless Valid。仮実装で INVALID を確認。入荷日 ≦ 期限の条件は、Stainless が見ないので <code>AllocateSpec</code> のテストで確かめる（条件を消すと 1 件失敗する）</td>
+<td style="text-align: left;">Stainless Valid。仮実装で INVALID を確認。入荷日 ≦ 期限の条件は、条件を残したまま <code>Lot</code> を作る側の計算を誤ると Stainless が INVALID にする。条件そのものを消した場合は Stainless は気づかないので、<code>AllocateSpec</code> のテストで確かめる（条件を消すと 1 件失敗する）</td>
 <td style="text-align: left;">数量の上限は設けない。ScalaCheck は数量 1〜20 など限られた範囲</td>
 </tr>
 <tr>
@@ -5377,7 +5377,7 @@
 <td style="text-align: left;">購入単位は発注時点の値（ADR 0005）</td>
 <td style="text-align: left;">型、Stainless、ScalaCheck</td>
 <td style="text-align: left;">証明済</td>
-<td style="text-align: left;">Valid。変異で 4 件落ちた</td>
+<td style="text-align: left;">Valid。発注の検査を外すと、Stainless が INVALID を 2 つ報告する（連載の第 5 章）</td>
 <td style="text-align: left;">分割入荷・数量違いは扱わない（未確定事項 9 は現状維持）</td>
 </tr>
 <tr>
@@ -5385,8 +5385,8 @@
 <td style="text-align: left;">同上</td>
 <td style="text-align: left;">型、Stainless、ScalaCheck</td>
 <td style="text-align: left;">証明済</td>
-<td style="text-align: left;">Valid</td>
-<td style="text-align: left;">入荷の遅れ・早まりは扱わない</td>
+<td style="text-align: left;">Valid。リードタイムの比較の <code>&gt;=</code> を <code>&gt;</code> に変えると、<code>domainTest</code> の 19 件中 10〜11 件が落ちる（連載の第 5 章。Stainless は Valid のまま。11 件のときは ScalaCheck の 1 件が加わる）</td>
+<td style="text-align: left;">入荷の遅れ・早まりは扱わない。境界の誤りは、Stainless ではなく例示テストが見つける</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-06 期限切れ・入荷前のロットを引き当てない</td>
@@ -5426,7 +5426,7 @@
 <td style="text-align: left;">TLC、SPIN、並行テスト</td>
 <td style="text-align: left;">排他ありで保証</td>
 <td style="text-align: left;">SPIN：排他なしは違反、atomic・ロック（昇順）は通る。実装：2 並行で片方だけ成功、<code>NaiveStore</code> では二重</td>
-<td style="text-align: left;">SPIN はロット 2・受注 2・プロセス 3。実装の並行テストは 2 並行と小さな負荷のみ。永続化ストアでの競合は未検証</td>
+<td style="text-align: left;">SPIN はロット 2・受注 2・プロセス 3。実装の並行テストは、2 件の新規受注の例示と小さな負荷のみ。受注と届け日変更、出荷と届け日変更、出荷どうしの並行はテストがない。永続化ストアでの競合は未検証</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-11 変更後の出荷日に足りる場合だけ確定</td>
@@ -5458,7 +5458,7 @@
 <td style="text-align: left;">TLC、ScalaCheck、例示</td>
 <td style="text-align: left;">確認</td>
 <td style="text-align: left;">TLC：記録ありは反例なし、変更上限 2・記録なし（Loose）は反例。応答消失後の再送は Duplicate</td>
-<td style="text-align: left;">現状は domain の守り（出荷済・変更 1 回）でも拒否される。TLA+ は受注 2。保持期間は無期限</td>
+<td style="text-align: left;">現状は、変更回数の上限（1 回、A-35。<code>application</code> の <code>CommandHandler</code> が守る）と、出荷は受注済のときだけ（Decider）という守りでも拒否される。TLA+ は受注 2。保持期間は無期限</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-15 デッドロックしない</td>
@@ -5478,10 +5478,10 @@
 </tr>
 <tr>
 <td style="text-align: left;">L-02 発注済はいずれ入荷済</td>
-<td style="text-align: left;">弱公平（Arrive）、入荷は入荷予定日以降いつでも（A-34）</td>
+<td style="text-align: left;">弱公平（Tick・Arrive）、入荷は入荷予定日以降いつでも（A-34）、変更回数に上限（A-35）</td>
 <td style="text-align: left;">TLC</td>
 <td style="text-align: left;">前提のもとで保証</td>
-<td style="text-align: left;">反例 C-03</td>
+<td style="text-align: left;">反例 C-03（公平性）・C-05（変更回数の上限）。<code>WF_vars(Tick)</code> を外しても破られる</td>
 <td style="text-align: left;">入荷が遅れる上限（期限）は未モデル</td>
 </tr>
 </tbody>
@@ -5491,7 +5491,7 @@
 <h2 id="3">3. 保証されることと、されないこと<a class="headerlink" href="#3" title="Permanent link">&para;</a></h2>
 <p><strong>保証されること</strong></p>
 <ul>
-<li><code>domain</code> の純粋な関数（Decider、引当・解放・消費、出荷日算出など）の事後条件は、Stainless が Valid にした範囲で、<strong>どんな入力でも</strong>成り立つ</li>
+<li><code>domain</code> の純粋な関数（Decider、引当・解放・消費、出荷日算出など）の事後条件は、Stainless が Valid にした範囲（事前条件を満たす入力）で、<strong>どんな入力でも</strong>成り立つ</li>
 <li>設計の性質（受注の状態遷移、届け日変更、二重引当、デッドロック、Liveness）は、<strong>モデルに書いた範囲（単品 1 種・受注 3・ロット 3・日数 4。SPIN はロット 2・受注 2）で</strong>、TLC・SPIN が全状態を調べて確かめた</li>
 <li>楽観的排他により、同じバージョンの在庫を読んだ 2 つの判断のうち、片方だけが追記できる（インメモリ、2 並行の例示）</li>
 </ul>
@@ -5502,6 +5502,8 @@
 <li>殻（<code>application</code>）の性質は、例示・性質・並行テストのみ。Stainless では証明していない。テストが調べた入力の範囲を超えると保証は無い</li>
 <li>永続化（DB）、ネットワーク、複数プロセス間の競合。Bolt 7 の Event Store はインメモリ</li>
 <li>要件定義の未確定事項 3・5・9 を現状維持にした前提（キャンセルなし、在庫不足は受け付けない、入荷は 1 回）。変えると L-01 などが成り立たなくなる（ADR 0007）</li>
+<li>TLA+ のモデルと Scala の実装の対応は、人が手で写したもの。モデルと実装には、次の差がある（モデルは品質維持期限を持たない。実装の <code>CommandHandler</code> は出荷・受注の日付を検査しない。モデルは未入荷のロットも予定日で引き当てるが、実装の在庫は入荷済のロットだけ。届け日変更の回数の上限と過去日の拒否は、Stainless の証明の外の <code>CommandHandler</code> が持つ）</li>
+<li>並行テストで確かめたのは、新規受注どうしの競合だけ。受注と届け日変更、出荷と届け日変更、出荷どうしの並行は、テストがない</li>
 <li>要件定義そのものの正しさ。モデルは要件を写したもので、要件が間違っていれば検証も間違った仕様を守る</li>
 </ul>
 <!-- article:end not-guaranteed -->

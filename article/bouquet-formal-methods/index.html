@@ -5390,11 +5390,11 @@
 
 <h1 id="_1">花束問題で学ぶ形式手法プログラミング<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <p>花束 WEB ショップの受注・在庫・発注・出荷を題材に、形式手法を手で動かして学ぶ連載です。Scala 3 と Stainless による証明、ScalaCheck の性質テスト、TLA+（TLC）と SPIN による設計の検証を使い分け、<strong>何が保証され、何が保証されないか</strong>を要求 ID ごとに言えるようになることを目指します。</p>
-<p>状態：執筆中（序・第 1〜10 章・付録 A・B を執筆済み。第 9 章以降は承認待ちで、全体レビューは未実施）。計画は <a href="outline/">outline</a> にあります。</p>
+<p>状態：序・第 1〜10 章・付録 A・B を公開。全体レビュー（<a href="../../review/bouquet/article_review_2026-12-23/">報告書</a>）への対応中。計画は <a href="outline/">outline</a> にあります。</p>
 <h2 id="_2">読み方<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li>読者は、Scala の基本構文と sbt が読める人です。形式手法の知識は要りません</li>
-<li>記事のコード・実行結果・件数は、リポジトリの実装から機械で差し込んでいます（<code>gulp article:check</code>）。写経して同じ結果になるはずです</li>
+<li>記事のコードは、リポジトリの実装から機械で差し込み、件数は記録と CI のログで照合しています（<code>gulp article:check</code>）。実行結果は、保存した出力です。写経して、同じ結果になるはずです。ただし、TLC の状態数など、実行のたびに変わる値があります（章に書きました）</li>
 <li>実装は <a href="https://github.com/k2works/getting-started-formal-methods/tree/main/apps/bouquet">apps/bouquet</a> にあります</li>
 </ul>
 <h2 id="_3">目次<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
@@ -5455,22 +5455,22 @@
 <tr>
 <td style="text-align: left;"><a href="chapter-09/">第 9 章 Event Sourcing と楽観的排他</a></td>
 <td style="text-align: left;">「atomic」という前提を実装で守る。同時の引当・再送（INV-10・13・14）</td>
-<td style="text-align: left;">Bolt E 承認待ち</td>
+<td style="text-align: left;">公開</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a href="chapter-10/">第 10 章 検証報告書を書く</a></td>
 <td style="text-align: left;">何を保証し、何を保証しないか。書き漏らしを検査で見つける</td>
-<td style="text-align: left;">Bolt E 承認待ち</td>
+<td style="text-align: left;">公開</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a href="appendix-a/">付録 A 環境構築の落とし穴</a></td>
 <td style="text-align: left;">再現した症状と、筆者の環境で起きたこと</td>
-<td style="text-align: left;">Bolt E 承認待ち</td>
+<td style="text-align: left;">公開</td>
 </tr>
 <tr>
 <td style="text-align: left;"><a href="appendix-b/">付録 B AI-DLC の記録</a></td>
 <td style="text-align: left;">Bolt ごとの計画・報告・承認ゲート・ADR への案内</td>
-<td style="text-align: left;">Bolt E 承認待ち</td>
+<td style="text-align: left;">公開</td>
 </tr>
 </tbody>
 </table>
@@ -5497,11 +5497,19 @@
 </tr>
 <tr>
 <td style="text-align: left;">A-nn</td>
-<td style="text-align: left;">暫定の仮定</td>
+<td style="text-align: left;">暫定の仮定（<a href="https://github.com/k2works/getting-started-formal-methods/blob/main/aidlc/spaces/default/knowledge/documents/bouquet/%E4%BB%AE%E5%AE%9A%E4%B8%80%E8%A6%A7_A-1_A-46.md">仮定一覧</a>）。付録 A の節は「落とし穴 n」と呼ぶ</td>
 </tr>
 <tr>
 <td style="text-align: left;">C-nn</td>
-<td style="text-align: left;">検証で見つかった反例</td>
+<td style="text-align: left;">TLC・実装の検証で見つかった反例（C-01〜C-07）</td>
+</tr>
+<tr>
+<td style="text-align: left;">S-nn</td>
+<td style="text-align: left;">SPIN の検証で見つかった反例（S-01〜S-03）</td>
+</tr>
+<tr>
+<td style="text-align: left;">ADR nnnn</td>
+<td style="text-align: left;">設計判断の記録（一覧は<a href="appendix-b/">付録 B</a>）</td>
 </tr>
 </tbody>
 </table>

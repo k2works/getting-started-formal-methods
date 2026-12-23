@@ -5313,6 +5313,12 @@
 <li>良い点：Decider は純粋なまま。モデル（TLA+・SPIN）と型・事後条件が要求 ID（INV-08・10・11）でつながる</li>
 <li>悪い点：<code>stockEnough</code> を呼び出し側が正しく渡す前提になる（<code>decide</code> は検証できない）。Bolt 7 の <code>application</code> で、在庫の判定と変更を同じバージョンのもとで行うテストを足す</li>
 </ul>
+<h2 id="2026-12-23">注記（2026-12-23）<a class="headerlink" href="#2026-12-23" title="Permanent link">&para;</a></h2>
+<p>決定は変えない。実装との差を追記する（連載の全体レビューの指摘。k2works の承認待ち）。</p>
+<ul>
+<li>在庫の判定（<code>stockEnough</code> に渡す値）は、決定にある <code>projectedStock</code> ではなく、殻の <code>CommandHandler</code> が、旧い引当を解放した在庫に対して <code>InventoryDecider</code> が引当を受け付けるかどうかで決めている</li>
+<li>届け日の変更回数の上限（A-35）と、過去の日への変更の拒否（A-30）は、<code>OrderDecider</code> ではなく、<code>CommandHandler</code> が検査している（Stainless の証明の外。例示テストが守る）</li>
+</ul>
 
 
 
