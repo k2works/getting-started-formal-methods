@@ -5601,7 +5601,7 @@
 </blockquote>
 <p>前提：第 1〜5 章を読んでいること。TLA+ を読んだことがなくても、読めるように書きます。</p>
 <h2 id="_2">準備<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>Java 21 と、TLC の <code>tla2tools.jar</code> を使います。付属のスクリプトが、<code>tla2tools.jar</code> を <code>apps/bouquet/verification/.cache/</code> に取得して、構成ごとに期待どおりの結果（通る・反例が出る）かを照合します。</p>
+<p>Java 21 と、TLC の <code>tla2tools.jar</code> を使います。付属のスクリプトが、<code>tla2tools.jar</code> を <code>apps/bouquet/verification/.cache/</code> に取得して、構成ごとに期待どおりの結果（通る・反例が出る）かを照合します。反例が出る構成は、破れる性質の名前（<code>ShippedDateFixed</code> など）まで照合します。</p>
 <div class="highlight"><pre><span></span><code>apps/bouquet/verification/run-tla.sh<span class="w"> </span>Bouquet
 </code></pre></div>
 <p><code>OK   Bouquet   期待=pass 実際=pass</code> と出れば準備完了です。実行は、筆者の環境では数秒です。</p>

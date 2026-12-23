@@ -5601,7 +5601,7 @@
 <p>この章の反例には、<code>S-01</code>〜<code>S-03</code> の番号を付けます。第 6・7 章の <code>C-01</code>〜<code>C-05</code> は TLC の反例です。検証報告書の <code>C-06</code>（実装の <code>NaiveStore</code>）は第 9 章の実装の反例、<code>C-07</code>（<code>Resend_Loose</code>）は第 9 章の TLC の反例です。</p>
 </blockquote>
 <h2 id="_2">準備<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p><code>spin</code> をインストールして（Ubuntu なら <code>apt-get install spin</code>）、付属のスクリプトを実行します。構成ごとに、期待どおりの結果（通る・反例が出る）かを照合します。</p>
+<p><code>spin</code> をインストールして（Ubuntu なら <code>apt-get install spin</code>）、付属のスクリプトを実行します。構成ごとに、期待どおりの結果（通る・反例が出る）かを照合します。反例が出る構成は、SPIN が最初に出す違反の行（<code>assertion violated (…)</code> か <code>invalid end state</code>）が、期待した破れ方かも照合します。</p>
 <div class="highlight"><pre><span></span><code>apps/bouquet/verification/run-spin.sh
 </code></pre></div>
 <p>8 行がすべて <code>OK</code> で終われば準備完了です。</p>

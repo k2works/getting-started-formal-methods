@@ -5874,7 +5874,7 @@ Tests: succeeded 19, failed 0, canceled 0, ignored 0, pending 0
 <tr>
 <td style="text-align: left;">履歴全体</td>
 <td style="text-align: left;">適用できるイベント列の <code>OrderShipped</code> は、状態ごとの上限以下（多くて 1 回）</td>
-<td style="text-align: left;"><strong>並行して</strong>同じ受注に出荷が走る場合。2 つの判断が同時に同じ状態を読めば、それぞれ出荷してしまいうる。第 8 章の SPIN は、出荷と届け日変更の競合を調べますが、出荷どうしの並行は調べていません。第 9 章のテストにもありません（未検証）</td>
+<td style="text-align: left;"><strong>並行して</strong>同じ受注に出荷が走る場合。2 つの判断が同時に同じ状態を読めば、それぞれ出荷してしまいうる。第 8 章の SPIN は、出荷と届け日変更の競合を調べますが、出荷どうしの並行は調べていません。第 9 章の <code>application</code> のテストには、1 通りの競合の起こり方で、出荷が 1 回になることを確かめる例があります（インメモリのストアの範囲）</td>
 </tr>
 <tr>
 <td style="text-align: left;">在庫</td>

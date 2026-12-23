@@ -2435,6 +2435,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        並行のテストを足す
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#5-tla" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2468,7 +2479,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_8" class="md-nav__link">
+  <a href="#_9" class="md-nav__link">
     <span class="md-ellipsis">
       
         予想の答え合わせ
@@ -2484,7 +2495,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_9" class="md-nav__link">
+  <a href="#_10" class="md-nav__link">
     <span class="md-ellipsis">
       
         規則で言うと
@@ -2495,7 +2506,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_10" class="md-nav__link">
+  <a href="#_11" class="md-nav__link">
     <span class="md-ellipsis">
       
         練習問題
@@ -2506,7 +2517,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_11" class="md-nav__link">
+  <a href="#_12" class="md-nav__link">
     <span class="md-ellipsis">
       
         まとめ
@@ -5612,7 +5623,7 @@
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>apps/bouquet
 sbt<span class="w"> </span><span class="s2">"application/test"</span>
 </code></pre></div>
-<p><code>Tests: succeeded 35, failed 0</code> と出れば準備完了です。筆者の環境では、<code>domain</code> の検証を含め、<code>gulp bouquet:ci</code> 全体で約 2 分でした。</p>
+<p><code>Tests: succeeded 39, failed 0</code> と出れば準備完了です。筆者の環境では、<code>domain</code> の検証を含め、<code>gulp bouquet:ci</code> 全体で約 2 分でした。</p>
 <blockquote>
 <p>並行のテストは、実行する環境のコア数に左右されることがあります。このプロジェクトの記録（<code>aidlc/spaces/default/knowledge/documents/bouquet/学びとガードレール.md</code>）には、2 コアの CI で、並行（購読）のテストが 20 分止まったことが書かれています（付録 A）。</p>
 </blockquote>
@@ -5734,7 +5745,32 @@ CommandHandlerSpec:
 Tests: succeeded 2, failed 0, canceled 0, ignored 0, pending 0
 All tests passed.
 </code></pre></div>
-<p>2 つめのテストは、「両方成功する（二重引当）」ことを<strong>確かめる</strong>テストです。第 8 章の S-01（新規受注と届け日変更の競合）と同じ種類の競合（古い読み取りにもとづく、二重の追記）を、新規受注どうしで再現しています。受注と届け日変更、出荷と届け日変更の並行は、テストで確かめていません。</p>
+<p>2 つめのテストは、「両方成功する（二重引当）」ことを<strong>確かめる</strong>テストです。第 8 章の S-01（新規受注と届け日変更の競合）と同じ種類の競合（古い読み取りにもとづく、二重の追記）を、新規受注どうしで再現しています。受注と届け日変更、届け日変更と出荷、出荷どうしの並行は、あとの「並行のテストを足す」で、それぞれ 1 つずつ確かめます。</p>
+<h3 id="_8">並行のテストを足す<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<p>全体レビューで、並行の確かめが新規受注どうしだけだと指摘されたので、3 つのテストを足しました（<code>CommandHandlerSpec</code>）。どれも、2 つの処理が同じ流れを同じバージョンで読んでから追記に進むようにして（<code>GatedStore</code>）、競合を 1 回起こします。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">テスト</th>
+<th style="text-align: left;">確かめること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">受注 × 届け日変更</td>
+<td style="text-align: left;">どちらも成功し、引当済は数量の合計（5）と一致する</td>
+</tr>
+<tr>
+<td style="text-align: left;">届け日変更 × 出荷</td>
+<td style="text-align: left;">出荷は成功し、変更は成功か <code>AlreadyShipped</code>。総量は数量だけ減り、引当済は 0</td>
+</tr>
+<tr>
+<td style="text-align: left;">出荷 × 出荷</td>
+<td style="text-align: left;">出荷されるのは 1 回で、もう一方は <code>AlreadyShipped</code>。総量は 1 回分だけ減る</td>
+</tr>
+</tbody>
+</table>
+<p>再試行の既定値（最初の 1 回と 3 回の再試行で、合わせて 4 回）を数えるテストも足しました。筆者が <code>maxRetries</code> の既定値を 0 にしたところ、この 4 つのテストと、既存の INV-10 のテストの、合わせて 5 件が落ちました。ただし、確かめる競合の起こり方は、テストごとに 1 通りです。起こり方のすべてを調べたわけではありません。</p>
 <p>実装側の検査を外すと、楽観的排他のテストが落ちるかも確かめました。<code>InMemoryEventStore</code> の、期待バージョンの検査の条件を <code>false</code> にして（変異）実行します。</p>
 <div class="highlight"><pre><span></span><code>$ sed -i ... InMemoryEventStore.scala   # 期待バージョンの検査 `case a if ... != a.expected` を `case a if false &amp;&amp; ...` にする
 $ sbt "application/testOnly bouquet.application.CommandHandlerSpec -- -z INV-10"
@@ -5908,7 +5944,7 @@ Tests: succeeded 34, failed 1, canceled 0, ignored 0, pending 0
 <span class="p">}</span>
 </code></pre></div>
 <p>ストアに残ったイベントから <code>Projections</code> で復元した状態は、<code>domain</code> の <code>replay</code> と一致します。ScalaCheck で、ランダムなコマンド列について確かめています。</p>
-<h3 id="_8">予想の答え合わせ<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
+<h3 id="_9">予想の答え合わせ<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -5940,7 +5976,7 @@ Tests: succeeded 34, failed 1, canceled 0, ignored 0, pending 0
 </tbody>
 </table>
 <p>TLC の状態数は、第 6 章で測ったとおり、実行のたびに変わることがあります。この章の <code>Resend_Loose</code> は、筆者が 3 回実行して、生成した状態数が 41・39・51 でした。反例の長さを確かめた 2 回は、どちらも 3 つの状態でした。</p>
-<h2 id="_9">規則で言うと<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<h2 id="_10">規則で言うと<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -5953,7 +5989,7 @@ Tests: succeeded 34, failed 1, canceled 0, ignored 0, pending 0
 <tr>
 <td style="text-align: left;">INV-10</td>
 <td style="text-align: left;">インメモリのストアで、2 つの注文が同じ在庫を同時に引き当てても、成功は 1 件。外すとテストが落ちる</td>
-<td style="text-align: left;">永続化ストア（DB）。複数のプロセス。同時のテストは、2 件の新規受注の例示だけ。受注と届け日変更、出荷と届け日変更、出荷どうしの並行は、テストがない</td>
+<td style="text-align: left;">永続化ストア（DB）。複数のプロセス。同時のテストは、競合の起こり方を 1 通りに固めた例示（新規受注どうし、受注 × 届け日変更、届け日変更 × 出荷、出荷 × 出荷）だけ。起こり方のすべては調べていない</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-14</td>
@@ -5973,7 +6009,7 @@ Tests: succeeded 34, failed 1, canceled 0, ignored 0, pending 0
 </tbody>
 </table>
 <p><strong>このモデルが成り立たない場面</strong>：このストアは、メモリの上の <code>Ref.modify</code> で、検査と書き込みを割り込みなしで行います。実際の DB では、これを<strong>トランザクションや条件つき書き込み</strong>で実現します。同じ検査を、同じ仕様テスト（<code>EventStoreSpec</code>）で流して確かめる必要があります。</p>
-<h2 id="_10">練習問題<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
+<h2 id="_11">練習問題<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
 <ol>
 <li><code>CommandHandler</code> の <code>maxRetries</code> を 0 にして、「同時に引き当てる」テストを実行すると、負けたほうのエラーは何になるでしょう。予想してから実行してください（確かめたら元に戻します）</li>
 <li>第 6 節で、<code>IdempotencySpec</code> が、ストアの重複検査を外した変更を見逃しました。この見逃しは、問題でしょうか。ハンドラの検査と、ストアの検査を、両方残す理由を考えてください</li>
@@ -5988,10 +6024,10 @@ Tests: succeeded 34, failed 1, canceled 0, ignored 0, pending 0
 
 </details>
 
-<h2 id="_11">まとめ<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
+<h2 id="_12">まとめ<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h2>
 <ul>
 <li>第 8 章の <code>atomic</code> という前提を、<strong>期待バージョンを検査する追記</strong>で守りました。外すとテストが落ちます</li>
-<li>排他がないストアでは、二重引当が実装の層でも起きます（第 8 章の S-01 と同じ種類の競合を、新規受注どうしで再現）</li>
+<li>排他がないストアでは、二重引当が実装の層でも起きます（第 8 章の S-01 と同じ種類の競合を、新規受注どうしで再現。ほかの組み合わせは、成功する側を確かめるテストです）</li>
 <li>再送は、いまは変更回数の上限（1 回）の守りで防がれていますが、上限を緩めると守りが外れます。commandId の記録は、その保険です</li>
 <li>ハンドラとストアの検査は、別々のテストが守っています。片方のテストだけでは、もう片方の変更を見逃します</li>
 <li>保証は、インメモリのストアの範囲です</li>

@@ -5601,18 +5601,18 @@
 </tr>
 <tr>
 <td style="text-align: left;">5</td>
-<td style="text-align: left;">未対応</td>
-<td style="text-align: left;"><code>run-tla.sh</code>・<code>run-spin.sh</code> の照合（スクリプトとテスト）</td>
+<td style="text-align: left;">対応済（Bolt F）</td>
+<td style="text-align: left;"><code>run-tla.sh</code>・<code>run-spin.sh</code> が、破れる性質の名前・最初の違反の行まで照合する。取り違えた期待で NG になることを確認した</td>
 </tr>
 <tr>
 <td style="text-align: left;">6</td>
 <td style="text-align: left;">一部対応</td>
-<td style="text-align: left;">序・<code>index.md</code> の「機械で同期」の説明を実態に直した。保存出力の鮮度の検査は未対応</td>
+<td style="text-align: left;">序・<code>index.md</code> の「機械で同期」の説明を実態に直した。保存したテスト出力の件数と行の数の検査を足した（Bolt F）。ほかの保存出力の鮮度は未対応</td>
 </tr>
 <tr>
 <td style="text-align: left;">7</td>
-<td style="text-align: left;">一部対応</td>
-<td style="text-align: left;">報告書・第 9 章に「並行テストは新規受注どうしだけ」と書いた。テストの追加は未対応</td>
+<td style="text-align: left;">対応済（例示の範囲）</td>
+<td style="text-align: left;">並行テスト 3 件と再試行の既定値のテストを足した（Bolt F。<code>maxRetries</code> を 0 にすると 5 件が落ちる）。競合の起こり方は 1 通りずつ</td>
 </tr>
 <tr>
 <td style="text-align: left;">8</td>

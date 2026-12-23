@@ -5725,7 +5725,7 @@
 <td style="text-align: left;">TLC、SPIN、並行テスト</td>
 <td style="text-align: left;">排他ありで保証</td>
 <td style="text-align: left;">SPIN：排他なしは違反、atomic・ロック（昇順）は通る。実装：2 並行で片方だけ成功、<code>NaiveStore</code> では二重</td>
-<td style="text-align: left;">SPIN はロット 2・受注 2・プロセス 3。実装の並行テストは、2 件の新規受注の例示と小さな負荷のみ。受注と届け日変更、出荷と届け日変更、出荷どうしの並行はテストがない。永続化ストアでの競合は未検証</td>
+<td style="text-align: left;">SPIN はロット 2・受注 2・プロセス 3。実装の並行テストは、競合の起こり方を 1 通りに固めた例示（新規受注どうし、受注 × 届け日変更、届け日変更 × 出荷、出荷 × 出荷）のみ。起こり方のすべては調べていない。永続化ストアでの競合は未検証</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-11 変更後の出荷日に足りる場合だけ確定</td>
@@ -5843,7 +5843,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>application</code> のテスト</td>
-<td style="text-align: left;">成功 35 件、失敗 0 件</td>
+<td style="text-align: left;">成功 39 件、失敗 0 件</td>
 </tr>
 </tbody>
 </table>
@@ -5883,12 +5883,12 @@
 <tbody>
 <tr>
 <td style="text-align: left;">表の完全性</td>
-<td style="text-align: left;">17 件の ID が揃い、重複がなく、最後の列が空でない</td>
+<td style="text-align: left;">17 件の ID が揃い、重複がなく、各行の列の数が見出しと同じで、最後の列が空でない</td>
 <td style="text-align: left;">最後の列の<strong>内容が正しいか</strong>（書いた人の判断）</td>
 </tr>
 <tr>
 <td style="text-align: left;">件数</td>
-<td style="text-align: left;">ソースのハッシュと、CI のログとの照合</td>
+<td style="text-align: left;">ソースのハッシュと、CI のログとの照合。保存したテスト出力は、件数と、テスト名の行の数の照合</td>
 <td style="text-align: left;">件数が「十分か」。件数は、検証の質を示さない</td>
 </tr>
 <tr>

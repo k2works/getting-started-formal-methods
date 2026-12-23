@@ -5426,7 +5426,7 @@
 <td style="text-align: left;">TLC、SPIN、並行テスト</td>
 <td style="text-align: left;">排他ありで保証</td>
 <td style="text-align: left;">SPIN：排他なしは違反、atomic・ロック（昇順）は通る。実装：2 並行で片方だけ成功、<code>NaiveStore</code> では二重</td>
-<td style="text-align: left;">SPIN はロット 2・受注 2・プロセス 3。実装の並行テストは、2 件の新規受注の例示と小さな負荷のみ。受注と届け日変更、出荷と届け日変更、出荷どうしの並行はテストがない。永続化ストアでの競合は未検証</td>
+<td style="text-align: left;">SPIN はロット 2・受注 2・プロセス 3。実装の並行テストは、競合の起こり方を 1 通りに固めた例示（新規受注どうし、受注 × 届け日変更、届け日変更 × 出荷、出荷 × 出荷）のみ。起こり方のすべては調べていない。永続化ストアでの競合は未検証</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-11 変更後の出荷日に足りる場合だけ確定</td>
@@ -5609,8 +5609,8 @@
 <h2 id="6">6. 再現手順<a class="headerlink" href="#6" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Stainless と ScalaCheck・並行テスト：<code>npx gulp bouquet:ci</code>（<code>sbt scalafmtCheckAll compile test</code>）</li>
-<li>TLC：<code>apps/bouquet/verification/run-tla.sh</code>（全構成で約 10 分）</li>
-<li>SPIN：<code>apps/bouquet/verification/run-spin.sh</code></li>
+<li>TLC：<code>apps/bouquet/verification/run-tla.sh</code>（全構成で約 10〜25 分。反例が出る構成は、破れる性質の名前まで照合する）</li>
+<li>SPIN：<code>apps/bouquet/verification/run-spin.sh</code>（反例が出る構成は、最初の違反の行まで照合する）</li>
 </ul>
 
 
