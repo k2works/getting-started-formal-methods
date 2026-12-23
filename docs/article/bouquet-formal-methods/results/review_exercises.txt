@@ -1,0 +1,32 @@
+全体レビューへの対応で、練習問題のヒントのために測った値（2026-12-23）。章に埋め込んでいない記録です。
+
+第 3 章 1（OrderDecider.scala の `OrderShipped(id) => id == o.id` を `true` にする）:
+  sbt domain/compile domainTest/test
+  Stainless: total: 428  valid: 428  invalid: 0  unknown: 0
+  Tests: succeeded 96, failed 0
+
+第 3 章 2（OrderProperties.scala の shipBudget の `Shipped` を 0 から 1 にする）:
+  sbt domain/compile domainTest/test
+  Stainless: total: 428  valid: 428  invalid: 0  unknown: 0
+  Tests: succeeded 96, failed 0
+
+第 9 章 1（CommandHandler の maxRetries の既定値を 0 にする）:
+  sbt application/test
+  - INV-10: 同じ在庫を同時に引き当てる 2 つの受注は、片方だけが成功する（楽観的排他） *** FAILED ***
+    Conflict(VersionConflict(StreamId("stock-1"), 1, 2)) was not instance of bouquet.application.AppError.StockRejected
+  Tests: succeeded 34, failed 1
+
+第 2 章 3（Composition.scale の事後条件から「総和が個数倍」を消す）:
+  sbt domain/compile  （timeout 570 秒）
+  exit=124。進捗は `Verified: 21 / 428` のまま。
+
+第 6 章 1（Bouquet.cfg の MaxDay を 5 にする）: No error。41434 distinct states
+第 6 章 2（Bouquet.tla の ChangeDate から d - 1 >= today を外す）:
+  Bouquet.cfg: No error。33383 distinct states
+  Bouquet_L.cfg: Error: Temporal property OrderEventuallyShipped was violated.
+第 9 章 3（Resend_Loose の MaxChanges を 3 にする）: 3 状態で AppliedAtMostOnce の違反（-workers 1）
+第 10 章 1（INV-05 の保証されないこと列を「なし」にする）:
+  NG: …chapter-10.md が、テンプレートと実装から生成した内容と違います…
+第 10 章 2（INV-07 の行を消す）:
+  NG: 検証報告書: INV-07 の行がありません
+  NG: …chapter-10.md が、テンプレートと実装から生成した内容と違います…

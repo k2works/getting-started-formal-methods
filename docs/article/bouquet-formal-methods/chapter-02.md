@@ -9,8 +9,8 @@
 title 第 2 章：外部入力から値オブジェクトまで
 
 [外部入力\n（BigInt）] --> [Quantity.from] : 検査
-[Quantity.from] --> [Right(Quantity)] : 1 以上
-[Quantity.from] --> [Left(NonPositiveQuantity)] : 0 以下
+[Quantity.from] --> [Right(Quantity)] : 通る場合
+[Quantity.from] --> [Left(エラー)] : 通らない場合
 [Right(Quantity)] --> [Composition.scale] : 花束の個数倍
 @enduml
 ```
@@ -190,14 +190,14 @@ CompositionSpec:
 
 1. `LeadTimeDays`（リードタイム）は 0 を許し、負の値だけを拒否します。`from` の条件が `Quantity` と違う理由を、要件（当日入荷）から説明してください
 2. `Composition.from` は空の構成と、同じ単品が 2 回出る構成を拒否します。`Quantity` の `from` と同じ「二重の守り」になっていますか。型の不変条件にあたる箇所を探してください
-3. `scale` の事後条件から「総和が個数倍」の行を消すと、Stainless の結果はどうなりますか。実行して確かめてください
+3. `scale` の事後条件から「総和が個数倍」の行を消すと、Stainless の結果はどうなりますか。実行して確かめてください（**終わらないことがあります**。制限時間を 5 分ほどに決めて、止めてください）
 
 <details>
 <summary>ヒント</summary>
 
 1. `LeadTimeDays` の `require(value >= 0)` と `from` の条件を読み比べてください
 2. `Composition` の case class の先頭付近にある `require` を見てください
-3. 実行して結果を確かめたうえで、何が保証されなくなったかを言葉にしてください
+3. 筆者が測ったところ、`sbt domain/compile` は 570 秒で打ち切りました。進捗は `Verified: 21 / 428` のまま動かず、Valid も INVALID も出ませんでした。つまり、約束を減らしたのに、570 秒の範囲では、証明が**終わりませんでした**。終わらない証明の扱いは、第 4 章で扱います。この問いは、結果が出なかったことを確かめる問いです
 
 </details>
 

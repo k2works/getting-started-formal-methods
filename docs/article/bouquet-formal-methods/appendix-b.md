@@ -29,7 +29,7 @@
 
 | ADR | 決めたこと |
 | :-- | :-- |
-| [0001](../../adr/bouquet/0001-scala-and-stainless-versions.md) | Scala と Stainless のバージョン（付録 A-1） |
+| [0001](../../adr/bouquet/0001-scala-and-stainless-versions.md) | Scala と Stainless のバージョン（付録 A の落とし穴 1） |
 | [0002](../../adr/bouquet/0002-value-objects-and-either-in-stainless.md) | Stainless での値オブジェクトと Either |
 | [0003](../../adr/bouquet/0003-decider-shape-in-stainless.md) | Decider の形 |
 | [0004](../../adr/bouquet/0004-lot-inventory-in-stainless.md) | ロットと在庫 |
@@ -56,7 +56,7 @@
 
 `aidlc/` には、Bolt の終わりに更新した要約があります。
 
-- [設計判断（ADR 要旨）](../../../aidlc/spaces/default/knowledge/documents/bouquet/設計判断_ADR要旨.md)
-- [仮定一覧（A-1〜A-46）](../../../aidlc/spaces/default/knowledge/documents/bouquet/仮定一覧_A-1_A-46.md)
-- [検証結果の要約](../../../aidlc/spaces/default/knowledge/documents/bouquet/検証結果の要約.md)
-- [学びとガードレール](../../../aidlc/spaces/default/knowledge/documents/bouquet/学びとガードレール.md)
+- [設計判断（ADR 要旨）](https://github.com/k2works/getting-started-formal-methods/blob/main/aidlc/spaces/default/knowledge/documents/bouquet/%E8%A8%AD%E8%A8%88%E5%88%A4%E6%96%AD_ADR%E8%A6%81%E6%97%A8.md)
+- [仮定一覧（A-1〜A-46）](https://github.com/k2works/getting-started-formal-methods/blob/main/aidlc/spaces/default/knowledge/documents/bouquet/%E4%BB%AE%E5%AE%9A%E4%B8%80%E8%A6%A7_A-1_A-46.md)
+- [検証結果の要約](https://github.com/k2works/getting-started-formal-methods/blob/main/aidlc/spaces/default/knowledge/documents/bouquet/%E6%A4%9C%E8%A8%BC%E7%B5%90%E6%9E%9C%E3%81%AE%E8%A6%81%E7%B4%84.md)
+- [学びとガードレール](https://github.com/k2works/getting-started-formal-methods/blob/main/aidlc/spaces/default/knowledge/documents/bouquet/%E5%AD%A6%E3%81%B3%E3%81%A8%E3%82%AC%E3%83%BC%E3%83%89%E3%83%AC%E3%83%BC%E3%83%AB.md)

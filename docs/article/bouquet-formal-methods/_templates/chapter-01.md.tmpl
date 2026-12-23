@@ -39,7 +39,8 @@ D <-- T
 | JDK | 21 | sbt と Stainless |
 | sbt | 1.13.2 | ビルド（版は `apps/bouquet/project/build.properties` が決める） |
 | z3 | 4.8.12 | Stainless のソルバ（`apt install z3` など） |
-| Node.js | 26 以上 | Stainless の配布物の取得（`gulp`） |
+| Node.js | 26 以上（全体レビューでは 22 でも `gulp` が動きました） | Stainless の配布物の取得（`gulp`） |
+| `curl`・`unzip` | — | `gulp stainless:setup` が配布物を取得・展開する |
 
 リポジトリを複製し、Stainless の配布物を取得して、検証とテストを実行します。版の組み合わせには落とし穴があるので、詰まったら付録 A を見てください。
 
@@ -52,7 +53,9 @@ cd apps/bouquet
 sbt domain/compile domainTest/test
 ```
 
-`domain/compile` の中で Stainless が走ります。期待する結果は、次の 2 行です（件数は記録ファイルの値です）。`total:` の行は、Stainless が 2 回走るため 2 回出ることがあります。どちらも同じ件数です。
+> ロケールが未設定（`C`）だと、sbt のテスト名の日本語が `???` になり、「答え合わせ」で名前を読めません。その場合は、`export LC_ALL=C.UTF-8 LANG=C.UTF-8` を付けて実行してください。
+
+`domain/compile` の中で Stainless が走ります。出力は長く、`[warn]` が数百行出ます（`.holds` に関する警告などで、結果には影響しません）。次の 2 行を探すには、`sbt domain/compile domainTest/test 2>&1 | grep -E "total:|Tests:"` が便利です。期待する結果は、次の 2 行です（件数は記録ファイルの値です）。`total:` の行は、Stainless が 2 回走るため 2 回出ることがあります。どちらも同じ件数です。
 
 ```text
 total: {{記録:stainless.total}}  valid: {{記録:stainless.valid}} ... invalid: {{記録:stainless.invalid}}    unknown: {{記録:stainless.unknown}}
@@ -183,9 +186,9 @@ sbt "domainTest/testOnly bouquet.order.ShipDateSpec bouquet.order.ShipDateProper
 <details>
 <summary>ヒント</summary>
 
-1. 事後条件が成り立たない入力（どの届け日でも成り立たない）なので、反例は Stainless が選びます。出力の値を読んでください
-2. 範囲を変えて実行して確かめてください。通ったとしても、保証が広がるのは「調べた入力」だけです
-3. 1970-01-01 は木曜日です。`(日数 + 4) % 7` で曜日が出ます。事後条件は「出荷日 + 1 == 届け日、または出荷日 + 2 == 届け日（前日が日曜のとき）」の形になります
+1. 事後条件が成り立たない入力（どの届け日でも成り立たない）なので、反例は Stainless が選びます。筆者が測ったところ、INVALID で、反例の届け日は 0 日目でした。出力の値を読んでください
+2. 筆者が測ったところ、1000 年まで広げても、2 件とも成功しました（全体レビューでの実測）。通っても、保証が広がるのは「調べた入力」だけです
+3. 1970-01-01 は木曜日です。`(日数 + 4) % 7` で曜日が出ます。事後条件は「出荷日 + 1 == 届け日、または出荷日 + 2 == 届け日（前日が日曜のとき）」の形になります。ただし、実装まで直して試すと、第 3 章で扱う `Order` の `require` などが INVALID になります（全体レビューでの実測では 3 件）。第 1 章では、事後条件を書くところまでで十分です
 
 </details>
 

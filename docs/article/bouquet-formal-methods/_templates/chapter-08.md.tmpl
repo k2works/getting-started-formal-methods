@@ -35,7 +35,7 @@ P3 --> S : 書く
 
 前提：第 6 章を読んでいること。Promela を読んだことがなくても読めるように書きます。
 
-> この章の反例には、`S-01`〜`S-03` の番号を付けます。第 6・7 章の `C-01`〜`C-05` は TLC の反例です。検証報告書の `C-06`・`C-07` は、第 9 章の実装の反例です。
+> この章の反例には、`S-01`〜`S-03` の番号を付けます。第 6・7 章の `C-01`〜`C-05` は TLC の反例です。検証報告書の `C-06`（実装の `NaiveStore`）は第 9 章の実装の反例、`C-07`（`Resend_Loose`）は第 9 章の TLC の反例です。
 
 ## 準備
 
@@ -123,7 +123,7 @@ INV-10 を確かめる `assert` が破られました。道筋（反例）を、
 
 ### 3. 出荷を足すと、別の約束が破られる（Red、S-02）
 
-`ShipA`（出荷）を足して（`-DSHIP`）、同じく排他なしで実行します。
+`ShipA`（出荷）を足して（`-DSHIP`）、同じく排他なしで実行します。`ShipA` の中身は、`apps/bouquet/verification/spin/Reserve.pml` の `proctype ShipA` です（受注 A が受注済のときだけ、出荷済にします）。
 
 ```text
 {{出力:docs/article/bouquet-formal-methods/results/ch8_s02_ship_no_lock.txt}}
