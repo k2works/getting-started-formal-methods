@@ -2,7 +2,8 @@
 \* Bolt 7：コマンドの再送（INV-14）。同じコマンドが何度届いても、1 回だけ処理される。
 \* 受注の状態と届け日変更の回数だけを持つ小さなモデル（Bouquet.tla の部分。単品・在庫は扱わない）。
 \* Idempotent = TRUE のとき、処理済のコマンド（ledger）の再送は何もしない。
-\* MaxChanges = 1 は現在の domain（変更は 1 回まで）。2 は、将来上限を緩めたときの想定（domain の守りが効かなくなる）。
+\* MaxChanges = 3 は現在の実装の上限（A-35。2026-12-23 に 1 回から 3 回へ）。1 回は、上限が 1 回だったときの想定（Resend_Guarded）。
+\* 1 回のときは、変更の再送が上限に防がれて二重にならなかった。3 回では上限は再送を防げず、commandId の記録（Idempotent）が唯一の守りになる。
 EXTENDS Naturals, FiniteSets
 
 CONSTANTS

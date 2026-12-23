@@ -1,6 +1,6 @@
 $ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Resend_Idem.cfg BouquetResend
 （TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
-Finished computing initial states: 1 distinct state generated at 2026-12-22 03:50:10.
+Finished computing initial states: 1 distinct state generated at 2026-12-23 10:21:32.
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
@@ -8,4 +8,4 @@ Model checking completed. No error has been found.
 101 states generated, 25 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 5.
 The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 4 and the 95th percentile is 3).
-Finished in 00s at (2026-12-22 03:50:10)
+Finished in 00s at (2026-12-23 10:21:32)

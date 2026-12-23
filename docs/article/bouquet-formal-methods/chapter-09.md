@@ -55,7 +55,7 @@ sbt "application/test"
 1. 在庫 5 に対して、5 個ずつの受注 2 件を**同時に**出します。期待バージョンの検査があるとき、成功するのは何件でしょう
 2. 検査がない（そのまま追記する）ストアでは、何件が成功するでしょう
 3. 負けたほうは、どんなエラーを受け取るでしょう
-4. 届け日変更が 1 回までのとき、同じコマンドを**再送**すると、二重に処理されるでしょうか
+4. 届け日変更の上限が 1 回だったとき（A-35 の暫定値）、同じコマンドを**再送**すると、二重に処理されるでしょうか
 5. 変更の上限を 2 回に緩めると、再送はどうなるでしょう。commandId を記録すると、どうなるでしょう
 
 ## 考え方
@@ -259,9 +259,9 @@ Deliver(c) ==
 AppliedAtMostOnce == \A c \in Cmds : applied[c] <= 1
 ```
 
-`Idempotent` が真なら、処理済のコマンドの再送は何もしません。変更の上限（`MaxChanges`）は、現在の値の 1 回（A-35。`application` の `CommandHandler` が守ります）と、緩めた 2 回の両方を調べます。
+`Idempotent` が真なら、処理済のコマンドの再送は何もしません。変更の上限（`MaxChanges`）は、現在の値の 3 回（A-35。2026-12-23 に、暫定の 1 回から 3 回に決まりました。`application` の `CommandHandler` が守ります）と、上限が 1 回だったときの想定の両方を調べます。
 
-まず、現在の上限（1 回）で、commandId の記録は**なし**（`Resend_Guarded`）。
+まず、上限が 1 回だったときの想定で、commandId の記録は**なし**（`Resend_Guarded`）。
 
 ```text
 $ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Resend_Guarded.cfg BouquetResend
@@ -277,14 +277,14 @@ The average outdegree of the complete state graph is 1 (minimum is 0, the maximu
 Finished in 00s at (2026-12-22 03:50:09)
 ```
 
-**通りました。** 再送を記録していなくても、変更は 1 回まで（A-35。`application` の `CommandHandler` が守る）、出荷は受注済のときだけ（Decider）という守りが、結果として再送を防いでいます。
+**通りました。** 再送を記録していなくても、変更は 1 回まで（上限が 1 回のとき）、出荷は受注済のときだけ（Decider）という守りが、結果として再送を防いでいます。
 
-次に、上限を 2 回に緩めて、記録は**なし**（`Resend_Loose`。検証報告書の C-07）。
+次に、現在の上限（3 回）で、記録は**なし**（`Resend_Loose`。検証報告書の C-07）。
 
 ```text
 $ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Resend_Loose.cfg BouquetResend
 （TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
-Finished computing initial states: 1 distinct state generated at 2026-12-22 03:50:09.
+Finished computing initial states: 1 distinct state generated at 2026-12-23 10:21:31.
 Error: Invariant AppliedAtMostOnce is violated.
 Error: The behavior up to this point is:
 State 1: <Initial predicate>
@@ -297,7 +297,7 @@ State 1: <Initial predicate>
 /\ sent = {}
 /\ ledger = {}
 
-State 2: <Send(<<o1, "change">>) line 57, col 12 to line 57, col 66 of module BouquetResend>
+State 2: <Send(<<o1, "change">>) line 58, col 12 to line 58, col 66 of module BouquetResend>
 /\ changes = (o1 :> 1 @@ o2 :> 0)
 /\ st = (o1 :> "受注済" @@ o2 :> "受注済")
 /\ applied = ( <<o1, "ship">> :> 0 @@
@@ -307,7 +307,7 @@ State 2: <Send(<<o1, "change">>) line 57, col 12 to line 57, col 66 of module Bo
 /\ sent = {<<o1, "change">>}
 /\ ledger = {<<o1, "change">>}
 
-State 3: <Resend(<<o1, "change">>) line 58, col 14 to line 58, col 58 of module BouquetResend>
+State 3: <Resend(<<o1, "change">>) line 59, col 14 to line 59, col 58 of module BouquetResend>
 /\ changes = (o1 :> 2 @@ o2 :> 0)
 /\ st = (o1 :> "受注済" @@ o2 :> "受注済")
 /\ applied = ( <<o1, "ship">> :> 0 @@
@@ -317,19 +317,20 @@ State 3: <Resend(<<o1, "change">>) line 58, col 14 to line 58, col 58 of module 
 /\ sent = {<<o1, "change">>}
 /\ ledger = {<<o1, "change">>}
 
-51 states generated, 23 distinct states found, 6 states left on queue.
+51 states generated, 25 distinct states found, 8 states left on queue.
 The depth of the complete state graph search is 5.
-Finished in 00s at (2026-12-22 03:50:09)
+Finished in 00s at (2026-12-23 10:21:31)
+Trace exploration spec path: ./BouquetResend_TTrace_1798021290.tla
 ```
 
 `AppliedAtMostOnce` が破られました。同じ「変更」コマンドを送って、再送すると、**効果が 2 回**起きます（`applied` が 2）。
 
-最後に、上限は 2 回のまま、commandId を記録する（`Resend_Idem`）。
+最後に、上限は 3 回のまま、commandId を記録する（`Resend_Idem`）。
 
 ```text
 $ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Resend_Idem.cfg BouquetResend
 （TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
-Finished computing initial states: 1 distinct state generated at 2026-12-22 03:50:10.
+Finished computing initial states: 1 distinct state generated at 2026-12-23 10:21:32.
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
@@ -337,12 +338,12 @@ Model checking completed. No error has been found.
 101 states generated, 25 distinct states found, 0 states left on queue.
 The depth of the complete state graph search is 5.
 The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 4 and the 95th percentile is 3).
-Finished in 00s at (2026-12-22 03:50:10)
+Finished in 00s at (2026-12-23 10:21:32)
 ```
 
 通りました。
 
-つまり、いまは変更回数の上限（1 回）の守りで再送が防げていますが、それは**上限が 1 回だから**です。上限を緩めると、守りが外れます。commandId の記録は、その保険です。
+つまり、上限が 1 回のうちは、変更回数の上限が、偶然、再送を防いでいました。2026-12-23 に上限を 3 回に決めたので、いまは**上限は再送を防げず、commandId の記録が唯一の守り**です。実装は記録を持つので、二重には処理されません（次の節）。
 
 ### 6. commandId の記録を実装で守る
 
@@ -437,8 +438,8 @@ test("INV-13: ストアのイベントから復元した状態は、domain の r
 | 1 | 1 件。もう 1 件は競合のあと、読み直して在庫不足で拒否される（第 4 節の最初の出力。`results.count(_.isRight) == 1` のテストが通る） |
 | 2 | 2 件。両方成功して、在庫 5 に 5 の引当が 2 つ決まる（二重引当） |
 | 3 | 在庫不足の拒否（`StockRejected`）。競合のエラー（`Conflict`）は、再試行が 3 回続いたときだけ |
-| 4 | 二重にならない。変更回数の上限（1 回）などの守りで防がれる（`Resend_Guarded` が通る） |
-| 5 | 上限を緩めて記録がなければ、効果が 2 回起きる（`Resend_Loose` が破られる）。commandId を記録すれば通る（`Resend_Idem`） |
+| 4 | 上限が 1 回なら、二重にならない。変更回数の上限などの守りで防がれる（`Resend_Guarded` が通る）。現在の 3 回では防げない（`Resend_Loose` が破られる） |
+| 5 | 上限が 3 回で記録がなければ、効果が 2 回起きる（`Resend_Loose` が破られる）。commandId を記録すれば通る（`Resend_Idem`） |
 
 TLC の状態数は、第 6 章で測ったとおり、実行のたびに変わることがあります。この章の `Resend_Loose` は、筆者が 3 回実行して、生成した状態数が 41・39・51 でした。反例の長さを確かめた 2 回は、どちらも 3 つの状態でした。
 
@@ -457,14 +458,14 @@ TLC の状態数は、第 6 章で測ったとおり、実行のたびに変わ�
 
 1. `CommandHandler` の `maxRetries` を 0 にして、「同時に引き当てる」テストを実行すると、負けたほうのエラーは何になるでしょう。予想してから実行してください（確かめたら元に戻します）
 2. 第 6 節で、`IdempotencySpec` が、ストアの重複検査を外した変更を見逃しました。この見逃しは、問題でしょうか。ハンドラの検査と、ストアの検査を、両方残す理由を考えてください
-3. `Resend_Loose` の `MaxChanges` を 3 にすると、反例の長さは変わるでしょうか。予想してから実行してください
+3. `Resend_Loose` の `MaxChanges` を 2 にすると、反例の長さは変わるでしょうか。予想してから実行してください
 
 <details>
 <summary>ヒント</summary>
 
 1. 筆者が測ったところ、INV-10 の同時のテストが落ち（`application` は 34 件成功・1 件失敗）、負けたほうのエラーは `Conflict(VersionConflict(StreamId("stock-1"), 1, 2))` でした。再試行がないので、競合のまま返ります。なお、「3 回再試行したあと Conflict を返す」テストは、ハンドラを別に作るので、この変更では落ちません。つまり、デフォルトの回数（3 回）そのものを守るテストは、ありません
 2. 見逃しは、2 つの層が重なっているために起きています。ハンドラの検査は、`processed` と `append` の間に、別のリクエストが同じ commandId で割り込むときの守りには足りません（確認してから書くまでに間がある）。ストアの検査は、その間を埋めます。筆者は、この割り込みを再現するテストを書いていません
-3. 筆者が測ったところ、`MaxChanges = 3` でも、反例は 3 つの状態のままでした（`Send` のあと `Resend` で、効果が 2 回になります）。上限を増やしても、長さは変わりません。効果が 2 回起きた時点で、`AppliedAtMostOnce` が破られるためです
+3. 筆者が測ったところ、`MaxChanges = 2` でも `3` でも、反例は 3 つの状態のままでした（`Send` のあと `Resend` で、効果が 2 回になります）。上限を増やしても、長さは変わりません。効果が 2 回起きた時点で、`AppliedAtMostOnce` が破られるためです
 
 </details>
 
@@ -472,7 +473,7 @@ TLC の状態数は、第 6 章で測ったとおり、実行のたびに変わ�
 
 - 第 8 章の `atomic` という前提を、**期待バージョンを検査する追記**で守りました。外すとテストが落ちます
 - 排他がないストアでは、二重引当が実装の層でも起きます（第 8 章の S-01 と同じ種類の競合を、新規受注どうしで再現。ほかの組み合わせは、成功する側を確かめるテストです）
-- 再送は、いまは変更回数の上限（1 回）の守りで防がれていますが、上限を緩めると守りが外れます。commandId の記録は、その保険です
+- 再送は、上限が 1 回のうちは上限の守りで防がれていましたが、上限を 3 回にした現在は、commandId の記録だけが守りです
 - ハンドラとストアの検査は、別々のテストが守っています。片方のテストだけでは、もう片方の変更を見逃します
 - 保証は、インメモリのストアの範囲です
 
