@@ -9,8 +9,8 @@
 title 第 2 章：外部入力から値オブジェクトまで
 
 [外部入力\n（BigInt）] --> [Quantity.from] : 検査
-[Quantity.from] --> [Right(Quantity)] : 1 以上
-[Quantity.from] --> [Left(NonPositiveQuantity)] : 0 以下
+[Quantity.from] --> [Right(Quantity)] : 通る場合
+[Quantity.from] --> [Left(エラー)] : 通らない場合
 [Right(Quantity)] --> [Composition.scale] : 花束の個数倍
 @enduml
 ```

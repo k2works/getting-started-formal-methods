@@ -20,4 +20,4 @@ OrderPropertySpec:
 - INV-08: 任意のコマンド列で、OrderShipped の後に同じ受注の DeliveryDateChanged は出ない
 - INV-02: 届け日変更を含む任意のコマンド列で、状態の受注の出荷日は届け日の前日のまま
 - INV-11: 花材が足りないコマンドだけを送ると、DeliveryDateChanged は 1 つも出ない
-Tests: succeeded 29, failed 0, canceled 0, ignored 0, pending 0
+Tests: succeeded 19, failed 0, canceled 0, ignored 0, pending 0

@@ -17,7 +17,7 @@ title 発注の状態（この章の範囲）
 
 [*] --> Ordered : PlaceOrder / OrderPlaced\n（INV-04・05 を満たすときだけ）
 Ordered --> Received : RegisterArrival / ArrivalRegistered
-Received --> Received : RegisterArrival は拒否（AlreadyReceived）
+Received --> Received : RegisterArrival は？
 @enduml
 ```
 
@@ -204,7 +204,7 @@ Tests: succeeded 9, failed 10, canceled 0, ignored 0, pending 0
 *** 10 TESTS FAILED ***
 ```
 
-**Stainless は Valid のまま**です。一方、テストは 19 件中 10 件が落ちました。
+**Stainless は Valid のまま**です。一方、テストは 19 件中 10 件が落ちました（全体レビューで同じ変異を 7 回実行したところ、10 件が 3 回、11 件が 4 回でした。増える 1 件は、ScalaCheck の性質テストです。乱数が境界の値を引いたときだけ、落ちます）。
 
 理由は、事後条件も `meetsLeadTime` という**同じ関数**を使って約束を書いているからです。関数の中身が変わると、約束も一緒に変わります。Stainless は「実装が約束に合っているか」を見ますが、「約束そのものが業務の意図に合っているか」は見ません。境界の意図（リードタイムちょうどの日は受理する）を守るのは、**境界のテスト**です。
 
@@ -247,7 +247,7 @@ Tests: succeeded 19, failed 0, canceled 0, ignored 0, pending 0
 | 2 | **受理**される（購入単位と同じ数量は倍数。「倍数なので受理される」のテスト） |
 | 3 | 6 日目は**拒否**され、最短の日として 7 日目が知らされる。7 日目は**受理**される（境界のテスト 2 件） |
 | 4 | **INVALID が 2 つ**（`class invariant` と `postcondition`）。前の節の出力 |
-| 5 | Stainless は **Valid のまま**。テストは **10 件落ちる**（前の節の出力） |
+| 5 | Stainless は **Valid のまま**。テストは **10 件落ちる**（前の節の出力。乱数で 11 件になることもある） |
 
 ## 規則で言うと
 
@@ -277,7 +277,7 @@ Tests: succeeded 19, failed 0, canceled 0, ignored 0, pending 0
 
 - 発注に、発注時点の購入単位とリードタイムを持たせ、INV-04・05 を型の不変条件にしました
 - 検査を外すと、Stainless は 2 つの INVALID（型の不変条件と事後条件）で教えてくれます
-- 一方、境界を 1 日ずらすような約束を書く関数ごとずらす変異には、Stainless は気づきません。境界のテストが 10 件落ちて気づきます
+- 一方、境界を 1 日ずらすような約束を書く関数ごとずらす変異には、Stainless は気づきません。境界のテストが 10 件（乱数で 11 件）落ちて気づきます
 - 第 4 章（定義を変えても整合する）と第 5 章（約束が同じ関数を使う）で、Stainless が見ないものが見えてきました
 
 次の第 6 章からは、Scala の外に出ます。届け日の変更を、TLA+ のモデルで調べます。
