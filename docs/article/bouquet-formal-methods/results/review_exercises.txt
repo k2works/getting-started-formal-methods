@@ -30,3 +30,13 @@
 第 10 章 2（INV-07 の行を消す）:
   NG: 検証報告書: INV-07 の行がありません
   NG: …chapter-10.md が、テンプレートと実装から生成した内容と違います…
+
+第 5 章（meetsLeadTime の `>=` を `>` にする変異。sbt domainTest/test を 7 回。2026-12-23 に筆者が再測定）:
+  run 1: Tests: succeeded 86, failed 10
+  run 2: Tests: succeeded 85, failed 11
+  run 3: Tests: succeeded 85, failed 11
+  run 4: Tests: succeeded 86, failed 10
+  run 5: Tests: succeeded 85, failed 11
+  run 6: Tests: succeeded 85, failed 11
+  run 7: Tests: succeeded 86, failed 10
+  11 件のときだけ増える 1 件: 「INV-04・05: 受理されるのは、数量が購入単位の倍数で、入荷予定日が発注日 + リードタイム以降のときだけ（拒否の理由も一致する）」（ScalaCheck の性質。乱数が境界を引いたときだけ落ちる）

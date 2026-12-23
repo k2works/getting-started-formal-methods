@@ -21,7 +21,7 @@ sources:
 | ツール | バージョン | 何を確かめたか |
 | :--- | :--- | :--- |
 | Stainless | 0.11.5（nativez3、z3 4.8.12）。Scala は LARA 版 3.11.0-RC1 nightly（ADR 0001） | `domain` の純粋な関数の事後条件・補題（検証条件 428 件、無効 0、不明 0） |
-| ScalaTest・ScalaCheck | 3.2.19・scalatestplus 3.2.14.0 | 例示テスト・性質テスト・並行テスト（domain-test 96 件、application 35 件） |
+| ScalaTest・ScalaCheck | 3.2.19・scalatestplus 3.2.14.0 | 例示テスト・性質テスト・並行テスト（domain-test 97 件、application 39 件） |
 | TLC | 2026.12.16.022133 | `Bouquet.tla`・`BouquetResend.tla`（受注・発注・届け日変更・再送） |
 | SPIN | 6.5.2 | `Reserve.pml`（二重引当・デッドロック） |
 | cats-effect・fs2 | 3.6.0・3.11.0 | `application`（Event Store、Read Model、並行） |

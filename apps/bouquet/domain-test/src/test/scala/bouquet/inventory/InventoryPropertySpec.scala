@@ -111,6 +111,18 @@ class InventoryPropertySpec extends AnyFunSuite with ScalaCheckPropertyChecks:
     }
   }
 
+  test("解放（性質）: 任意の状態で引当に成功したあと、その pick を解放すると、引当前の状態に戻る") {
+    forAll(commandSequences, allocateCmd) { (commands, next) =>
+      val (s, _) = runCommands(commands)
+      (next, InventoryDecider.decide(s, next)) match
+        case (Allocate(order, _, _), Right(es)) =>
+          val picks = es.toScala.collectFirst { case StockAllocated(_, _, ps) => ps }.get
+          val after = es.toScala.foldLeft(s)(InventoryDecider.evolve)
+          assert(runCommands(Seq(Release(order, picks)), after)._1 == s)
+        case _                                  => ()
+    }
+  }
+
   test("A-16: 足りないときは何も引かない（拒否したコマンドは状態を変えない）") {
     forAll(commandSequences, allocateCmd) { (commands, next) =>
       val (s, _) = runCommands(commands)
