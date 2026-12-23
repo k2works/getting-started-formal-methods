@@ -1,6 +1,6 @@
 {
-  "recordedAt": "2026-12-23T04:08:36.318Z",
-  "sourceHash": "6daae75b4714dada726420caf7261b1d3a87b58b762204d11bf4b02a4353291c",
+  "recordedAt": "2026-12-23T07:01:29.031Z",
+  "sourceHash": "0e08d1f629d3287c80e5f1b0f9571788d2cc2ba00f077a203120713ea57b99ec",
   "stainless": {
     "total": 428,
     "valid": 428,
@@ -8,7 +8,7 @@
     "unknown": 0
   },
   "tests": {
-    "succeeded": 96,
+    "succeeded": 97,
     "failed": 0
   },
   "application": {
