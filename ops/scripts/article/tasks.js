@@ -48,6 +48,8 @@ function listFiles(dir, ext) {
   return fs
     .readdirSync(dir, { withFileTypes: true })
     .flatMap((e) => {
+      // TLC が実行の途中で作る一時ファイル（反例の trace と状態の保存先）は、実装ではないので数えない
+      if (/_TTrace_|^states$/.test(e.name)) return [];
       const full = path.join(dir, e.name);
       return e.isDirectory() ? listFiles(full, ext) : full.endsWith(ext) ? [full] : [];
     })
