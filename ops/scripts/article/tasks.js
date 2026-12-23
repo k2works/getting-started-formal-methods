@@ -8,6 +8,7 @@ import {
   verifyLog,
   checkReport,
   checkLinks,
+  checkSavedTests,
 } from './lib.js';
 
 // ============================================
@@ -36,7 +37,10 @@ const SOURCE_DIRS = [
 const REPORT_FILE = path.join('docs', 'development', 'bouquet', 'verification_report.md');
 
 /** 記録（リンクの先が実在することを検査する）を持つ生成物 */
-const LINK_CHECKED = ['appendix-b.md'];
+const LINK_CHECKED = [...Array.from({ length: 11 }, (_, i) => `chapter-${String(i).padStart(2, '0')}.md`), 'appendix-a.md', 'appendix-b.md', 'index.md'];
+
+/** 保存したテストの出力（件数と、テスト名の行の数が一致するかを検査する） */
+const SAVED_TEST_OUTPUTS = path.join(ARTICLE_DIR, 'results');
 
 const readFile = (p) => fs.readFileSync(p, 'utf8');
 
@@ -93,6 +97,9 @@ export default function (gulp) {
       if (fs.existsSync(file)) {
         problems.push(...checkLinks(readFile(file), ARTICLE_DIR.split(path.sep).join('/'), (p) => fs.existsSync(p)).map((p) => `${name}: ${p}`));
       }
+    }
+    for (const f of fs.readdirSync(SAVED_TEST_OUTPUTS).filter((n) => /^ch\d+_tests\.txt$/.test(n))) {
+      problems.push(...checkSavedTests(readFile(path.join(SAVED_TEST_OUTPUTS, f))).map((p) => `results/${f}: ${p}`));
     }
     for (const { out, content } of renderAll()) {
       if (!fs.existsSync(out) || readFile(out) !== content) {

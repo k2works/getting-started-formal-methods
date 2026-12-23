@@ -9,6 +9,7 @@ import {
   verifyLog,
   checkReport,
   checkLinks,
+  checkSavedTests,
 } from './lib.js';
 
 const SOURCE = [
@@ -237,4 +238,35 @@ test('checkLinks: 相対リンクの先が無ければ報告する。URL・ペ�
 test('extractSnippet: Markdown の HTML コメントの目印（<!-- article:begin 名前 -->）でも取り出せる', () => {
   const md = ['前文', '<!-- article:begin tbl -->', '| a | b |', '| 1 | 2 |', '<!-- article:end tbl -->', '後文'].join('\n');
   assert.equal(extractSnippet(md, 'tbl'), '| a | b |\n| 1 | 2 |');
+});
+
+test('checkReport: 列の数が見出しと違う行があれば、その ID を報告する', () => {
+  const short = '| INV-02 説明 | 対象 | 手段 | 結果 | 範囲の外 |';
+  const problems = checkReport(REPORT.replace(row('INV-02', '範囲の外'), short), ids);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /INV-02/);
+  assert.match(problems[0], /列/);
+});
+
+test('checkSavedTests: 保存した出力の「Tests: succeeded N」が、テスト名の行の数と一致すれば問題なし', () => {
+  const out = ['FooSpec:', '- a', '- b', 'Tests: succeeded 2, failed 0, canceled 0, ignored 0, pending 0'].join('\n');
+  assert.deepEqual(checkSavedTests(out), []);
+});
+
+test('checkSavedTests: 件数と行の数が違えば報告する（取り違えた出力を保存した場合）', () => {
+  const out = ['FooSpec:', '- a', '- b', 'Tests: succeeded 29, failed 0, canceled 0, ignored 0, pending 0'].join('\n');
+  const problems = checkSavedTests(out);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /29/);
+  assert.match(problems[0], /2/);
+});
+
+test('checkSavedTests: 失敗したテストを含む出力は、失敗の行も数える', () => {
+  const out = ['FooSpec:', '- a', '- b *** FAILED ***', 'Tests: succeeded 1, failed 1, canceled 0, ignored 0, pending 0'].join('\n');
+  assert.deepEqual(checkSavedTests(out), []);
+});
+
+test('checkLinks: コードブロックとインライン・コードの中は、リンクとして見ない', () => {
+  const md = ['`f(x)](y` と書く', '```scala', 'xs.map(a => a)](zz)', '```', '[ok](a.md)'].join('\n');
+  assert.deepEqual(checkLinks(md, 'docs', (p) => p === 'docs/a.md'), []);
 });

@@ -44,7 +44,7 @@ cd apps/bouquet
 sbt "application/test"
 ```
 
-`Tests: succeeded 35, failed 0` と出れば準備完了です。筆者の環境では、`domain` の検証を含め、`gulp bouquet:ci` 全体で約 2 分でした。
+`Tests: succeeded 39, failed 0` と出れば準備完了です。筆者の環境では、`domain` の検証を含め、`gulp bouquet:ci` 全体で約 2 分でした。
 
 > 並行のテストは、実行する環境のコア数に左右されることがあります。このプロジェクトの記録（`aidlc/spaces/default/knowledge/documents/bouquet/学びとガードレール.md`）には、2 コアの CI で、並行（購読）のテストが 20 分止まったことが書かれています（付録 A）。
 
