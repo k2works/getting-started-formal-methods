@@ -339,11 +339,13 @@ Finished in 04s at (2026-12-22 02:26:42)
 
 TLA+ のモデルは、Scala の Decider を機械的に生成するものではありません。反例が教えてくれた「足りない前提」を、**人が** Decider に写します。C-01 と C-02 は、実装では次の約束になりました。
 
-届け日変更のコマンドは、変更後の出荷日に花が足りるか（`stockEnough`）を引数に受けます。在庫の判定は在庫側が行い、結果だけを渡します（ADR 0008）。
+届け日変更のコマンドは、変更後の出荷日に花が足りるか（`stockEnough`）を引数に受けます。在庫の判定は在庫側が行い、結果だけを渡します（ADR 0008）。実装では、旧い引当を解放した在庫に対して、`InventoryDecider` が引当を受け付けるかどうかを、殻の `CommandHandler` が確かめて渡します。
+
+人が写したものと、写していないものは、次のとおりです（全体レビューの指摘で、書き足しました）。
 
 ```scala
-/** 届け日変更（BUC-04）。`stockEnough` は、変更後の出荷日に花材が足りるか（INV-11）。在庫の判定は在庫側（`projectedStock`）で
-  * 行い、結果だけをここに渡す（ADR 0008）。
+/** 届け日変更（BUC-04）。`stockEnough` は、変更後の出荷日に花材が足りるか（INV-11）。在庫の判定は、殻（`CommandHandler`）が、旧い
+  * 引当を解放した在庫に対する `InventoryDecider` の引当の可否で行い、結果だけをここに渡す（ADR 0008）。
   */
 case class ChangeDeliveryDate(orderId: OrderId, newDate: DeliveryDate, stockEnough: Boolean) extends OrderCommand
 ```
@@ -372,6 +374,16 @@ def changeDateOnlyWhenStockEnough(state: OrderState, c: ChangeDeliveryDate): Boo
 ```
 
 第 3 章の最後で触れた、`OrderPropertySpec` の INV-08・INV-11 のテストが、この 2 つの約束を ScalaCheck で確かめています。
+
+| 論点 | TLA+ のモデル | Scala の実装 |
+| :-- | :-- | :-- |
+| 引当の対象 | 入荷予定日までに入荷するロット（未入荷のロットも、予定日で引き当てる） | 入荷済のロットだけ（発注と在庫の接続は、`application` にありません） |
+| 品質維持期限 | **ありません**（条件は入荷予定日だけ） | `usableOn` で検査します |
+| 受注・出荷の日付 | `d - 1 >= today`、出荷は `today = dd - 1` | `CommandHandler` の `placeOrder`・`ship` は現在日を受け取らず、検査しません |
+| 届け日変更の回数の上限・過去日の拒否 | 変更の回数に上限（A-35）、`d - 1 >= today`（A-30） | Stainless の証明の外の `CommandHandler` が検査します |
+| 出荷日の当日に出荷する運用 | `GuardTick` で強制 | 対応する仕組みがありません |
+
+この差は、モデルで見つけた反例が、実装でも同じ形で起きるとは限らないことを意味します。たとえば C-02 は、未入荷のロットを引当に持つ反例ですが、実装の `stockEnough` は入荷済のロットだけを見ます。期限切れの側は、TLA+ では調べていません。
 
 ### 予想の答え合わせ
 

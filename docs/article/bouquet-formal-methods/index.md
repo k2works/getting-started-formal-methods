@@ -35,5 +35,7 @@
 | INV-nn | 業務の不変条件（要求 ID）。常に成り立つべきこと |
 | L-nn | 活性（Liveness）の要求。いずれ起きるべきこと |
 | BR-nn | 要件定義の業務ルール |
-| A-nn | 暫定の仮定 |
-| C-nn | 検証で見つかった反例 |
+| A-nn | 暫定の仮定（[仮定一覧](https://github.com/k2works/getting-started-formal-methods/blob/main/aidlc/spaces/default/knowledge/documents/bouquet/%E4%BB%AE%E5%AE%9A%E4%B8%80%E8%A6%A7_A-1_A-46.md)）。付録 A の節は「落とし穴 n」と呼ぶ |
+| C-nn | TLC・実装の検証で見つかった反例（C-01〜C-07） |
+| S-nn | SPIN の検証で見つかった反例（S-01〜S-03） |
+| ADR nnnn | 設計判断の記録（一覧は[付録 B](appendix-b.md)） |
