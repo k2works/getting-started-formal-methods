@@ -76,6 +76,17 @@ object Fixtures:
   object NaiveStore:
     def create: IO[NaiveStore] = Ref.of[IO, Map[StreamId, Vector[StoredEvent]]](Map.empty).map(new NaiveStore(_))
 
+  /** いつも競合を返し、追記を試みた回数を数える（再試行の回数の確認用）。 */
+  final class CountingConflictStore(counter: Ref[IO, Int]) extends EventStore:
+    def load(stream: StreamId): IO[(Int, List[StoredEvent])]                               = IO.pure((0, Nil))
+    def processed(commandId: CommandId): IO[Boolean]                                       = IO.pure(false)
+    def append(commandId: CommandId, appends: List[Append]): IO[Either[AppendError, Unit]] =
+      counter.update(_ + 1).as(Left(AppendError.VersionConflict(
+        appends.head.stream,
+        appends.head.expected,
+        appends.head.expected + 1
+      )))
+
   /** いつも競合を返す（再試行の上限の確認用）。 */
   object AlwaysConflictStore extends EventStore:
     def load(stream: StreamId): IO[(Int, List[StoredEvent])]                               = IO.pure((0, Nil))
