@@ -5610,7 +5610,7 @@ sbt<span class="w"> </span>domain/compile<span class="w"> </span>domainTest/test
 </blockquote>
 <p><code>domain/compile</code> の中で Stainless が走ります。出力は長く、<code>[warn]</code> が数百行出ます（<code>.holds</code> に関する警告などで、結果には影響しません）。次の 2 行を探すには、<code>sbt domain/compile domainTest/test 2&gt;&amp;1 | grep -E "total:|Tests:"</code> が便利です。期待する結果は、次の 2 行です（件数は記録ファイルの値です）。<code>total:</code> の行は、Stainless が 2 回走るため 2 回出ることがあります。どちらも同じ件数です。</p>
 <div class="highlight"><pre><span></span><code>total: 428  valid: 428 ... invalid: 0    unknown: 0
-Tests: succeeded 96, failed 0
+Tests: succeeded 97, failed 0
 </code></pre></div>
 <p>この章で見るのは、そのうち <code>shipDate</code> の 1 件と、<code>ShipDateSpec</code>・<code>ShipDatePropertySpec</code> の 5 件です。</p>
 <h2 id="_3">予想する<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>

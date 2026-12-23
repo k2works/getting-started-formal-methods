@@ -5741,7 +5741,7 @@ Stainless: total 428、valid 428、invalid 0、unknown 0
 Tests: succeeded 9, failed 10, canceled 0, ignored 0, pending 0
 *** 10 TESTS FAILED ***
 </code></pre></div>
-<p><strong>Stainless は Valid のまま</strong>です。一方、テストは 19 件中 10 件が落ちました（全体レビューで同じ変異を 7 回実行したところ、10 件が 3 回、11 件が 4 回でした。増える 1 件は、ScalaCheck の性質テストです。乱数が境界の値を引いたときだけ、落ちます）。</p>
+<p><strong>Stainless は Valid のまま</strong>です。一方、テストは 19 件中 10 件が落ちました（全体レビューで同じ変異を 7 回実行したところ、10 件が 3 回、11 件が 4 回でした。筆者が別に 7 回やり直しても、同じ内訳でした。増える 1 件は、ScalaCheck の性質テストです。乱数が境界の値を引いたときだけ、落ちます）。</p>
 <p>理由は、事後条件も <code>meetsLeadTime</code> という<strong>同じ関数</strong>を使って約束を書いているからです。関数の中身が変わると、約束も一緒に変わります。Stainless は「実装が約束に合っているか」を見ますが、「約束そのものが業務の意図に合っているか」は見ません。境界の意図（リードタイムちょうどの日は受理する）を守るのは、<strong>境界のテスト</strong>です。</p>
 <h3 id="_8">予想の答え合わせ<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
 <p>次を実行します。</p>

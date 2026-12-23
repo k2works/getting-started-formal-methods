@@ -5660,7 +5660,7 @@
 </tbody>
 </table>
 <blockquote>
-<p>在庫の Decider（<code>decide</code>・<code>evolve</code>）は、第 3 章と同じ形で実装されています。この章は「数が減らない」ことと「予定在庫の式」に絞り、<code>decide</code> の詳細、複数の単品にまたがる引当、履歴の再生による復元（INV-13）は扱いません。</p>
+<p>在庫の Decider（<code>decide</code>・<code>evolve</code>）は、第 3 章と同じ型（コマンド → イベント → 状態）ですが、<code>evolve</code> は事前条件を持たない<strong>全域関数</strong>です（ADR 0004。適用できないイベントは、状態を変えません）。<code>decide</code> が出したイベントを <code>evolve</code> すると状態に正しく反映されること（引当は <code>allocate</code> の結果と一致、解放は引当前に戻る）は、Stainless では証明せず、ScalaCheck の性質で確かめています。この章は「数が減らない」ことと「予定在庫の式」に絞り、<code>decide</code> の詳細、複数の単品にまたがる引当、履歴の再生による復元（INV-13）は扱いません。</p>
 </blockquote>
 <p>前提：第 1〜3 章を読んでいること。</p>
 <h2 id="_2">準備<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
