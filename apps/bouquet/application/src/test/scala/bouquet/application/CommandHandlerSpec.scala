@@ -212,17 +212,16 @@ class CommandHandlerSpec extends AnyFunSuite:
     assert(reservedTotal(store) == BigInt(5))
   }
 
-  test("A-35: 届け日変更は 1 受注につき 1 回まで") {
+  test("A-35: 届け日変更は 1 受注につき 3 回まで（3 回目は成功し、4 回目が ChangeLimitReached）") {
     val (_, handler) = setup(5)
+    val id           = OrderId(BigInt(1))
     handler.placeOrder(CommandId("c1"), place(1, quantity = 1)).unsafeRunSync()
-    assert(handler.changeDeliveryDate(
-      CommandId("c2"),
-      OrderId(BigInt(1)),
-      delivery(103),
-      today
-    ).unsafeRunSync() == Right(()))
-    val r            = handler.changeDeliveryDate(CommandId("c3"), OrderId(BigInt(1)), delivery(104), today).unsafeRunSync()
-    assert(r == Left(AppError.ChangeLimitReached(OrderId(BigInt(1)), 1)))
+    val firstThree   = (1 to 3).map(i =>
+      handler.changeDeliveryDate(CommandId(s"c${i + 1}"), id, delivery(102 + i), today).unsafeRunSync()
+    )
+    assert(firstThree.forall(_ == Right(())))
+    val r            = handler.changeDeliveryDate(CommandId("c5"), id, delivery(106), today).unsafeRunSync()
+    assert(r == Left(AppError.ChangeLimitReached(id, 3)))
   }
 
   test("A-30: 変更後の出荷日が現在日より前なら拒否する") {
