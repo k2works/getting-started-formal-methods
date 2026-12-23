@@ -39,7 +39,7 @@ P3 --> S : 書く
 
 ## 準備
 
-`spin` をインストールして（Ubuntu なら `apt-get install spin`）、付属のスクリプトを実行します。構成ごとに、期待どおりの結果（通る・反例が出る）かを照合します。
+`spin` をインストールして（Ubuntu なら `apt-get install spin`）、付属のスクリプトを実行します。構成ごとに、期待どおりの結果（通る・反例が出る）かを照合します。反例が出る構成は、SPIN が最初に出す違反の行（`assertion violated (…)` か `invalid end state`）が、期待した破れ方かも照合します。
 
 ```bash
 apps/bouquet/verification/run-spin.sh
