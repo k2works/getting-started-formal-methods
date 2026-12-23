@@ -76,3 +76,4 @@
 - Bolt A〜C（序・第 1〜5 章）：承認のうえマージ済み
 - Bolt D（第 6〜8 章）：承認のうえマージ済み（[計画](bolt_d_plan.md)・[終了報告](bolt_d_report.md)）
 - Bolt E（第 9〜10 章・付録 A・B）：[計画](bolt_e_plan.md)は承認済み。実装と執筆は済み、[終了報告](bolt_e_report.md)で承認ゲート待ち
+- Bolt F（全体レビューで未対応だった、テスト・スクリプトの追加）：[計画](bolt_f_plan.md)は承認済み。実装は済み、[終了報告](bolt_f_report.md)で承認ゲート待ち

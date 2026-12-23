@@ -40,7 +40,7 @@ sources:
 | INV-07 引当の前後で総量が変わらない（出庫後は出庫分だけ減る） | 在庫は単品ごとのロットの列 | Stainless、ScalaCheck | 証明済（引当・解放・消費） | Valid（428 件）。アプリ全体で 総量 = 入荷合計 − 消費合計を性質テストで確認 | 消費・解放の対象ロットを履歴から求める部分は殻で、テストのみ |
 | INV-08 出荷済は届け日を変更できない | 状態は受注済・出荷済の 2 つ（未確定事項 3：キャンセルなし） | Stainless、ScalaCheck、TLC、SPIN、結合テスト | 保証 | TLC 反例なし（15,567 状態）。反例 C-01 を設計の漏れとして修正 | TLA+：単品 1・受注 3・ロット 3・日数 4。SPIN：ロット 2・受注 2 |
 | INV-09 受注済だけが出荷でき、2 回出荷されない | 同上 | Stainless（帰納）、ScalaCheck、TLC | 証明済 | Valid、TLC 反例なし | 並行する出荷は TLA+ の範囲のみ |
-| INV-10 二重引当なし | 判断（読み取りと書き込み）が原子的であること | TLC、SPIN、並行テスト | 排他ありで保証 | SPIN：排他なしは違反、atomic・ロック（昇順）は通る。実装：2 並行で片方だけ成功、`NaiveStore` では二重 | SPIN はロット 2・受注 2・プロセス 3。実装の並行テストは、2 件の新規受注の例示と小さな負荷のみ。受注と届け日変更、出荷と届け日変更、出荷どうしの並行はテストがない。永続化ストアでの競合は未検証 |
+| INV-10 二重引当なし | 判断（読み取りと書き込み）が原子的であること | TLC、SPIN、並行テスト | 排他ありで保証 | SPIN：排他なしは違反、atomic・ロック（昇順）は通る。実装：2 並行で片方だけ成功、`NaiveStore` では二重 | SPIN はロット 2・受注 2・プロセス 3。実装の並行テストは、競合の起こり方を 1 通りに固めた例示（新規受注どうし、受注 × 届け日変更、届け日変更 × 出荷、出荷 × 出荷）のみ。起こり方のすべては調べていない。永続化ストアでの競合は未検証 |
 | INV-11 変更後の出荷日に足りる場合だけ確定 | 足りるかは在庫の Decider の引当可否で導出（ADR 0008） | Stainless、ScalaCheck、TLC、結合テスト | 保証 | 反例 C-02 を修正。`stockEnough` を常に真にする変異で落ちた | 旧引当を解放して判定する（A-44 解消）。変更回数 1 回（A-35）は人の回答待ち |
 | INV-12 予定在庫の恒等式 | 引当済は廃棄予定に含めない（A-20）。負になりうる（A-19） | Stainless、ScalaCheck | 証明済（漸化式） | Valid | 0 日目の値は ScalaCheck のみ。入荷予定・出庫予定は発注・出荷を Read Model につなぐまで空（A-46） |
 | INV-13 同じイベント列から同じ状態と在庫推移を復元 | イベントは Decider が返したもの | ScalaCheck | 性質テストで確認 | domain の `replay` と一致、分割畳み込みが一致、何度でも同じ。畳み込みの順を逆にする変異で落ちた | インメモリのみ。DB からの復元は未実施。Stainless では未証明 |
@@ -96,5 +96,5 @@ sources:
 ## 6. 再現手順
 
 - Stainless と ScalaCheck・並行テスト：`npx gulp bouquet:ci`（`sbt scalafmtCheckAll compile test`）
-- TLC：`apps/bouquet/verification/run-tla.sh`（全構成で約 10 分）
-- SPIN：`apps/bouquet/verification/run-spin.sh`
+- TLC：`apps/bouquet/verification/run-tla.sh`（全構成で約 10〜25 分。反例が出る構成は、破れる性質の名前まで照合する）
+- SPIN：`apps/bouquet/verification/run-spin.sh`（反例が出る構成は、最初の違反の行まで照合する）

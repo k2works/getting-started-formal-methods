@@ -9,11 +9,12 @@ if [ ! -f "$JAR" ]; then
   curl -sL -o "$JAR" https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar
 fi
 # 構成名:期待する結果[:モジュール名（省略時は Bouquet）]
-CASES="Bouquet:pass Bouquet_L:pass Bouquet_NoStateCheck:fail Bouquet_NoStockCheck:fail \
-Bouquet_L_Unlimited:fail Bouquet_L_NoFair:fail Bouquet_L_NoTickGuard:fail \
-Alt3_Cancel_L01:fail Alt3_Closed:pass Alt5_L01:fail Alt5_L02:fail Alt5_NoGuard_L01:fail \
-Alt9_L01:pass Alt9_L02:pass Alt9_NoRest_L01:fail Alt9_NoRest_L02:fail \
-Resend_Guarded:pass:BouquetResend Resend_Loose:fail:BouquetResend Resend_Idem:pass:BouquetResend"
+# 期待する結果は pass、または fail=性質名[,性質名...]（TLC が最初に出す Error 行に、その性質名がすべて含まれること）
+CASES="Bouquet:pass Bouquet_L:pass Bouquet_NoStateCheck:fail=ShippedDateFixed Bouquet_NoStockCheck:fail=ReservedEnough \
+Bouquet_L_Unlimited:fail=OrderEventuallyShipped,PurchaseEventuallyArrives Bouquet_L_NoFair:fail=OrderEventuallyShipped,PurchaseEventuallyArrives Bouquet_L_NoTickGuard:fail=OrderEventuallyShipped \
+Alt3_Cancel_L01:fail=OrderEventuallyShipped Alt3_Closed:pass Alt5_L01:fail=OrderEventuallyShipped Alt5_L02:fail=PurchaseEventuallyArrives Alt5_NoGuard_L01:fail=OrderEventuallyShipped \
+Alt9_L01:pass Alt9_L02:pass Alt9_NoRest_L01:fail=OrderEventuallyShipped Alt9_NoRest_L02:fail=PurchaseEventuallyArrives \
+Resend_Guarded:pass:BouquetResend Resend_Loose:fail=AppliedAtMostOnce:BouquetResend Resend_Idem:pass:BouquetResend"
 [ $# -gt 0 ] && CASES="$(for n in "$@"; do for c in $CASES; do [ "${c%%:*}" = "$n" ] && echo "$c"; done; done)"
 status=0
 for c in $CASES; do
@@ -22,8 +23,14 @@ for c in $CASES; do
   if echo "$out" | grep -q "No error has been found"; then actual=pass
   elif echo "$out" | grep -q "^Error:"; then actual=fail
   else actual=error; fi
-  mark=OK; [ "$actual" = "$expect" ] || { mark=NG; status=1; }
-  printf '%-4s %-24s 期待=%s 実際=%s  %s\n' "$mark" "$name" "$expect" "$actual" \
+  kind="${expect%%=*}"; note=""
+  if [ "$actual" = fail ] && [ "$kind" != "$expect" ]; then
+    viol="$(echo "$out" | grep -m1 '^Error:')"
+    IFS=, read -ra props <<< "${expect#*=}"
+    for pr in "${props[@]}"; do case "$viol" in *"$pr"*) ;; *) note="違反が違う: ${viol}" ;; esac; done
+  fi
+  mark=OK; { [ "$actual" = "$kind" ] && [ -z "$note" ]; } || { mark=NG; status=1; }
+  printf '%-4s %-24s 期待=%s 実際=%s  %s\n' "$mark" "$name" "$expect" "$actual${note:+ ($note)}" \
     "$(echo "$out" | grep -E 'distinct states found' | tail -1 | sed 's/ states left.*//')"
 done
 rm -rf states ./*_TTrace_*

@@ -31,7 +31,7 @@ title 届け日変更を含む状態の動き（この章のモデル）
 
 ## 準備
 
-Java 21 と、TLC の `tla2tools.jar` を使います。付属のスクリプトが、`tla2tools.jar` を `apps/bouquet/verification/.cache/` に取得して、構成ごとに期待どおりの結果（通る・反例が出る）かを照合します。
+Java 21 と、TLC の `tla2tools.jar` を使います。付属のスクリプトが、`tla2tools.jar` を `apps/bouquet/verification/.cache/` に取得して、構成ごとに期待どおりの結果（通る・反例が出る）かを照合します。反例が出る構成は、破れる性質の名前（`ShippedDateFixed` など）まで照合します。
 
 ```bash
 apps/bouquet/verification/run-tla.sh Bouquet

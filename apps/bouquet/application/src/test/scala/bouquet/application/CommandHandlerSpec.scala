@@ -3,7 +3,7 @@ package bouquet.application
 import bouquet.application.Fixtures.*
 import bouquet.inventory.InventoryError
 import bouquet.order.*
-import cats.effect.IO
+import cats.effect.{IO, Ref}
 import cats.effect.std.CountDownLatch
 import cats.effect.unsafe.implicits.global
 import cats.syntax.parallel.*
@@ -84,6 +84,67 @@ class CommandHandlerSpec extends AnyFunSuite:
     val handler = newHandler(AlwaysConflictStore)
     val r       = handler.receiveLot(CommandId("c1"), lot(1, 5)).unsafeRunSync()
     assert(r.left.exists(_.isInstanceOf[AppError.Conflict]))
+  }
+
+  test("競合が続くと、最初の 1 回と 3 回の再試行で、合わせて 4 回追記を試みる（再試行の既定値）") {
+    val counter = Ref.of[IO, Int](0).unsafeRunSync()
+    val handler = newHandler(new CountingConflictStore(counter))
+    handler.receiveLot(CommandId("c1"), lot(1, 5)).unsafeRunSync()
+    assert(counter.get.unsafeRunSync() == 4)
+  }
+
+  /** 2 つの処理が、同じ流れを同じバージョンで読んでから、追記に進むようにする（競合の再現用）。 */
+  private def gated(inner: EventStore, stream: StreamId): EventStore =
+    new GatedStore(inner, stream, CountDownLatch[IO](2).unsafeRunSync())
+
+  test("INV-10（受注 × 届け日変更）: 同じ在庫を同時に引き直す 2 つの処理は、どちらも成功し、引当済は数量の合計と一致する") {
+    val inner   = freshStore
+    val setupH  = newHandler(inner)
+    setupH.receiveLot(CommandId("lot"), lot(1, 5)).unsafeRunSync()
+    setupH.placeOrder(CommandId("c1"), place(1, quantity = 3, deliveryDay = 101)).unsafeRunSync()
+    val handler = newHandler(gated(inner, StreamId.stock(item)))
+    val results = List(
+      handler.placeOrder(CommandId("c2"), place(2, quantity = 2, deliveryDay = 101)),
+      handler.changeDeliveryDate(CommandId("c3"), OrderId(BigInt(1)), delivery(103), today)
+    ).parSequence.unsafeRunSync()
+    assert(results == List(Right(()), Right(())))
+    assert(reservedTotal(inner) == BigInt(5))
+  }
+
+  test("INV-08・INV-10（届け日変更 × 出荷）: 同じ受注の変更と出荷が競っても、引当済は 0 に戻り、総量は数量だけ減る") {
+    val inner   = freshStore
+    val setupH  = newHandler(inner)
+    setupH.receiveLot(CommandId("lot"), lot(1, 5)).unsafeRunSync()
+    setupH.placeOrder(CommandId("c1"), place(1, quantity = 2, deliveryDay = 101)).unsafeRunSync()
+    val handler = newHandler(gated(inner, StreamId.order(OrderId(BigInt(1)))))
+    val results = List(
+      handler.ship(CommandId("c2"), OrderId(BigInt(1))),
+      handler.changeDeliveryDate(CommandId("c3"), OrderId(BigInt(1)), delivery(103), today)
+    ).parSequence.unsafeRunSync()
+    assert(results.head == Right(()))
+    assert(results(1) == Right(()) || results(1) == Left(
+      AppError.OrderRejected(OrderError.AlreadyShipped(OrderId(BigInt(1))))
+    ))
+    assert(stockTotal(inner) == BigInt(3))
+    assert(reservedTotal(inner) == BigInt(0))
+  }
+
+  test("INV-08（出荷 × 出荷）: 同じ受注を別のコマンドで同時に出荷しても、出荷されるのは 1 回で、総量は 1 回分だけ減る") {
+    val inner   = freshStore
+    val setupH  = newHandler(inner)
+    setupH.receiveLot(CommandId("lot"), lot(1, 5)).unsafeRunSync()
+    setupH.placeOrder(CommandId("c1"), place(1, quantity = 2)).unsafeRunSync()
+    val handler = newHandler(gated(inner, StreamId.order(OrderId(BigInt(1)))))
+    val results = List(
+      handler.ship(CommandId("c2"), OrderId(BigInt(1))),
+      handler.ship(CommandId("c3"), OrderId(BigInt(1)))
+    ).parSequence.unsafeRunSync()
+    assert(results.count(_.isRight) == 1)
+    assert(results.collectFirst { case Left(e) => e }.contains(AppError.OrderRejected(
+      OrderError.AlreadyShipped(OrderId(BigInt(1)))
+    )))
+    assert(stockTotal(inner) == BigInt(3))
+    assert(reservedTotal(inner) == BigInt(0))
   }
 
   test("INV-08: 出荷済の受注の届け日変更は AlreadyShipped") {

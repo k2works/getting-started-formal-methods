@@ -132,12 +132,17 @@ export const REQUIRED_IDS = [
 export function checkReport(markdown, requiredIds = REQUIRED_IDS) {
   const rows = new Map();
   const problems = [];
+  let headerWidth = 0;
   for (const line of markdown.split('\n')) {
     if (!line.trim().startsWith('|')) continue;
     const cells = line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+    if (cells[0] === '要求 ID') headerWidth = cells.length;
     const id = (cells[0].match(/^(INV-\d\d|L-\d\d)\b/) || [])[1];
     if (!id) continue;
     if (rows.has(id)) problems.push(`${id} の行が 2 つあります`);
+    if (headerWidth && cells.length !== headerWidth) {
+      problems.push(`${id} の行の列の数が ${cells.length} です（見出しは ${headerWidth}）`);
+    }
     rows.set(id, cells);
   }
   for (const id of requiredIds) {
@@ -151,11 +156,24 @@ export function checkReport(markdown, requiredIds = REQUIRED_IDS) {
 /** Markdown の相対リンクの先が存在するかを検査する。URL とページ内リンクは見ない */
 export function checkLinks(markdown, baseDir, exists) {
   const problems = [];
-  for (const m of markdown.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
+  const prose = markdown.replace(/^```[\s\S]*?^```/gm, '').replace(/`[^`\n]*`/g, '');
+  for (const m of prose.matchAll(/\]\(([^)#\s]+)(?:#[^)]*)?\)/g)) {
     const target = m[1];
     if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
     const resolved = path.posix.normalize(path.posix.join(baseDir, target));
     if (!exists(resolved)) problems.push(`リンク先がありません: ${target}（${resolved}）`);
   }
   return problems;
+}
+
+/**
+ * 保存したテストの出力（`Tests: succeeded N`）の件数が、同じ出力にあるテスト名の行（`- ` で始まる行）の数と一致するかを検査する。
+ * 別のコマンドの出力を取り違えて保存すると、件数と行の数がずれる。
+ */
+export function checkSavedTests(text) {
+  const m = text.match(/Tests: succeeded (\d+), failed (\d+)/);
+  if (!m) return [];
+  const lines = text.split('\n').filter((l) => l.startsWith('- ')).length;
+  const total = Number(m[1]) + Number(m[2]);
+  return total === lines ? [] : [`Tests の件数（成功 ${m[1]} + 失敗 ${m[2]}）と、テスト名の行の数（${lines}）が違います`];
 }
