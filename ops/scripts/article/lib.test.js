@@ -270,3 +270,9 @@ test('checkLinks: コードブロックとインライン・コードの中は�
   const md = ['`f(x)](y` と書く', '```scala', 'xs.map(a => a)](zz)', '```', '[ok](a.md)'].join('\n');
   assert.deepEqual(checkLinks(md, 'docs', (p) => p === 'docs/a.md'), []);
 });
+
+test('checkIdCoverage: 報告書にない要求 ID を指摘する', async () => {
+  const { checkIdCoverage } = await import('./lib.js');
+  assert.deepEqual(checkIdCoverage('INV-01 L-01', ['INV-01'], ['INV-01', 'L-01']), []);
+  assert.equal(checkIdCoverage('INV-01', ['INV-02'], ['INV-01', 'L-01']).length, 2);
+});

@@ -23,10 +23,10 @@
 | [第 6 章 TLA+ の反例を Kotlin の約束に写す](chapter-06.md) | INV-08・11。モデルは Scala 版と共有。反例の道筋を人が写す | 執筆中 |
 | [第 7 章 「いつかは起きる」は言えない](chapter-07.md) | L-01・02。bmc4j も Kotest も活性を言えない | 執筆中 |
 | [第 8 章 Lincheck で競合を見つける](chapter-08.md) | INV-10。二重引当と行き詰まり。既定のシナリオでは見つからない | 執筆中 |
-| 第 6〜8 章 TLA+・SPIN と実装の対応、Lincheck | INV-08・10・11・15、L-01・02 | 予定 |
-| 第 9 章 Event Sourcing と楽観的排他 | INV-13・14 | 予定 |
-| 第 10 章 検証報告書を書く | Scala 編との保証の差 | 予定 |
-| 付録 A・B | 環境構築の落とし穴、AI-DLC の記録 | 予定 |
+| [第 9 章 Event Sourcing と楽観的排他](chapter-09.md) | INV-10・14、A-35。期待バージョンが二重引当を防ぐ | 執筆中 |
+| [第 10 章 検証報告書を書く](chapter-10.md) | 要求 ID ごとの水準。Scala 編との保証の差 | 執筆中 |
+| [付録 A 環境構築の落とし穴](appendix-a.md) | Maven ミラー、LC_ALL、Lincheck の JVM オプション | 執筆中 |
+| [付録 B AI-DLC の記録](appendix-b.md) | Bolt K の計画・決定・学び | 執筆中 |
 
 ## 記号表
 

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderTemplate, hashSources, checkRecord, checkReport, checkLinks } from './lib.js';
+import { renderTemplate, hashSources, checkRecord, checkReport, checkLinks, checkIdCoverage } from './lib.js';
 import { resolveSeries } from './series.js';
 
 // ============================================
@@ -76,6 +76,15 @@ export default function (gulp) {
     if (fs.existsSync(savedTests)) {
       for (const f of fs.readdirSync(savedTests).filter((n) => /^ch\d+_tests\.txt$/.test(n))) {
         problems.push(...series.checkSavedTests(readFile(path.join(savedTests, f))).map((p) => `results/${f}: ${p}`));
+      }
+    }
+    if (series.requiredIds) {
+      const { reportChapter, ids } = series.requiredIds;
+      const reportPath = path.join(articleDir, reportChapter);
+      if (fs.existsSync(reportPath)) {
+        const others = series.linkChecked.filter((n) => /^chapter-\d+\.md$/.test(n) && n !== reportChapter)
+          .map((n) => path.join(articleDir, n)).filter((f) => fs.existsSync(f)).map((f) => readFile(f));
+        problems.push(...checkIdCoverage(readFile(reportPath), others, ids).map((p) => `${reportChapter}: ${p}`));
       }
     }
     for (const { out, content } of renderAll()) {

@@ -1,6 +1,6 @@
 {
-  "recordedAt": "2026-12-24T04:53:10.892Z",
-  "sourceHash": "41aa830d5b98c610b3ddfcb148924d22013ce5fb2b56d077b36df738300d45a4",
+  "recordedAt": "2026-12-24T05:09:24.726Z",
+  "sourceHash": "1662216e122d5bd327f7eb7f08faf634142a51304d37962d94de2ef03fe7dbba",
   "tests": {
     "succeeded": 99,
     "failed": 0
@@ -13,6 +13,10 @@
   },
   "concurrency": {
     "succeeded": 6,
+    "failed": 0
+  },
+  "application": {
+    "succeeded": 13,
     "failed": 0
   }
 }
