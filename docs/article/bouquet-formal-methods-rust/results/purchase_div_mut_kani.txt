@@ -1,0 +1,2 @@
+lead_time_check_is_exact_for_every_date: FAILURE  "assertion failed: r.is_ok() == (expected as i128 >= ordered as i128 + lead.get() as i128)"
+multiple_check_is_exact_for_small_values: FAILURE  "assertion failed: is_multiple(quantity, unit) == (quantity.get() % unit.get() == 0)"

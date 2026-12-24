@@ -1,0 +1,2 @@
+cargo kani --harness place_order_accepts_exactly_when_both_invariants_hold   （数量・購入単位・リードタイム・日付をすべて記号にし、購入単位 1000 以下）
+500 秒で打ち切り。終わらなかった（Runtime decision procedure の後、SAT の探索が続いた）
