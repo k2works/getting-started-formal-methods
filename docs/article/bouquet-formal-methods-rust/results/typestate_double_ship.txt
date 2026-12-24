@@ -1,0 +1,18 @@
+error[E0382]: use of moved value: `order`
+  --> domain/examples/double_ship.rs:6:19
+   |
+ 4 |     let order = TypedOrder::place(1);
+   |         ----- move occurs because `order` has type `TypedOrder<bouquet_domain::order::typestate::Placed>`, which does not implement the `Copy` trait
+ 5 |     let _first = order.ship();
+   |                        ------ `order` moved due to this method call
+ 6 |     let _second = order.ship();
+   |                   ^^^^^ value used here after move
+   |
+note: `TypedOrder::<bouquet_domain::order::typestate::Placed>::ship` takes ownership of the receiver `self`, which moves `order`
+  --> domain/src/order/typestate.rs:23:17
+   |
+23 |     pub fn ship(self) -> TypedOrder<Shipped> {
+   |                 ^^^^
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `bouquet-domain` (example "double_ship") due to 1 previous error

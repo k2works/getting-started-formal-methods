@@ -1,0 +1,4 @@
+test order::decider::tests::a_shipped_order_cannot_ship_again ... FAILED
+test order::decider::tests::place_ship_ship_records_one_shipment ... FAILED
+test order::decider::tests::at_most_one_shipment_in_any_command_sequence ... FAILED
+test result: FAILED. 14 passed; 3 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.01s
