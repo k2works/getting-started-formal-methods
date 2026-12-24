@@ -1,0 +1,21 @@
+= Invalid execution results =
+| ------------------------------- |
+|    Thread 1    |    Thread 2    |
+| ------------------------------- |
+| orderB(): true | orderA(): true |
+| ------------------------------- |
+
+The following interleaving leads to the error:
+| -------------------------------------------------------------------------------------------------------------------------------- |
+|    Thread 1    |                                                    Thread 2                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------- |
+|                | orderA(): true                                                                                                  |
+|                |   store.allocate(Allocate#1): true at NaiveStockTest.orderA(DoubleAllocationSpec.kt:32)                         |
+|                |     stock ➜ Stock#1 at NaiveStockStore.allocate(StockStore.kt:18)                                               |
+|                |     InventoryDecider#1.decide(Stock#1, Allocate#1): Right#1 at NaiveStockStore.allocate(StockStore.kt:19)       |
+|                |     switch                                                                                                      |
+| orderB(): true |                                                                                                                 |
+|                |     InventoryDecider#1.evolve(Stock#1, StockAllocated#1): Stock#3 at NaiveStockStore.allocate(StockStore.kt:22) |
+|                |     stock = Stock#3 at NaiveStockStore.allocate(StockStore.kt:22)                                               |
+|                |   result: true                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------- |

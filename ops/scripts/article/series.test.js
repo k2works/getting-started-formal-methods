@@ -132,3 +132,14 @@ test('checkCargoRecord: 失敗したテスト・Kani の失敗・Verus のエラ
   };
   assert.equal(checkCargoRecord(bad).length, 4);
 });
+
+test('parseGradleLog: concurrency モジュールの件数があれば、読む。なければ含めない', () => {
+  const log = `${GRADLE_LOG}\n[concurrency] Tests: succeeded 6, failed 0\n`;
+  assert.deepEqual(parseGradleLog(log).concurrency, { succeeded: 6, failed: 0 });
+  assert.equal('concurrency' in parseGradleLog(GRADLE_LOG), false);
+});
+
+test('checkGradleRecord: 失敗した並行のテストを指摘する', () => {
+  const record = { tests: { succeeded: 1, failed: 0 }, proofs: { total: 1, verified: 1, refuted: 0, unknown: 0 }, concurrency: { succeeded: 5, failed: 1 } };
+  assert.equal(checkGradleRecord(record).length, 1);
+});

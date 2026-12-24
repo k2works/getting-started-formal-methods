@@ -53,7 +53,7 @@ jobs:
       - name: Test and prove
         shell: bash
         working-directory: apps/bouquet-kotlin
-        run: ./gradlew :domain-test:test :domain-proofs:test --no-daemon 2>&1 | tee ../../gradle.log
+        run: ./gradlew :domain-test:test :domain-proofs:test :concurrency:test --no-daemon 2>&1 | tee ../../gradle.log
 
       # 記事に載せる数値（テストの件数・証明の件数）が、この実行の実測と一致するか
       - name: Verify the article numbers
