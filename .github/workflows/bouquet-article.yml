@@ -6,16 +6,20 @@ on:
       - main
     paths:
       - 'docs/article/bouquet-formal-methods/**'
+      - 'docs/article/bouquet-formal-methods-kotlin/**'
       - 'ops/scripts/article/**'
       - 'docs/development/bouquet/verification_report.md'
       - 'apps/bouquet/**'
+      - 'apps/bouquet-kotlin/**'
       - '.github/workflows/bouquet-article.yml'
   pull_request:
     paths:
       - 'docs/article/bouquet-formal-methods/**'
+      - 'docs/article/bouquet-formal-methods-kotlin/**'
       - 'ops/scripts/article/**'
       - 'docs/development/bouquet/verification_report.md'
       - 'apps/bouquet/**'
+      - 'apps/bouquet-kotlin/**'
       - '.github/workflows/bouquet-article.yml'
 
 permissions:
@@ -46,3 +50,7 @@ jobs:
       # 記録ファイル・テンプレート・実装の一致（Stainless とテストは bouquet-scala.yml が回す）
       - name: Check the articles
         run: npx gulp article:check
+
+      # Kotlin 編（テストと証明は bouquet-kotlin.yml が回す）
+      - name: Check the Kotlin articles
+        run: npx gulp article:check --series=kotlin

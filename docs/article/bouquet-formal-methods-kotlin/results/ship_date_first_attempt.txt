@@ -1,0 +1,16 @@
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.order.ShipDateProofs.DeliveryDate は前日が作れない日を作らせない
+  ✗ assertion failed (Bmc.check) at ShipDateProofs.kt:30  (ShipDateProofs.kt:30)
+    counterexample: delivery = -9223372036854775807L
+    replay:
+      // delivery: could not express integer value as a literal — inspect the counterexample above
+      // then run the body of ShipDateProofs.DeliveryDate は前日が作れない日を作らせない with these value(s)
+    replay test written to: build/bmc4j/replays/ShipDateProofs_DeliveryDate_は前日が作れない日を作らせないReplay.kt
+----
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.order.ShipDateProofs.INV-02 出荷日は届け日の前日
+  ✗ java.lang.IllegalArgumentException at ShipDateProofs.kt  (ShipDateProofs.kt:0)
+    counterexample: delivery = -9223372036854775807L
+    replay:
+      // delivery: could not express integer value as a literal — inspect the counterexample above
+      // then run the body of ShipDateProofs.INV-02 出荷日は届け日の前日 with these value(s)
+    replay test written to: build/bmc4j/replays/ShipDateProofs_INV_02_出荷日は届け日の前日Replay.kt
+----

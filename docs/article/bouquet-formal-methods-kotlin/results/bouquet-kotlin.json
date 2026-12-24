@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2026-12-24T01:09:32.056Z",
+  "sourceHash": "a4e97e8010f3ebfd998aa86153c540ec92973751440f1327f3ca01d7d67a4732",
+  "tests": {
+    "succeeded": 5,
+    "failed": 0
+  },
+  "proofs": {
+    "total": 3,
+    "verified": 3,
+    "refuted": 0,
+    "unknown": 0
+  }
+}

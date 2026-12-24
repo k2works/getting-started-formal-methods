@@ -1,0 +1,9 @@
+ShipDatePropertySpec > INV-02: 任意の届け日について、出荷日の日数は届け日の日数より 1 小さい
+ShipDatePropertySpec > INV-02: 日数モデルで求めた出荷日は、暦の上で届け日の前日（LocalDate.minusDays(1)）と一致する
+ShipDateSpec > INV-02: 届け日 2026-12-25 の出荷日は 2026-12-24
+ShipDateSpec > INV-02: 月と年をまたぐ（2027-01-01 の出荷日は 2026-12-31）
+ShipDateSpec > INV-02: うるう年（2028-03-01 の出荷日は 2028-02-29）
+[domain-test] Tests: succeeded 5, failed 0
+ShipDateProofs > DeliveryDate は前日が作れない日を作らせない()
+ShipDateProofs > Day は Long の最小値を作らせない()
+ShipDateProofs > INV-02 出荷日は届け日の前日()

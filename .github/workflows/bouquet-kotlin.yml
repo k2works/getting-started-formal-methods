@@ -1,0 +1,60 @@
+name: bouquet (Kotlin・bmc4j)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/bouquet-kotlin/**'
+      - 'ops/scripts/article/**'
+      - 'docs/article/bouquet-formal-methods-kotlin/results/**'
+      - '.github/workflows/bouquet-kotlin.yml'
+  pull_request:
+    paths:
+      - 'apps/bouquet-kotlin/**'
+      - 'ops/scripts/article/**'
+      - 'docs/article/bouquet-formal-methods-kotlin/results/**'
+      - '.github/workflows/bouquet-kotlin.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  prove-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Use Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Use Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Kotest のテストと、bmc4j の証明（JBMC）を実行する。証明が反駁・不明なら赤になる
+      - name: Test and prove
+        shell: bash
+        working-directory: apps/bouquet-kotlin
+        run: ./gradlew :domain-test:test :domain-proofs:test --no-daemon 2>&1 | tee ../../gradle.log
+
+      # 記事に載せる数値（テストの件数・証明の件数）が、この実行の実測と一致するか
+      - name: Verify the article numbers
+        run: npx gulp article:verify-log --series=kotlin --gradle-log=gradle.log
