@@ -1,0 +1,6 @@
+Error: Action property ShippedDateFixed is violated.
+State 1: <Initial predicate>
+State 2: <PlaceOrder("o1")>
+State 3: <Ship("o1")>
+State 4: <ChangeDate("o1")>
+2084 states generated, 481 distinct states found, 422 states left on queue.

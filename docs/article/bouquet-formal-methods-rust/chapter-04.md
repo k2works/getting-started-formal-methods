@@ -43,7 +43,7 @@ verus --crate-type=lib domain/src/lib.rs
 要約です。
 
 ```text
-test result: ok. 54 passed; 0 failed; ...
+test result: ok. 57 passed; 0 failed; ...
 Complete - 7 successfully verified harnesses, 0 failures, 7 total.
 verification results:: 152 verified, 0 errors
 ```

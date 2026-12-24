@@ -1,0 +1,7 @@
+test order::trace::tests::the_decider_has_no_clock_so_an_early_shipment_is_accepted ... ok
+test order::trace::tests::the_trace_that_changes_the_date_after_shipping_is_stopped_at_the_last_step ... ok
+test order::trace::tests::the_trace_that_changes_the_date_without_enough_stock_is_stopped_at_the_last_step ... FAILED
+assertion `left == right` failed: 足りるかは、コマンドが持ち込む（INV-11）。足りないなら、拒む
+  left: Ok(Placed(Order { id: 1, customer: 10, product: 20, quantity: Quantity { value: 1 }, destination: 30, delivery_date: 2, ship_date: 1 }))
+ right: Err(InsufficientStock { order_id: 1, ship_date: 1 })
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 49 filtered out; finished in 0.00s
