@@ -3251,6 +3251,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../outline/" class="md-nav__link">
         
   
@@ -7104,7 +7216,7 @@ org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.purchase.PurchasePro
 <tr>
 <td style="text-align: left;">INV-04・05（受理）</td>
 <td style="text-align: left;">数量・日付・リードタイムが全値、<strong>購入単位 1〜16</strong> のとき、受理されるのは両方を満たすときだけ。両方を満たせば必ず受理される</td>
-<td style="text-align: left;">購入単位 17 以上（性質テストの標本）。述語そのものの正しさ（別の書き方との突き合わせだけが見つけた）</td>
+<td style="text-align: left;">購入単位 17 以上は、証明でも性質テストでも確かめていない（性質テストの生成範囲は 1〜12）。述語そのものの正しさ（別の書き方との突き合わせだけが見つけた）</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-05（意味）</td>
@@ -7143,7 +7255,7 @@ org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.purchase.PurchasePro
 <ul>
 <li>数量の倍数と、リードタイムの境界を、<code>PurchaseOrder</code> の <code>require</code> で守りました</li>
 <li>足し算は溢れうるので、<strong>引いて比べ</strong>ました。端の値は、拒否の理由（<code>LeadTimeBeyondCalendar</code>）にしました</li>
-<li>剰余は、証明を重くしました。購入単位を 16 までに区切り、外側は性質テストの標本です</li>
+<li>剰余は、証明を重くしました。購入単位を 16 までに区切りました。17 以上は、証明でも性質テストでも、確かめていません</li>
 <li>証明が、検査する述語と同じ述語を呼ぶと、述語の誤りを見つけられません。<strong>書き方の違う確かめ方</strong>が、見つけました</li>
 </ul>
 <p>次の第 6 章からは、並行性です。第 4 章の在庫の引当を、2 つのリクエストが同時に行うと、何が起きるか。TLA+・SPIN のモデルと、Kotlin の実装を、突き合わせます。</p>

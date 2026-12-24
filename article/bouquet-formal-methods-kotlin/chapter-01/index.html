@@ -3240,6 +3240,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../outline/" class="md-nav__link">
         
   
@@ -6857,7 +6969,7 @@
 ./gradlew<span class="w"> </span>:domain-test:test<span class="w"> </span>:domain-proofs:test
 </code></pre></div>
 <p>期待する結果は、次のとおりです（件数は記録ファイルの値です）。</p>
-<div class="highlight"><pre><span></span><code>[domain-test] Tests: succeeded 99, failed 0
+<div class="highlight"><pre><span></span><code>[domain-test] Tests: succeeded 100, failed 0
 bmc4j: 17 proofs -&gt; 17 verified, 0 refuted, 0 unknown
 </code></pre></div>
 <blockquote>
@@ -7037,7 +7149,7 @@ bmc4j: 3 proofs -&gt; 3 verified, 0 refuted, 0 unknown (1.6s)
 </tr>
 <tr>
 <td style="text-align: left;">5</td>
-<td style="text-align: left;"><strong>テストが先に落ちる必要はない</strong>。<code>domain-test</code> と <code>domain-proofs</code> は別のモジュールで、どちらも実行される。<code>+ 1</code> にしてテストを実行すると、5 件とも失敗した（成功 0、失敗 5）。Scala 編のように、証明がビルドを止めるわけではない</td>
+<td style="text-align: left;"><strong>テストが先に落ちる必要はない</strong>。<code>domain-test</code> と <code>domain-proofs</code> は別のモジュールで、<strong>別々に実行する</strong>。<code>+ 1</code> にして <code>./gradlew :domain-test:test --tests 'bouquet.order.ShipDate*'</code> を実行すると、ShipDate の 5 件とも失敗した（成功 0、失敗 5）。<code>:domain-test:test :domain-proofs:test</code> を続けて実行すると、<code>domain-test</code> が落ちた時点で止まり、証明は実行されない（<code>--continue</code> を付けると、両方動く）。証明が refuted のとき、<code>:domain-proofs:test</code> は失敗し、ビルドも赤になる。Scala 編と違うのは、証明がコンパイルを止めない点だけである</td>
 </tr>
 <tr>
 <td style="text-align: left;">6</td>

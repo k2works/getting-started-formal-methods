@@ -3218,6 +3218,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../outline/" class="md-nav__link">
         
   
@@ -6823,7 +6935,7 @@
 <span class="w">    </span><span class="n">events</span><span class="p">.</span><span class="na">count</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nb">it</span><span class="w"> </span><span class="k">is</span><span class="w"> </span><span class="n">DeliveryDateChanged</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="n">shouldBe</span><span class="w"> </span><span class="m">10</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>これは、<strong>C-05 が実装でも起きうる入口</strong>です。Scala 版は、上限を application の <code>CommandHandler</code>（殻）に置きました（A-35：上限 3 回）。Kotlin 版は、まだ application を作っていないので、<strong>上限は第 9 章で扱います</strong>。</p>
+<p>これは、<strong>C-05 が実装でも起きうる入口</strong>です。Scala 版は、上限を application の <code>CommandHandler</code>（殻）に置きました（A-35：上限 3 回）。Kotlin 版も、上限を <code>application</code> の <code>CommandHandler</code> に置きます（<strong>第 9 章で作ります</strong>）。</p>
 <h2 id="_5">プログラミング<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <h3 id="1-c-03">1. 公平性がないとき（C-03）<a class="headerlink" href="#1-c-03" title="Permanent link">&para;</a></h3>
 <p>Scala 版の TLC は、公平性を置かないモデルで、L-01 も L-02 も破られたと示しました。反例は、止まったままの動き（<code>Stuttering</code>）で終わります。</p>

@@ -3218,6 +3218,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../outline/" class="md-nav__link">
         
   
@@ -6831,7 +6943,7 @@
 </code></pre></div>
 <h2 id="_3">予想する<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <ol>
-<li><code>CheckState</code> を外したモデルで、TLC は、何手の道筋で INV-08 の破れを見つけますか</li>
+<li><code>CheckState</code> を外したモデルで、TLC は、何手の道筋（初期状態を除く）で INV-08 の破れを見つけますか</li>
 <li>Kotlin の <code>decide</code> は、その道筋の最後のコマンドに、何を返しますか</li>
 <li>モデルの <code>CheckStock</code> は、Kotlin のどこにありますか</li>
 <li>モデルで通ったことは、Kotlin の実装が正しいことを、意味しますか</li>
@@ -6893,7 +7005,7 @@ Finished in 04s at (2026-12-22 02:26:42)
 <tbody>
 <tr>
 <td style="text-align: left;">1</td>
-<td style="text-align: left;">4 つの状態の道筋（受付・出荷・変更）。Scala 版の出力のとおり</td>
+<td style="text-align: left;">3 手（受付 → 出荷 → 変更）。初期状態を含めて 4 つの状態。Scala 版の出力のとおり</td>
 </tr>
 <tr>
 <td style="text-align: left;">2</td>

@@ -13,7 +13,7 @@
       
       
       
-        <link rel="prev" href="../chapter-08/">
+        <link rel="prev" href="../appendix-b/">
       
       
         <link rel="next" href="../bolt_k0_plan/">
@@ -2985,6 +2985,118 @@
     
   
     第 8 章 Lincheck で競合を見つける
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
   
 
     
@@ -6841,23 +6953,23 @@
 </tr>
 <tr>
 <td style="text-align: left;">6</td>
-<td style="text-align: left;">TLA+ と実装の対応（届け日変更・活性）</td>
-<td style="text-align: left;">既存モデルを使う。モデルの 1 状態遷移 ⇔ Kotlin の 1 コマンドの対応表</td>
+<td style="text-align: left;">TLA+ の反例を Kotlin の約束に写す</td>
+<td style="text-align: left;">モデルは Scala 版と共有。C-01・C-02 の道筋を、コマンドの列に手で写す（実際の章）</td>
 </tr>
 <tr>
 <td style="text-align: left;">7</td>
-<td style="text-align: left;">反例を実装で再生する</td>
-<td style="text-align: left;">TLC の反例トレース（C-01〜C-05）を Kotest で再生し、実装が守ることを確かめる</td>
+<td style="text-align: left;">「いつかは起きる」は言えない</td>
+<td style="text-align: left;">L-01・02 は、この実装の道具では言えない。C-03〜05 は引用（実際の章）</td>
 </tr>
 <tr>
 <td style="text-align: left;">8</td>
-<td style="text-align: left;">SPIN と Lincheck</td>
-<td style="text-align: left;">二重引当（S-01〜S-03）を、Lincheck で実装に対して探す</td>
+<td style="text-align: left;">Lincheck で競合を見つける</td>
+<td style="text-align: left;">S-01・S-03 を、実コードで探す。既定のシナリオでは見つからない（実際の章）</td>
 </tr>
 <tr>
 <td style="text-align: left;">9</td>
 <td style="text-align: left;">Event Sourcing と楽観的排他</td>
-<td style="text-align: left;">コルーチン、<code>Mutex</code>、楽観的排他。<code>NaiveStore</code> の二重引当を Lincheck で再現</td>
+<td style="text-align: left;">期待バージョンつきの追記、変更回数の上限 A-35。期待バージョンなしのストアの二重引当を Lincheck で再現（実際の章）</td>
 </tr>
 <tr>
 <td style="text-align: left;">10</td>

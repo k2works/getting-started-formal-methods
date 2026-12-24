@@ -3107,6 +3107,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 Event Sourcing と楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../outline/" class="md-nav__link">
         
   
@@ -6656,6 +6768,7 @@
 <h1 id="kotlin">序 花束問題と「保証の地図」（Kotlin 編）<a class="headerlink" href="#kotlin" title="Permanent link">&para;</a></h1>
 <p>この連載は、<a href="../../bouquet-formal-methods/">Scala 編</a>と同じ題材（花束 WEB ショップ）で、形式手法を <strong>Kotlin で</strong>手で動かし、何が保証され、何が保証されないかを言えるようになることを目指します。</p>
 <p>Scala 編の第 1〜5 章は、Stainless（Scala 専用の証明器）で「どんな入力でも成り立つ」ことを<strong>証明</strong>しました。Kotlin には、同じ立場のツールがありません。この連載は、Scala 編の翻訳ではありません。<strong>証明が使えないとき、何が残り、何が下がるか</strong>を、同じ要求 ID の上で確かめます。</p>
+<p><strong>この連載の保証は、Scala 編より弱い言葉で書かれています</strong>（先に読んでおいてください）。bmc4j は「範囲を区切った全数検査」、Lincheck は「探したシナリオでの探索」、TLA+・SPIN は「Scala 編の保存結果の引用」で、「どんな入力でも」とは言いません。「いつかは起きる」（活性）は、この実装では言えません。弱さを隠さず、<strong>どの要求を、どの水準で守ったか</strong>を、第 10 章の報告書に 1 行ずつ書きます。</p>
 <h2 id="_1">この章の地図<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li>題材（花束問題）を 5 分で把握する</li>
@@ -6742,7 +6855,7 @@
 <blockquote>
 <p><strong>Scala 編との違い</strong>：Stainless は、関数が「どんな入力でも」成り立つことを、証明器の中で<strong>証明</strong>します。bmc4j は、関数をモデル検査器（JBMC）に渡し、入力の全部を調べます。整数の入力が大きくても全値を調べますが、ループの回数や JDK の部品の扱いに<strong>前提</strong>があります。この連載では、保証を書くたびに、その前提を書きます。</p>
 </blockquote>
-<p>この連載の記録では、<code>domain</code> の Kotest のテストは <strong>99 件</strong>（失敗 0 件）、bmc4j の証明は <strong>17 件</strong>（検証 17、反駁 0、不明 0）です。連載が進むと、件数は増えます。</p>
+<p>この連載の記録では、<code>domain</code> の Kotest のテストは <strong>100 件</strong>（失敗 0 件）、bmc4j の証明は <strong>17 件</strong>（検証 17、反駁 0、不明 0）です。連載が進むと、件数は増えます。</p>
 <blockquote>
 <p>形式検証は、<strong>仕様と前提の範囲内での保証</strong>です。システム全体の安全認証ではありません。各章の最後に、その章で何が保証されず残ったかを書きます。</p>
 </blockquote>
