@@ -3330,6 +3330,90 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 4 章 在庫とロット
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 5 章 発注と購入単位
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-06/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 6 章 Kani で「全部試す」
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../bolt_r0_report/" class="md-nav__link">
         
   
@@ -6077,7 +6161,7 @@
 
 
 <h1 id="bolt-r-c">Bolt R-C 計画<a class="headerlink" href="#bolt-r-c" title="Permanent link">&para;</a></h1>
-<p>状態: 承認待ち。<strong>実測していない見込みは「見込み」と書く。</strong> 確かなのは R-B までの実測だけです。</p>
+<p>状態: 承認済み（2026-12-24、k2works。ステップ 0 から着手）。<strong>ステップ 0 の結果で、設計の判断 6 とリスク R-C1・R-C2 を更新した</strong>（下の「ステップ 0 の結果」）。実測していない見込みは「見込み」と書く。</p>
 <h2 id="_1">目的と完了条件<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>Scala 版の第 4 章（在庫とロット）、第 5 章（発注と購入単位）を Rust に移し、Rust 版だけの第 6 章（Kani で「全部試す」）を書きます。見せ場は、<strong>ループと <code>Seq</code> を使う証明</strong>、<strong>整数の端（割り算・足し算）</strong>、<strong>Verus と Kani の使い分け</strong>です。</p>
 <table>
@@ -6160,7 +6244,7 @@
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">0</td>
+<td style="text-align: left;">0（済）</td>
 <td style="text-align: left;">スパイク：<code>Vec&lt;Lot&gt;</code> のループで総量保存を Verus で通せるか確かめる（通らなければ <code>Seq</code> で書き換える）。cargo-mutants が <code>verus!</code> のコードで動くか</td>
 <td style="text-align: left;">実測。計画の更新</td>
 </tr>
@@ -6211,6 +6295,30 @@
 </tr>
 </tbody>
 </table>
+<h2 id="0-2026-12-24">ステップ 0 の結果（実測 2026-12-24）<a class="headerlink" href="#0-2026-12-24" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">確かめたこと</th>
+<th style="text-align: left;">結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Vec&lt;Lot&gt;</code> のループで、引当の前後の総量（利用可能 + 引当済）が変わらないことを Verus で証明できるか</td>
+<td style="text-align: left;"><strong>できた</strong>。5 verified、1 秒。1 要素の更新で総量がどう変わるかを言う補題（<code>total_update</code>：<code>Seq</code> の再帰）を 1 つ足し、ループの不変条件に総量を置く。ソースは <code>spike/inventory_total.rs.txt</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">新しい Verus で、<code>&amp;mut Vec</code> の事後条件は</td>
+<td style="text-align: left;"><code>old(lots)</code> と <code>final(lots)</code> を書き分ける（<code>final(lots)@</code> が最終の値）。書かないとエラー</td>
+</tr>
+<tr>
+<td style="text-align: left;">cargo-mutants は <code>verus!</code> の中のコードを変異させるか</td>
+<td style="text-align: left;"><strong>させない</strong>。<code>verus!{}</code> はマクロなので、cargo-mutants の目には中身が見えない。変異の候補は 19 件で、すべて <code>verus!</code> の外（<code>ship_date</code>、typestate、<code>cfg(kani)</code> のハーネス）。<code>Quantity::new</code>・<code>decide</code> などは 1 件も出ない（<code>results/mutants_list.txt</code>）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>判断 6（新）</strong>: cargo-mutants は、<code>verus!</code> の外のコードにだけ効く。この連載のドメインは <code>verus!</code> の中に書いてあるので、<strong>第 5 章の cargo-mutants は「効かない範囲を知る」章の 1 節</strong>にする。変異は、これまでの章と同じく<strong>手で入れる</strong>（境界の書き換え）。それが Verus・Kani・テストにどう捕まるかを見せる。</p>
 <h2 id="_5">新しい仮定（案）<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -6228,15 +6336,15 @@
 </tr>
 <tr>
 <td style="text-align: left;">A-R4</td>
-<td style="text-align: left;">日付の足し算（発注日 + リードタイム）が範囲外なら、発注を拒否する</td>
-<td style="text-align: left;"><code>i64</code> の端。Scala 版にない失敗</td>
+<td style="text-align: left;">~~日付の足し算が範囲外なら、発注を拒否する~~ → <strong>不要になった</strong>。足し算を <code>i128</code> で行うので、範囲外が起きない（第 5 章）</td>
+<td style="text-align: left;"><code>i64</code> の端</td>
 </tr>
 </tbody>
 </table>
 <h2 id="_6">リスク<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>R-C1</strong>: Verus で <code>Vec&lt;Lot&gt;</code> のループの不変条件が重く、証明が通らない・遅い（CI の時間が伸びる）。ステップ 0 で確かめ、重ければ <code>Seq</code> と補題に分ける</li>
-<li><strong>R-C2</strong>: cargo-mutants が <code>verus!</code> のコードで、意味のない変異（証明用の <code>spec fn</code> など）を多く出す。除外の設定が要る</li>
+<li><strong>R-C1</strong>: ~~Verus で <code>Vec&lt;Lot&gt;</code> のループの証明が重い~~ → ステップ 0 で解消（5 verified、1 秒）。ただし、引当の本体（FEFO の並び替え、引当の分配）は、まだ実測していない</li>
+<li><strong>R-C2</strong>: ~~cargo-mutants が意味のない変異を出す~~ → 逆だった。<code>verus!</code> の中は 1 件も出ない（判断 6）。外のコードに出る変異のうち、<code>cfg(kani)</code> のハーネスは <code>--exclude-re proofs</code> で除く</li>
 <li><strong>R-C3</strong>: Kani の時間が、ロット数の上限で急に伸びる。上限を小さく取り、実測の表を載せる</li>
 <li><strong>R-C4</strong>: 章が長くなる。Scala 版の第 4 章は長いので、Rust 版は INV-01・06・07 に絞り、INV-12（在庫推移）は第 4 章の最後の 1 節にとどめる</li>
 </ul>
