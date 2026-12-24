@@ -1,0 +1,1 @@
+domain/src/lib.rs:47:9: replace proofs::ship_date_is_the_day_before with ()

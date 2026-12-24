@@ -1,0 +1,98 @@
+[
+  {
+    "diff": "--- domain/src/lib.rs\n+++ replace ship_date -> Option<ShipDate> with None\n@@ -9,17 +9,17 @@\n \n #[derive(Debug, Clone, Copy, PartialEq, Eq)]\n pub struct ShipDate(pub Day);\n \n /// 届け日から出荷日を求める。INV-02: 出荷日は届け日の前日。\n ///\n /// `i64::MIN` では 1 日戻せない。Scala 版（BigInt）にない前提条件で、Rust 版の最初の違い。\n pub fn ship_date(delivery: DeliveryDate) -> Option<ShipDate> {\n-    delivery.0 .0.checked_sub(1).map(|d| ShipDate(Day(d)))\n+    None /* ~ changed by cargo-mutants ~ */\n }\n \n #[cfg(test)]\n mod tests {\n     use super::*;\n     use proptest::prelude::*;\n \n     #[test]\n",
+    "file": "domain/src/lib.rs",
+    "function": {
+      "function_name": "ship_date",
+      "return_type": "-> Option<ShipDate>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 18
+        },
+        "start": {
+          "column": 1,
+          "line": 13
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "domain/src/lib.rs:17:5: replace ship_date -> Option<ShipDate> with None",
+    "package": "bouquet-domain",
+    "replacement": "None",
+    "span": {
+      "end": {
+        "column": 59,
+        "line": 17
+      },
+      "start": {
+        "column": 5,
+        "line": 17
+      }
+    }
+  },
+  {
+    "diff": "--- domain/src/lib.rs\n+++ replace ship_date -> Option<ShipDate> with Some(Default::default())\n@@ -9,17 +9,17 @@\n \n #[derive(Debug, Clone, Copy, PartialEq, Eq)]\n pub struct ShipDate(pub Day);\n \n /// 届け日から出荷日を求める。INV-02: 出荷日は届け日の前日。\n ///\n /// `i64::MIN` では 1 日戻せない。Scala 版（BigInt）にない前提条件で、Rust 版の最初の違い。\n pub fn ship_date(delivery: DeliveryDate) -> Option<ShipDate> {\n-    delivery.0 .0.checked_sub(1).map(|d| ShipDate(Day(d)))\n+    Some(Default::default()) /* ~ changed by cargo-mutants ~ */\n }\n \n #[cfg(test)]\n mod tests {\n     use super::*;\n     use proptest::prelude::*;\n \n     #[test]\n",
+    "file": "domain/src/lib.rs",
+    "function": {
+      "function_name": "ship_date",
+      "return_type": "-> Option<ShipDate>",
+      "span": {
+        "end": {
+          "column": 2,
+          "line": 18
+        },
+        "start": {
+          "column": 1,
+          "line": 13
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "domain/src/lib.rs:17:5: replace ship_date -> Option<ShipDate> with Some(Default::default())",
+    "package": "bouquet-domain",
+    "replacement": "Some(Default::default())",
+    "span": {
+      "end": {
+        "column": 59,
+        "line": 17
+      },
+      "start": {
+        "column": 5,
+        "line": 17
+      }
+    }
+  },
+  {
+    "diff": "--- domain/src/lib.rs\n+++ replace proofs::ship_date_is_the_day_before with ()\n@@ -39,15 +39,11 @@\n }\n \n #[cfg(kani)]\n mod proofs {\n     use super::*;\n \n     #[kani::proof]\n     fn ship_date_is_the_day_before() {\n-        let d: i64 = kani::any();\n-        match ship_date(DeliveryDate(Day(d))) {\n-            Some(s) => assert!(s.0 .0 + 1 == d),\n-            None => assert!(d == i64::MIN),\n-        }\n+        () /* ~ changed by cargo-mutants ~ */\n     }\n }\n",
+    "file": "domain/src/lib.rs",
+    "function": {
+      "function_name": "proofs::ship_date_is_the_day_before",
+      "return_type": "",
+      "span": {
+        "end": {
+          "column": 6,
+          "line": 52
+        },
+        "start": {
+          "column": 5,
+          "line": 45
+        }
+      }
+    },
+    "genre": "FnValue",
+    "name": "domain/src/lib.rs:47:9: replace proofs::ship_date_is_the_day_before with ()",
+    "package": "bouquet-domain",
+    "replacement": "()",
+    "span": {
+      "end": {
+        "column": 10,
+        "line": 51
+      },
+      "start": {
+        "column": 9,
+        "line": 47
+      }
+    }
+  }
+]
