@@ -1,0 +1,200 @@
+# 第 5 章 発注と購入単位：サンプルが見逃す境界を、証明が見つける
+
+花は、購入単位（10 本ずつなど）で発注し、リードタイム（発注から入荷までの日数）がかかります。この章は、2 つの約束事を扱います。数量が購入単位の倍数であること（INV-04）、入荷予定日が発注日 + リードタイム以降であること（INV-05）。**どちらも、境界が肝心です**。「以降」を「より後」と書き違えた誤実装を、サンプルを書く Kotest は見つけにくく、bmc4j の証明が、書き方の違う 2 通りで見つけます。Kotlin 編では、**剰余（`%`）が、証明を重くする**ことも測ります。
+
+| 要求 | 内容 |
+| :-- | :-- |
+| INV-04 | 発注の数量は、購入単位の倍数 |
+| INV-05 | 入荷予定日は、発注日 + リードタイム以降 |
+
+## この章の地図
+
+```plantuml
+@startuml
+title 第 5 章：発注の状態
+
+[*] --> 発注済 : PlaceOrder\n（OrderPlaced）
+発注済 --> 入荷済 : RegisterArrival\n（ArrivalRegistered）
+入荷済 --> [*]
+@enduml
+```
+
+| 概念 | コード |
+| :-- | :-- |
+| 発注と不変条件 INV-04・05 | `PurchaseOrder`（`require`）、`PurchaseRules` |
+| 判断・適用 | `PurchaseDecider.decide`・`evolve` |
+| 証明 | `PurchaseProofs` |
+| テスト | `PurchaseOrderSpec`、`PurchasePropertySpec` |
+
+前提：第 4 章を読んでいること。
+
+## 準備
+
+```bash
+cd apps/bouquet-kotlin
+./gradlew :domain-test:test --tests 'bouquet.purchase.*'
+./gradlew :domain-proofs:test --tests 'bouquet.purchase.PurchaseProofs'
+```
+
+## 予想する
+
+1. 購入単位 10 の単品に、25 を発注すると、何が返りますか
+2. リードタイム 2 日の単品を、5 日に発注します。入荷予定日が 7 日なら、受理されますか。6 日なら、何が返りますか
+3. 発注日が 5、リードタイムが `Long` の最大値のとき、「発注日 + リードタイム」は、どうなりますか。最短の入荷予定日は、返せますか
+4. 購入単位の倍数の判定を、購入単位を 1〜1,000,000 の全部にして証明すると、終わりますか
+5. 「以降」（`>=`）を「より後」（`>`）に書き違えた誤実装を、Kotest と bmc4j は、それぞれ何件で見つけますか
+
+## 考え方
+
+### 判定は、足さずに引いて比べる
+
+INV-05 は、「入荷予定日 ≥ 発注日 + リードタイム」です。ところが、`発注日 + リードタイム` は、`Long` を超えるかもしれません。そこで、**足さずに、引いて比べます**。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/purchase/PurchaseRules.kt#meets-lead-time}}
+```
+
+`expectedOn - leadTime` も、下の端を超えうるので、先に `Day.MIN + leadTime` と比べて、偽を返します。足し算を引き算に変えても、端の値では溢れうる。**どちらの向きで書いても、端は残る**ことを、証明で確かめます。
+
+### 倍数の判定
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/purchase/PurchaseRules.kt#is-multiple}}
+```
+
+`Quantity` は正なので、正の倍数だけが通ります。
+
+### 発注は、不変条件を型で持つ
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/purchase/Purchase.kt#purchase-order}}
+```
+
+発注は、**発注した時点の購入単位とリードタイム**を持ちます。後で商品マスタが変わっても、この発注の約束事は変わりません。`PurchaseOrder` の `require` が、INV-04・05 を守ります。
+
+## プログラミング
+
+### 1. 約束事を先に書く（Red）
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/purchase_red.txt}}
+```
+
+### 2. 受理と拒否（Green）
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/purchase/PurchaseDecider.kt#place-order}}
+```
+
+拒否の理由は、3 種類です。数量が倍数でない（`QuantityNotMultipleOfUnit`）、入荷予定日が早い（`ExpectedBeforeLeadTime`。最短の日を知らせる）、最短の日が `Long` を超える（`LeadTimeBeyondCalendar`）。最後は、Kotlin 編だけの拒否理由です。Scala 編は `BigInt` なので、溢れません。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-test/src/test/kotlin/bouquet/purchase/PurchaseOrderSpec.kt#not-multiple-test}}
+```
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-test/src/test/kotlin/bouquet/purchase/PurchaseOrderSpec.kt#lead-time-boundary-test}}
+```
+
+端の値のテストは、次のとおりです。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-test/src/test/kotlin/bouquet/purchase/PurchaseOrderSpec.kt#overflow-tests}}
+```
+
+### 3. 証明：受理されるのは、両方を満たすときだけ
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/purchase/PurchaseProofs.kt#place-order-proof}}
+```
+
+数量・日付・リードタイムは**全値**です。ただし、**購入単位は 1〜16** に区切りました。理由は、次の節です。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/purchase/PurchaseProofs.kt#place-order-complete-proof}}
+```
+
+2 本目は、**過剰に拒否しない**ことの証明です。「受理されるのは両方を満たすときだけ」だけでは、「何でも拒否する」実装も通ります。両方を満たすなら必ず受理される、も言います。
+
+### 4. 剰余は、証明を重くする
+
+購入単位を 1〜1,000,000 の全部にして、数量も 1〜1,000,000 にすると、**310 秒でも終わりませんでした**。購入単位を 1〜16 に区切ると 21 秒、数量と購入単位を 1〜1,000 に区切ると 10 秒でした。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/kc_probe.txt}}
+```
+
+「割り算・剰余は、ビット単位の検査では、重い」ことが、原因の候補です。**筆者は、原因を詳しく調べていません**。確かめたのは、実測の数字だけです。そこで、購入単位を 16 までに区切りました。実際の花の購入単位は、10 本、20 本、50 本のように、小さい数が多いです。**区切りの外（17 以上の購入単位）は、Kotest の性質テストの標本**です（購入単位 1〜12、リードタイム 0〜10、数量は購入単位の 1〜8 倍に端数を足したもの、発注日 0〜60 の生成）。
+
+### 5. 証明：リードタイムの判定は、足し算と同じ意味
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/purchase/PurchaseProofs.kt#lead-time-proof}}
+```
+
+判定は、足さずに引く書き方でした。この証明は、**足し算の形と同じ意味**だと言います。ただし、足し算が溢れない範囲（発注日 0〜10^12、リードタイム 10^12 以下）に区切ります。範囲の外の端（溢れる場合）は、`overflow-tests` が受け持ちます。
+
+### 予想の答え合わせ
+
+```bash
+./gradlew :domain-test:test :domain-proofs:test
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/kc_test_proofs.txt}}
+```
+
+誤実装を 2 種試しました。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/purchase_mutation_no_multiple.txt}}
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/purchase_mutation_lead_boundary.txt}}
+```
+
+| 予想 | 答え |
+| :-- | :-- |
+| 1 | `Left(QuantityNotMultipleOfUnit(unit, quantity))`（`not-multiple-test`） |
+| 2 | 7 日なら受理される。6 日なら `Left(ExpectedBeforeLeadTime(Day(7)))`。最短の日を返す（`lead-time-boundary-test`） |
+| 3 | 足し算は溢れる。最短の入荷予定日を日として作れないので、`LeadTimeBeyondCalendar` を返す。発注日が 0 なら、最短は `Long` の最大の日で、まだ作れるので、`ExpectedBeforeLeadTime` が最短の日を返す（`overflow-tests`） |
+| 4 | **終わらない**。310 秒でも `UNKNOWN`。購入単位を 16 までに区切ると 21 秒 |
+| 5 | **倍数の検査を外す誤実装**は、Kotest が 4 件落ち、証明が 1 件反駁。**「以降」を「より後」に変える誤実装**は、Kotest が 10 件落ち、証明は**1 件だけ**反駁（足し算と同じ意味の証明）。受理の可否を言う 2 本の証明は、**どちらも通った** |
+
+最後の行が、この章の発見です。**証明が、同じ述語を呼んで検査すると、述語の誤りは見つからない**。「受理されるのは両方を満たすときだけ」の証明は、`PurchaseRules.meetsLeadTime` を呼んで検査します。この述語が間違っていても、同じ述語で検査するので、通ります。見つけたのは、**別の書き方（足し算）**と突き合わせた証明です。Kotest は、境界の値を直接書くので、10 件が落ちました。**ひとつの手段に頼らず、書き方の違う確かめ方を重ねる**理由です。
+
+## 規則で言うと
+
+| 項目 | bmc4j が保証すること | 保証しないこと |
+| :-- | :-- | :-- |
+| INV-04・05（受理） | 数量・日付・リードタイムが全値、**購入単位 1〜16** のとき、受理されるのは両方を満たすときだけ。両方を満たせば必ず受理される | 購入単位 17 以上（性質テストの標本）。述語そのものの正しさ（別の書き方との突き合わせだけが見つけた） |
+| INV-05（意味） | 発注日 0〜10^12、リードタイム 10^12 以下で、足し算の形と同じ | 範囲の外の端は、例示テスト（`overflow-tests`） |
+| 入荷の登録 | — | Kotest の例示と性質テストだけ |
+| 在庫との橋渡し | — | 第 4 章の `PurchaseBridge`（Kotest だけ） |
+
+**このモデルが成り立たない場面**：分割入荷（1 回の発注が、複数回に分かれて入る）を認める業務です。この `PurchaseStatus` は、発注済 → 入荷済の 2 状態だけで、一部だけ入荷した状態を持てません。Scala 編でも、分割入荷は外しました。
+
+## 練習問題
+
+1. `isMultiple` を `quantity.value % unit.value <= 0` に変えると、何が起きますか。実行して確かめてください
+2. 購入単位を 1〜32 に広げて証明すると、時間はどうなりますか。16 と 1,000,000 の間で、終わる限界はどこですか
+3. 「受理されるのは両方を満たすときだけ」の証明が、述語の誤りを見つけられるように、書き直せますか
+
+<details>
+<summary>ヒント</summary>
+
+1. 筆者は、この変更を試していません。`%` の結果は 0 以上なので、`<= 0` は `== 0` と同じ意味になると考えていますが、確かめていません
+2. 筆者は、32 を試していません。16 と 1,000 の間の限界は、測っていません
+3. 述語を呼ばずに、`quantity.value % unit.value == 0L` と書く方法があります。ただし、同じ書き方を 2 か所に書くだけでは、見つけられる誤りは増えません。足し算と引き算のように、**書き方の違う**確かめ方が要ります
+
+</details>
+
+## まとめ
+
+- 数量の倍数と、リードタイムの境界を、`PurchaseOrder` の `require` で守りました
+- 足し算は溢れうるので、**引いて比べ**ました。端の値は、拒否の理由（`LeadTimeBeyondCalendar`）にしました
+- 剰余は、証明を重くしました。購入単位を 16 までに区切り、外側は性質テストの標本です
+- 証明が、検査する述語と同じ述語を呼ぶと、述語の誤りを見つけられません。**書き方の違う確かめ方**が、見つけました
+
+次の第 6 章からは、並行性です。第 4 章の在庫の引当を、2 つのリクエストが同時に行うと、何が起きるか。TLA+・SPIN のモデルと、Kotlin の実装を、突き合わせます。

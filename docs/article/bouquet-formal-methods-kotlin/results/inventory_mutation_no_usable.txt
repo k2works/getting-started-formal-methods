@@ -1,0 +1,8 @@
+変異: 引当で、出荷日に使えるかの検査を外した（INV-06）
+[domain-test] Tests: succeeded 88, failed 4
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+[domain-proofs] Tests: succeeded 3, failed 0
+bmc4j: 3 proofs -> 3 verified, 0 refuted, 0 unknown (65.7s)
+
+--- 反例（抜粋）---
+（注）ロット 1 つの証明は、「要求数量 ≤ 使える利用可能数量」を前提にするので、使えないロットが選ばれる経路がそもそも出ない。INV-06 の検査は Kotest（期限切れ・未入荷のロットを使わない）だけが捕まえた

@@ -1,0 +1,13 @@
+変異: リードタイムの判定を「以降」（>=）から「より後」（>）に変える
+[domain-test] Tests: succeeded 56, failed 10
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j < REFUTED PurchaseProofs.INV-05 リードタイムの判定は足し算と同じ意味() (8.2s)
+[domain-proofs] Tests: succeeded 2, failed 1
+bmc4j: 3 proofs -> 2 verified, 1 refuted, 0 unknown (20.1s)
+
+--- 反例（抜粋）---
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.purchase.PurchaseProofs.INV-05 リードタイムの判定は足し算と同じ意味
+    counterexample: ordered = 0L, expected = 0L, lead = 0L
+      // ordered: could not express integer value as a literal — inspect the counterexample above
+      // expected: could not express integer value as a literal — inspect the counterexample above
+      // lead: could not express integer value as a literal — inspect the counterexample above

@@ -1,0 +1,7 @@
+変異: evolve が使う reserve で、引当済に足さず利用可能だけ減らした（INV-07 総量保存）
+[domain-test] Tests: succeeded 88, failed 4
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+[domain-proofs] Tests: succeeded 3, failed 0
+bmc4j: 3 proofs -> 3 verified, 0 refuted, 0 unknown (65.9s)
+
+--- 反例（抜粋）---

@@ -1,0 +1,15 @@
+変異: 引当で、引当済に足さず利用可能だけ減らした（INV-07 総量保存）
+[domain-test] Tests: succeeded 92, failed 0
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j < REFUTED InventoryProofs.INV-01 INV-06 INV-07 引当は総量を保ち使えるロットだけから取る() (32.6s)
+[domain-proofs] Tests: succeeded 2, failed 1
+bmc4j: 3 proofs -> 2 verified, 1 refuted, 0 unknown (33.6s)
+
+--- 反例（抜粋）---
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.inventory.InventoryProofs.INV-01 INV-06 INV-07 引当は総量を保ち使えるロットだけから取る
+    counterexample: InventoryProofs_2eavailable = 262144L, InventoryProofs_2ereserved = 0L, InventoryProofs_2ev = 0L, shipDate = 0L, need = 262144L, id = 0L, available = 262144L, reserved = 0L
+      // InventoryProofs_2eavailable: could not express integer value as a literal — inspect the counterexample above
+      // InventoryProofs_2ereserved: could not express integer value as a literal — inspect the counterexample above
+      // InventoryProofs_2ev: could not express integer value as a literal — inspect the counterexample above
+      // shipDate: could not express integer value as a literal — inspect the counterexample above
+（注）allocate が返すロット列は、Decider が使わない（Decider は picks だけ使い、状態は evolve の reserve が更新する）。そのため、この変異は Kotest では捕まらず、allocate を直接検査する証明だけが捕まえた。実際に状態を動かす reserve の変異は inventory_mutation_reserve_loses.txt
