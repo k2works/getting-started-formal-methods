@@ -20,7 +20,7 @@ final class CommandHandler(
     store: EventStore,
     catalog: Map[ProductId, Composition],
     maxRetries: Int = 3,
-    maxDeliveryChanges: Int = 1
+    maxDeliveryChanges: Int = 3
 ):
 
   type Result = Either[AppError, Unit]

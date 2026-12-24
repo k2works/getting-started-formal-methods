@@ -84,7 +84,7 @@ CONSTANTS
   CheckState = TRUE
   CheckStock = TRUE
   Unlimited = TRUE
-  MaxChanges = 1
+  MaxChanges = 3
   AllowCancel = FALSE
   AcceptShort = FALSE
   Split = FALSE

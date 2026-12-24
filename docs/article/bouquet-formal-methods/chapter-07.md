@@ -38,7 +38,7 @@ state 入荷済
 apps/bouquet/verification/run-tla.sh Bouquet_L
 ```
 
-`OK   Bouquet_L   期待=pass 実際=pass` と出れば準備完了です。筆者の環境では、1 回の実行が 32 秒でした。第 6 章の構成より、時間がかかります。
+`OK   Bouquet_L   期待=pass 実際=pass` と出れば準備完了です。筆者の環境では、1 回の実行が約 6 分でした（上限が 1 回のときは 32 秒でした。上限を 3 回にして、状態が増えました）。第 6 章の構成より、時間がかかります。
 
 > 全構成をまとめて実行したとき、`Bouquet_L` が 1 回だけ「失敗」と表示されました。同じ構成を単独で再実行すると通ったので、筆者は、別の処理と同時に動かした影響と見ていますが、原因は調べていません。
 
@@ -108,7 +108,7 @@ CONSTANTS
   CheckState = TRUE
   CheckStock = TRUE
   Unlimited = FALSE
-  MaxChanges = 1
+  MaxChanges = 3
   AllowCancel = FALSE
   AcceptShort = FALSE
   Split = FALSE
@@ -117,7 +117,7 @@ PROPERTY OrderEventuallyShipped
 PROPERTY PurchaseEventuallyArrives
 ```
 
-受注 3・ロット 3・日数 4。届け日の変更は、1 件につき最大 1 回（`MaxChanges = 1`）です。この上限は、**暫定の値**です（仮定 A-35）。要件定義には、まだ決まった値がありません。
+受注 3・ロット 3・日数 4。届け日の変更は、1 件につき最大 3 回（`MaxChanges = 3`）です。この上限は、2026-12-23 に k2works が、暫定の 1 回から 3 回に決めた値です（仮定 A-35）。この章の反例用の構成（`Bouquet_L_NoFair`・`Bouquet_L_NoTickGuard`・`Bouquet_L_Unlimited`）は、比較しやすく状態数を増やさないよう、`MaxChanges = 1` のままです。
 
 ## プログラミング
 
@@ -189,7 +189,7 @@ L-02 まで破られる理由も、保存した全文から読み取ったもの
 
 ### 3. 日を進めるのに制限がないとき（Red、C-04）
 
-上限を戻し（`MaxChanges = 1`）、出荷日が来た受注済があっても日を進められる設計にします（`GuardTick = FALSE`、`Bouquet_L_NoTickGuard.cfg`）。
+上限を戻し（この構成は `MaxChanges = 1`。本編の `Bouquet_L` は 3）、出荷日が来た受注済があっても日を進められる設計にします（`GuardTick = FALSE`、`Bouquet_L_NoTickGuard.cfg`）。
 
 ```text
 $ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Bouquet_L_NoTickGuard.cfg Bouquet
@@ -238,20 +238,35 @@ Tick ==
 $ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Bouquet_L.cfg Bouquet
 （TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
 Implied-temporal checking--satisfiability problem has 6 branches.
-Finished computing initial states: 1 distinct state generated at 2026-12-22 02:42:50.
-Checking 6 branches of temporal properties for the current state space with 60042 total distinct states at (2026-12-22 02:42:53)
-Finished checking temporal properties in 00s at 2026-12-22 02:42:54
-Checking 6 branches of temporal properties for the complete state space with 632322 total distinct states at (2026-12-22 02:43:18)
-Finished checking temporal properties in 03s at 2026-12-22 02:43:22
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-23 10:21:32.
+Checking 6 branches of temporal properties for the current state space with 61632 total distinct states at (2026-12-23 10:21:35)
+Finished checking temporal properties in 00s at 2026-12-23 10:21:36
+Progress(7) at 2026-12-23 10:21:36: 51,866 states generated (51,866 s/min), 10,272 distinct states found (10,272 ds/min), 7,590 states left on queue.
+Checking 6 branches of temporal properties for the current state space with 915210 total distinct states at (2026-12-23 10:22:36)
+Finished checking temporal properties in 05s at 2026-12-23 10:22:41
+Progress(11) at 2026-12-23 10:22:41: 1,212,353 states generated (1,160,487 s/min), 152,535 distinct states found (142,263 ds/min), 62,554 states left on queue.
+Checking 6 branches of temporal properties for the current state space with 1637058 total distinct states at (2026-12-23 10:23:41)
+Finished checking temporal properties in 10s at 2026-12-23 10:23:52
+Progress(12) at 2026-12-23 10:23:52: 2,153,184 states generated (940,831 s/min), 272,859 distinct states found (120,324 ds/min), 87,542 states left on queue.
+Checking 6 branches of temporal properties for the current state space with 2516460 total distinct states at (2026-12-23 10:24:52)
+Finished checking temporal properties in 18s at 2026-12-23 10:25:11
+Progress(14) at 2026-12-23 10:25:11: 3,114,376 states generated (961,192 s/min), 419,425 distinct states found (146,566 ds/min), 100,889 states left on queue.
+Checking 6 branches of temporal properties for the current state space with 3535218 total distinct states at (2026-12-23 10:26:11)
+Finished checking temporal properties in 23s at 2026-12-23 10:26:34
+Progress(15) at 2026-12-23 10:26:34: 3,965,436 states generated (851,060 s/min), 589,218 distinct states found (169,793 ds/min), 92,501 states left on queue.
+Progress(21) at 2026-12-23 10:27:19: 4,529,131 states generated, 771,651 distinct states found, 0 states left on queue.
+Checking 6 branches of temporal properties for the complete state space with 4629906 total distinct states at (2026-12-23 10:27:19)
+Finished checking temporal properties in 32s at 2026-12-23 10:27:52
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
-  calculated (optimistic):  val = 2.3E-9
-  based on the actual fingerprints:  val = 7.2E-11
-516305 states generated, 105387 distinct states found, 0 states left on queue.
-The depth of the complete state graph search is 15.
+  calculated (optimistic):  val = 1.6E-7
+  based on the actual fingerprints:  val = 3.2E-10
+4529131 states generated, 771651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 21.
 The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 31 and the 95th percentile is 2).
-Finished in 32s at (2026-12-22 02:43:22)
+Finished in 06min 20s at (2026-12-23 10:27:52)
 ```
 
 `No error has been found.` で終わりました。この範囲のすべての動きで、L-01 と L-02 が成り立ちます。
@@ -264,7 +279,7 @@ Finished in 32s at (2026-12-22 02:43:22)
 | 2 | 公平性があっても成り立たない。届け日を変え続けて、出荷を実行できる状態としたり消したりする動きがある（C-05） |
 | 3 | 成り立たない。出荷日を過ぎて、出荷できなくなった受注済が残る（C-04。L-02 は破られない） |
 | 4 | 動きが、そこで止まったまま終わらない。公平性がないと、止まった動きも許される |
-| 5 | この範囲（受注 3・ロット 3・日数 4、変更は 1 件 1 回まで）と、3 つの前提のもとで、いつかは入荷済になる。**入荷が遅れる上限（L-02 の期限）は、モデルに入っていない**ので、何も言わない |
+| 5 | この範囲（受注 3・ロット 3・日数 4、変更は 1 件 3 回まで）と、3 つの前提のもとで、いつかは入荷済になる。**入荷が遅れる上限（L-02 の期限）は、モデルに入っていない**ので、何も言わない |
 
 反例の状態数は、第 6 章で測ったとおり、実行のたびに変わることがあります。この章の反例の状態数は、筆者は 1 回ずつしか測っていません。破られる性質は、変わらないものとして書きました。
 
@@ -274,21 +289,21 @@ Finished in 32s at (2026-12-22 02:43:22)
 | :-- | :-- | :-- |
 | L-01・L-02 | 3 つの前提と、範囲のもとで、「いつかは」が成り立つ | 前提が現実で守られること（出荷日の当日に必ず出荷する運用、変更の回数の上限） |
 | 公平性 | 動作が起き続けられる状態なら、いつかは起きる | 「いつまでに」。**期限は、この検査の外** |
-| A-35 | モデルで 1 回に上限を置いたこと | 上限が 1 回であること。要件定義に、まだ決まった値がない |
+| A-35 | 本編のモデルで 3 回に上限を置いたこと（反例用の構成は 1 回） | 上限が 3 回であること（2026-12-23 に決定）。上限の検査は、モデルの外の `CommandHandler` が行う |
 
 **このモデルが成り立たない場面**：L-02 は、「入荷はいつか登録される」という意味です。実際には、仕入先が遅れて、届け日に間に合わない場合があります。このモデルは、**遅れの上限を持たない**（仮定 A-34）ので、「何日以内に入荷する」は調べられません。
 
 ## 練習問題
 
 1. `Fairness` から `WF_vars(Tick)` を外すと、どうなるでしょう。予想してから、実行して確かめてください（確かめたら元に戻します）
-2. `Bouquet_L.cfg` の `MaxChanges` を 2 にしても、L-01 は成り立つでしょうか。予想してから実行してください
+2. `Bouquet_L.cfg` の `MaxChanges` を 4 にしても、L-01 は成り立つでしょうか。予想してから実行してください
 3. C-03 の反例は、輪（`Back to state`）ではなく `Stuttering` で終わります。C-05 は輪で終わります。この違いは、何を表していますか
 
 <details>
 <summary>ヒント</summary>
 
 1. 筆者は測っていません。日が進まないと、入荷の予定日が来ない発注があります。どの性質が破られるかを、出力の `Error:` の行で見てください
-2. 筆者は測っていません。実行に、1 回の上限のときより時間がかかるかもしれません（第 6 章の `MaxDay` と同じで、範囲を広げると、状態が増えます）
+2. 筆者は測っていません。3 回のときが約 6 分（77 万状態）で、4 回はさらに長くかかります（第 6 章の `MaxDay` と同じで、範囲を広げると、状態が増えます）
 3. `Stuttering` は、ある状態で、動きがそのまま止まることです。輪は、いくつかの動作を繰り返し続けることです。止まる動きは、公平性がないから許され、輪の動きは、公平性があっても、動作が実行できたりできなかったりするときに許されます
 
 </details>

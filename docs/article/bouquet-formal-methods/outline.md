@@ -78,3 +78,4 @@
 - Bolt E（第 9〜10 章・付録 A・B）：[計画](bolt_e_plan.md)は承認済み。実装と執筆は済み、[終了報告](bolt_e_report.md)で承認ゲート待ち
 - Bolt F（全体レビューで未対応だった、テスト・スクリプトの追加）：[計画](bolt_f_plan.md)は承認済み。実装は済み、[終了報告](bolt_f_report.md)で承認ゲート待ち
 - Bolt G（全体レビューの残り 3 点）：[計画](bolt_g_plan.md)は承認済み。実装は済み、[終了報告](bolt_g_report.md)で承認ゲート待ち
+- Bolt H（届け日変更の回数上限 A-35 を 1 回から 3 回へ）：[計画](bolt_h_plan.md)は承認済み。実装は済み、[終了報告](bolt_h_report.md)で承認ゲート待ち

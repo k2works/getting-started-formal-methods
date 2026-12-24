@@ -10,6 +10,7 @@ if [ ! -f "$JAR" ]; then
 fi
 # 構成名:期待する結果[:モジュール名（省略時は Bouquet）]
 # 期待する結果は pass、または fail=性質名[,性質名...]（TLC が最初に出す Error 行に、その性質名がすべて含まれること）
+# 実装と同じ MaxChanges = 3（A-35）なのは Bouquet・Bouquet_L・Resend_Loose・Resend_Idem（Resend_Guarded は、上限が 1 回だったときの想定）。反例用・代替案（Alt*、*_No*、*_Unlimited）は、比較しやすく、状態数を増やさないよう MaxChanges = 1 のまま。
 CASES="Bouquet:pass Bouquet_L:pass Bouquet_NoStateCheck:fail=ShippedDateFixed Bouquet_NoStockCheck:fail=ReservedEnough \
 Bouquet_L_Unlimited:fail=OrderEventuallyShipped,PurchaseEventuallyArrives Bouquet_L_NoFair:fail=OrderEventuallyShipped,PurchaseEventuallyArrives Bouquet_L_NoTickGuard:fail=OrderEventuallyShipped \
 Alt3_Cancel_L01:fail=OrderEventuallyShipped Alt3_Closed:pass Alt5_L01:fail=OrderEventuallyShipped Alt5_L02:fail=PurchaseEventuallyArrives Alt5_NoGuard_L01:fail=OrderEventuallyShipped \
