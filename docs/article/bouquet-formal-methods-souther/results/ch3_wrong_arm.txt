@@ -1,0 +1,12 @@
+-- EXAMPLE  E1905 --------------------------order.sou:261:12
+
+261|         -> OrderIdMismatch { expected = OrderId(1), actual = OrderId(2) }
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+This example does not hold.
+
+It is:
+    OrderIdMismatch { actual = OrderId(1), expected = OrderId(2) }
+But it needs to be:
+    OrderIdMismatch { actual = OrderId(2), expected = OrderId(1) }
+Hint: a placed order of another id is refused

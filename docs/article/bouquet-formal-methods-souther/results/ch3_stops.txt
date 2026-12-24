@@ -1,0 +1,13 @@
+  placeOrder               implemented   rows 3    pending 0
+    stops       may stop 0   not resolved 2
+      · stop not resolved: 101:25; whether a run stops at Order at 101:25 is not determined: what its type requires of the values it is made of is not read
+      · stop not resolved: 105:32; whether a run stops in something it works out is not determined: it is none of the operations this compiler tells apart; a run may stop at the call of shipDateOf at 105:32; shipDateOf may stop at what
+  shipOrder                implemented   rows 9    pending 0
+  changeDeliveryDate       implemented   rows 10   pending 0
+  evolve                   implemented   rows 8    pending 0
+    stops       may stop 0   not resolved 2
+      · stop not resolved: 176:33; whether a run stops at Order at 176:33 is not determined: what its type requires of the values it is made of is not read
+      · stop not resolved: 180:40; whether a run stops in something it works out is not determined: it is none of the operations this compiler tells apart; a run may stop at the call of shipDateOf at 180:40; shipDateOf may stop at what
+  replay                   implemented   rows 5    pending 0
+    stops       may stop 0   not resolved 1
+      · stop not resolved: 189:50; whether a run stops in something it works out is not determined: it is none of the operations this compiler tells apart; a run may stop at the call of evolve at 189:50; evolve may stop at the construc

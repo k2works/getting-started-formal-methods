@@ -2,7 +2,7 @@
 
 [Scala 編](../bouquet-formal-methods/index.md)と同じ題材（花束 WEB ショップ）を、業務ルールを書く言語 [Souther](https://github.com/souther-lang/souther) で書き、**Stainless の証明と何が同じで、何が違うか**を、同じ要求 ID の上で比べる連載です。Souther は証明器ではありません。ルールを例と型の `invariant` で書き、**どの同値分割・境界値を例が踏んでいないか**をコンパイラが一覧します。保証の種類が違う、という比較が主題です。
 
-状態：序・第 1 章を執筆済み（Bolt S-A）。第 2 章以降は計画です（[outline](outline.md)）。Souther に並行（スレッド）がないので、TLA+・SPIN の部分は Scala 編を参照します。
+状態：序・第 1〜3 章を執筆済み（Bolt S-A・S-B）。第 4 章以降は計画です（[outline](outline.md)）。Souther に並行（スレッド）がないので、TLA+・SPIN の部分は Scala 編を参照します。
 
 ## 読み方
 
@@ -16,7 +16,9 @@
 | :-- | :-- | :-- |
 | [序 花束問題と保証の地図](chapter-00.md) | 題材、要求 ID、Stainless と Souther の保証の違い | 執筆済み |
 | [第 1 章 環境と最初のモデル](chapter-01.md) | 出荷日は届け日の前日（INV-02）。`stops` が `Date` の端を見つける | 執筆済み |
-| 第 2〜7 章、付録 | 値オブジェクトと `invariant`、状態遷移、在庫、発注（境界値の 4 点）、外の世界は Java、比較報告書 | 予定 |
+| [第 2 章 値オブジェクトと invariant](chapter-02.md) | 数量は正（INV-03）。`removeOne` の E2011 警告と、`guard` の線の上の例 | 執筆済み |
+| [第 3 章 状態遷移と業務結果](chapter-03.md) | 出荷は多くて 1 回（INV-09）、出荷日は前日（INV-02 の型）。`match` の網羅と、`invariant` を破る構築（E2010） | 執筆済み |
+| 第 4〜7 章、付録 | 在庫、発注（境界値の 4 点）、外の世界は Java、比較報告書 | 予定 |
 
 ## 記号表
 
@@ -27,3 +29,4 @@ Scala 編の[記号表](../bouquet-formal-methods/index.md)と同じです（INV
 - [計画（outline）](outline.md)
 - [Bolt S0 計画](bolt_s0_plan.md)・[Bolt S0 結果](bolt_s0_report.md)
 - [Bolt S-A 計画](bolt_sa_plan.md)・[Bolt S-A 終了報告](bolt_sa_report.md)
+- [Bolt S-B 計画](bolt_sb_plan.md)・[Bolt S-B 終了報告](bolt_sb_report.md)

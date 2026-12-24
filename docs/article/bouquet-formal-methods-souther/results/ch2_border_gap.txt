@@ -1,0 +1,14 @@
+  removeOne                implemented   rows 2    pending 0
+    signature   out specified 2/2  observed 2/2  verified 2/2
+    partition   axes 1   equivalence partitions 2/2
+    border      borders 1   obligations 2/3
+      ! no row is at the ON point (comparison@70:31)
+          · read as removeOne/line.quantity: = 2
+      · no OUT point is owed at line.quantity = 1 (comparison@70:31): excluded — no value can stand there
+    branch      2/2
+    decision    rules 2   taken 2
+    replacement 2/2
+...
+adequacy: not satisfied
+1 gap marked `!`: what a strict build refuses over.
+1 gap(s) marked `!` above: the rows do not cover the model.

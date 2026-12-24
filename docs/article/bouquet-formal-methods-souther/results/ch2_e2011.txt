@@ -1,0 +1,11 @@
+-- INVARIANT (WARNING)  E2011 -------------product.sou:62:71
+
+62| let removeOne (line) = CompositionLine { item = line.item, quantity = Quantity(line.quantity.value - 1) }
+                                                                          ^
+
+16|     invariant value >= 1
+        ^^^^^^^^^^^^^^^^^^^^
+Nothing known at this point shows that this clause holds.
+
+Constructing `Quantity` here may violate its invariant: nothing known at this point shows that it holds.
+Hint: If inputs for which the construction fails are ones the behavior accepts, that failure is a business case: guard the construction with `guard`, or attempt it with `... as name else ...`, which checks the invariant once. If those inputs are not admitted by the model, the relation belongs to a data — declare it as an `invariant` on the input that holds these values, introducing such a data where none exists.

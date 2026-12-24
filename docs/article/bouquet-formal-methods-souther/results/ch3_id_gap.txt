@@ -1,0 +1,8 @@
+  shipOrder                implemented   rows 5    pending 0
+      ! no row is at the OFF point above the line (comparison@85:52)
+      ! no row is at an OUT point below the line (comparison@85:52)
+      ! no row is at an OUT point above the line (comparison@85:52)
+...
+adequacy: not satisfied
+6 gaps marked `!`: what a strict build refuses over.
+6 gap(s) marked `!` above: the rows do not cover the model.

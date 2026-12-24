@@ -1,17 +1,17 @@
 {
-  "recordedAt": "2026-12-24T08:52:51.529Z",
-  "sourceHash": "8b8710ba451a5e37b581c66ec622309b7e92d086eb9d6f2dfca87ef3c0580f8e",
+  "recordedAt": "2026-12-24T09:25:22.971Z",
+  "sourceHash": "d4e705c443880e1c8d423d2469388e7b7bc0dfac832404e381c64b3a0924bea9",
   "souther": {
     "version": "0.5.1",
     "schemaVersion": 28
   },
   "adequacy": "satisfied",
   "behaviors": {
-    "total": 1,
-    "implemented": 1
+    "total": 9,
+    "implemented": 9
   },
   "rows": {
-    "total": 3,
+    "total": 45,
     "pending": 0,
     "failing": 0
   }
