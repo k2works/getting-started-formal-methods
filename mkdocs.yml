@@ -138,6 +138,8 @@ nav:
           - 第 1 章 環境と最初の検査: article/bouquet-formal-methods-kotlin/chapter-01.md
           - 第 2 章 値オブジェクトと Either: article/bouquet-formal-methods-kotlin/chapter-02.md
           - 第 3 章 Decider と状態遷移: article/bouquet-formal-methods-kotlin/chapter-03.md
+          - 第 4 章 在庫とロット: article/bouquet-formal-methods-kotlin/chapter-04.md
+          - 第 5 章 発注と購入単位: article/bouquet-formal-methods-kotlin/chapter-05.md
           - 計画（outline）: article/bouquet-formal-methods-kotlin/outline.md
           - Bolt K0 計画: article/bouquet-formal-methods-kotlin/bolt_k0_plan.md
           - Bolt K0 結果: article/bouquet-formal-methods-kotlin/bolt_k0_report.md

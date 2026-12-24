@@ -1,0 +1,276 @@
+# 第 4 章 在庫とロット：数は減らない、使えないロットは触らない
+
+花の在庫は、入荷のたびに別のロット（同じ入荷で入ったひとまとまり）になります。ロットには品質維持期限があり、期限を過ぎた花は出荷に使えません。この章は、在庫の約束事を Kotlin で書き、Scala 編と**同じ約束事が、どこまで証明でき、どこから性質テストになるか**を測ります。この章の発見は、**証明ツールが、ロットの数を増やすと偽の反例を返し始める**ことです。偽の反例の見分け方と、そのときの書き分けまでを体験します。
+
+| 要求 | 内容 |
+| :-- | :-- |
+| INV-01 | ロットの数量（利用可能・引当済）は負にならず、入荷日は品質維持期限を超えない |
+| INV-06 | 出荷日に使えないロットは、引当で一切変わらない |
+| INV-07 | 引当しても、ロットの総量（利用可能 + 引当済）は変わらない |
+| INV-12 | 任意の日の予定在庫は、現在の在庫 + 入荷予定 − 出庫予定 − 廃棄予定で決まる |
+
+## この章の地図
+
+```plantuml
+@startuml
+title 第 4 章：在庫の状態遷移
+
+[*] --> 在庫なし
+在庫なし --> 在庫あり : ReceiveLot\n（LotReceived）
+在庫あり --> 在庫あり : Allocate\n（StockAllocated：利用可能 → 引当済）
+在庫あり --> 在庫あり : Release\n（StockReleased：引当済 → 利用可能）
+在庫あり --> 在庫あり : Consume\n（StockConsumed：引当済 → 出ていく）
+@enduml
+```
+
+| 概念 | コード |
+| :-- | :-- |
+| ロットと不変条件 INV-01 | `Lot`（`require`） |
+| 引当（FEFO）と総量 INV-06・07 | `Allocation`、`InventoryDecider` |
+| 予定在庫 INV-12 | `Projection` |
+| 証明 | `InventoryProofs`（ロット 1 つ） |
+| 性質テスト | `InventoryPropertySpec`、`ProjectionPropertySpec` |
+
+前提：第 3 章を読んでいること。
+
+## 準備
+
+第 1 章と同じです。この章の範囲だけを実行するには、次を使います。
+
+```bash
+cd apps/bouquet-kotlin
+./gradlew :domain-test:test --tests 'bouquet.inventory.*'
+./gradlew :domain-proofs:test --tests 'bouquet.inventory.InventoryProofs'
+```
+
+## 予想する
+
+答えはこの章の最後の「予想の答え合わせ」にあります。
+
+1. 利用可能 5 個のロット（期限 120 日）と、利用可能 5 個のロット（期限 110 日）があります。出荷日 100 日に 3 個を引き当てると、どちらのロットから引かれますか
+2. 品質維持期限がちょうど出荷日と同じ日のロットは、使えますか
+3. 「引当で総量が変わらない」を、ロット 3 つについて証明する時間は、ロット 5 つになるとどうなりますか。Scala 編は、補題に分けて証明を終わらせました
+4. 引当の中で「出荷日に使えるか」の検査を外した誤実装を、Kotest と bmc4j のどちらが見つけますか
+5. 引当した分を、引当済に足さずに利用可能だけから引く誤実装を、Kotest と bmc4j のどちらが見つけますか
+
+## 考え方
+
+### ロットは、数量・日付・総量の上限を持つ
+
+ロットは、利用可能と引当済の 2 つの数量を持ちます。入荷した直後は、すべて利用可能です。出荷の準備で引き当てると、利用可能から引当済に移ります。**移すだけなので、総量は変わりません**（INV-07）。
+
+INV-01 は、ロットを作るときの `require` で守ります。ここで、Kotlin 編だけの約束事（A-K4）を足しました。**ロットの総量は、数量の上限（第 2 章の A-K1）以下**とします。1 回の発注の数量が上限以下なので、1 回の入荷でできるロットも上限以下です。この約束事のおかげで、引当で動かす数量は `Quantity` の範囲に収まり、足し算が溢れません。
+
+### FEFO は証明せず、テストで確かめる
+
+引当は、期限の近いロットから先に使います（FEFO：First Expired, First Out）。ロットは、入荷のたびに期限の昇順に挿入します。Scala 編は、並びを証明に使わず、ScalaCheck で確かめました。Kotlin 編も同じです。**並びを前提にした証明は書かず**、並びが崩れても INV-01・06・07 は守られるようにします。
+
+### 引当・解放・消費は全域関数
+
+`evolve` は、どんなイベントを渡しても、数量を負にしません。解放は引当済の範囲で、消費も引当済の範囲で動かします。「引当済より多く解放しようとする」不正な入力も、例外にせず、できる範囲で動かします。事前条件ではなく、不変条件で守る書き方です。
+
+## プログラミング
+
+### 1. ロット
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/inventory/Lot.kt#lot}}
+```
+
+`require` のメッセージは、定数です（第 3 章の教訓）。総量が上限を超えるロットは、作れません。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-test/src/test/kotlin/bouquet/inventory/AllocateSpec.kt#lot-cap-test}}
+```
+
+### 2. 約束事を先に書く（Red）
+
+先に、テストと証明を書きます。`Allocation.allocate` と `reserve` の本体を `TODO()` にして、失敗を見ます。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/inventory_red.txt}}
+```
+
+### 3. 使えるロット、総量
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/inventory/Allocation.kt#usable-on}}
+```
+
+使えるのは、入荷済で、品質維持期限を過ぎていないロットです。期限と同じ日は使えます（A-13）。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-test/src/test/kotlin/bouquet/inventory/AllocateSpec.kt#usable-boundary-test}}
+```
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/inventory/Allocation.kt#total-of}}
+```
+
+### 4. 引当（Green）
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/inventory/Allocation.kt#allocate}}
+```
+
+先頭のロットから順に、要求の数量を取ります。足りなければ、次のロットへまたがります。使えないロットと、利用可能が 0 のロットは、そのまま残します。Scala 編は再帰で書きました。Kotlin 編は `for` ループです。
+
+引当の入口は 2 つあります。`allocate` は `Day` を受け、`allocateOnDay` は `Long` を受けます。**この二重は、証明のためです**。次の「5. 証明」で理由を述べます。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/inventory/Allocation.kt#reserve}}
+```
+
+`evolve` は、イベントに入っている引当の結果（どのロットから何個）を `reserve` で適用します。**引当の計算（`allocate`）と、状態の更新（`reserve`）は、別の関数です**。この分け方が、後の変異検査で意味を持ちます。
+
+期限の近い順に並べる検査は、性質テストです。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-test/src/test/kotlin/bouquet/inventory/AllocateSpec.kt#fefo-test}}
+```
+
+### 5. 証明は、ロット 1 つまで
+
+まず、通った証明です。**ロットが 1 つ、数量は 0〜1,000,000、日付と解放・消費する LotId は全値**で、引当は総量を保ち、数量を負にせず、選ぶロットは使えるロットで、引当の合計は要求と一致します。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/inventory/InventoryProofs.kt#allocate-proof}}
+```
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/inventory/InventoryProofs.kt#release-proof}}
+```
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/inventory/InventoryProofs.kt#consume-proof}}
+```
+
+**ロットを増やすと、証明が通らなくなりました。** 最初は、ロット 3 つまでの証明を書いて、反駁（偽の反例）が返りました。反例は `NullPointerException` で、ロットの中身を読もうとして null に当たった、という内容です。コードを読んでも、null になりうる場所はありません。
+
+そこで、**反例が本物か**を、順に切り分けました。
+
+1. 反例の値（数量 1 など）で、手で計算する → 性質は成り立つ。実装の誤りではない
+2. 証明の対象を、ループを使わない書き方（その場で書いた総和の式）に変える → **同じ形で反駁される**。Kotlin 版の `Allocation` が悪いのではない
+3. ロットの数、ロットの作り方、引数の型を変えて、反駁が消える形を探す
+
+実測の記録は、次のとおりです。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/inventory_proof_limits.txt}}
+```
+
+分かったことは、3 つです。
+
+- 単一要素の `listOf(x)` を 2 回たどると、2 回目が空に見えて、総量などの不一致が出ました。`ArrayList` で作ると消えました
+- ループの中から、`Day`（値クラス）を引数にとる関数や、別の関数 `usableOnDay` を呼ぶ形は、複数ロットで `NullPointerException` の反例になりました。条件式をループの中に直接書くと消えました。**コードの形を、証明器に合わせて変えています**。これは、設計として好ましい形ではありません。`allocate` と `allocateOnDay` が二重になっているのも、この回避の結果です
+- 上を直しても、ロット 2 つでは `IllegalArgumentException` の反例が残りました。原因は特定できていません
+
+**筆者が確かめたこと、確かめていないこと**を、分けて書きます。確かめたのは、ロット 1 つで性質が成り立つこと（証明）、複数ロットで反例の値を手で計算すると性質が成り立つこと（手計算）、性質テストでは反例が出ないこと（標本）です。確かめていないのは、ロット 2 つ以上を証明ツールで通すことです。**この章の証明は、ロット 1 つの保証です**。複数のロットにまたがる並びは、性質テストが受け持ちます。
+
+### 6. 性質テストで、証明の外を押さえる
+
+`InventoryPropertySpec` は、ロットの入荷と引当を、ランダムな順に最大 12 手まで流します。生成の範囲は、LotId 1〜5、利用可能 0〜20、期限 0〜50、出荷日 0〜60、数量 1〜30 です。確かめる性質は、次のとおりです。
+
+- INV-01：任意の列で、数量は負にならず、LotId は重複しない
+- INV-06：引当で選ばれたロットは、すべて出荷日に使え、利用可能が足りている
+- INV-07：総量は、受け入れた入荷の合計に等しい。引当に成功すると、使える利用可能の合計は、要求の分だけ減る
+- A-15：引当の選び方は、期限の昇順
+- 解放：引当のあとで解放すると、引当前の状態に戻る
+- A-16：足りないとき（拒否）は、何も引かない
+
+### 7. 予定在庫（INV-12）
+
+予定在庫は、保存せず、在庫・入荷予定・出庫予定から導きます。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/inventory/Projection.kt#projected-stock}}
+```
+
+廃棄予定は、期限の**翌日から**数えます。**引当済は廃棄に含めません**（出荷で使うため。A-20）。予定在庫は、**負になります**（A-19）。「その日に足りない」を、値として見せるためです。
+
+`ProjectionPropertySpec` は、この式を、**日ごとに足し引きする畳み込み**と突き合わせます。式を 2 回書いて一致を見るだけでは、同じ誤りを 2 回書いても通ってしまうからです。畳み込みは、0 日目の総量から、毎日、入荷を足し、出庫と廃棄を引きます。INV-12 は、ループの展開で重くなる日付をまたぐ総和なので、**証明せず、性質テストだけ**です（ロット 0〜6、予定 0〜6 件、日 0〜60 の標本）。Scala 編は、1 日進める補題と帰納で、全長について証明しました。
+
+### 8. 発注から入荷予定とロットを作る
+
+`PurchaseBridge` が、発注（第 5 章）から、予定在庫の入荷予定と、在庫のロットを作ります。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-test/src/test/kotlin/bouquet/inventory/PurchaseBridgeSpec.kt#bridge-test}}
+```
+
+品質維持期限は、入荷日 + 日持ち日数です。`Long` を超える日は作れないので、`null` を返します。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/bridge_red.txt}}
+```
+
+### 予想の答え合わせ
+
+```bash
+./gradlew :domain-test:test :domain-proofs:test
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/kc_test_proofs.txt}}
+```
+
+> 証明の秒数が小さいのは、bmc4j が検証結果をキャッシュするからです。初めて走らせたときの引当の証明は、約 62 秒でした。
+
+誤実装を 3 種試しました。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/inventory_mutation_no_usable.txt}}
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/inventory_mutation_lose_stock.txt}}
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/inventory_mutation_reserve_loses.txt}}
+```
+
+| 予想 | 答え |
+| :-- | :-- |
+| 1 | 期限 110 日のロットから、3 個（`fefo-test`） |
+| 2 | 使える（A-13、`usable-boundary-test`）。出荷日が 1 日後なら、足りないので拒否される |
+| 3 | 測ると、ロット 2 つは約 18 秒、3 つは約 31 秒で検証済み、5 つは 150 秒で `UNKNOWN`（入力を 0〜1,000,000 に区切った総量保存のループ）。さらに本体の証明では、複数ロットで偽の反例が出た。Kotlin 編は、補題に分けず、ロット 1 つの証明と性質テストに分けた |
+| 4 | **Kotest だけが見つけた**（4 件が落ちる）。証明は 3 件とも通った。ロット 1 つの証明は、「要求 ≤ 使える利用可能数量」を前提にするので、使えないロットが選ばれる経路が、そもそも出てこない |
+| 5 | **変異の置き場所で、答えが分かれた**。引当の計算（`allocate`）を壊すと、証明だけが見つけ、Kotest は 1 件も落ちない（Decider は `allocate` が返すロット列を使わない）。状態の更新（`reserve`）を壊すと、Kotest が 4 件落ち、証明は通る（`reserve` は証明していない）。**どちらも、片方だけでは見逃す** |
+
+## 規則で言うと
+
+| 項目 | bmc4j が保証すること | 保証しないこと |
+| :-- | :-- | :-- |
+| 引当・解放・消費 | **ロット 1 つ**で、数量 0〜1,000,000、日付・LotId は全値のとき、総量・非負・使えるロットだけ・合計が成り立つ | ロット 2 つ以上（偽の反例が出て、通せなかった） |
+| 並び（FEFO） | — | 性質テストの標本（ロット 5 つ、手 12 まで） |
+| INV-12 | — | 性質テストの標本（畳み込みと一致） |
+| 状態更新（`reserve`） | — | 証明していない。Kotest の標本だけ |
+| 偽の反例 | 反例が出たら、本物かを疑う。手で計算し、形を変えて切り分ける | 原因が特定できていない反駁が残っている |
+
+**このモデルが成り立たない場面**：複数の単品を、まとめて引き当てるような業務です。Scala 編でも、複数単品の引当は削りました。ロットが日をまたいで分割される場面（同じ入荷が複数の倉庫に分かれる）は、この `Lot` では持てません。
+
+## 練習問題
+
+1. 引当の `take` の計算を、`l.available >= left` から `l.available > left` に変えると、どのテストと証明が落ちますか。実行して確かめてください
+2. ロット 2 つの引当の証明を、`IllegalArgumentException` が出ない形に直せますか。直せたら、原因は何でしたか
+3. A-K4（ロットの総量は上限以下）を外すと、`reserve` の中の足し算はどうなりますか。外した場合に、証明か性質テストが見つけますか
+
+<details>
+<summary>ヒント</summary>
+
+1. ちょうど足りるロットが、使われなくなります。筆者は、この変更を試していません
+2. 筆者は、直せていません。ロットの作り方を変えたり、`Lot` の `require` を外したりしても、同じ反例が残りました
+3. 筆者は、A-K4 を外した場合を試していません
+
+</details>
+
+## まとめ
+
+- ロットの不変条件（INV-01）は、`Lot` の `require` で守り、総量の上限（A-K4）を足して、足し算が溢れないようにしました
+- 引当は、期限の近いロットから使います（FEFO）。並びは証明せず、性質テストで確かめます
+- 証明は、**ロット 1 つ**まで通りました。ロットを増やすと、証明ツールが偽の反例を返しました。**反例が出たら、本物かを疑う**手順を、記録に残しました
+- 誤実装は、置き場所によって、Kotest だけ、証明だけが見つけました。**両方を持つ理由**です
+- INV-12 は、日ごとの畳み込みと突き合わせる性質テストで確かめました。証明は、していません
+
+次の第 5 章では、発注と購入単位を扱います。数値の境界（リードタイム、購入単位の倍数）を、証明の範囲と変異検査で確かめます。
