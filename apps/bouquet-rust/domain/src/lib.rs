@@ -3,5 +3,6 @@
 #[allow(unused_imports)]
 use vstd::prelude::*;
 
+pub mod inventory;
 pub mod order;
 pub mod product;
