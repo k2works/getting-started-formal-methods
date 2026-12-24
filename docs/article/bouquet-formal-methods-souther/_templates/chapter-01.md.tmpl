@@ -136,7 +136,7 @@ let shipDateOf (delivery) = Date.addDays(-1, delivery)
 {{出力:docs/article/bouquet-formal-methods-souther/results/ch1_stops_unbounded.txt}}
 ```
 
-例は通り、`adequacy: satisfied` です。**それでも `stops` が、1 つ指摘しています。** 届け日が `Date` の下端から 3 日以内だと、`delivery - 1` は `Date` が持てる範囲を越え、実行が止まります。そして「`Date` を取る `data` を導入し、`invariant` で下限を宣言すれば、止まる実行を除ける」と、直し方まで言います。**提案された値は、機械が出した最小の境界で、業務の値ではありません。** 業務が持つ値（A-S1 の 2000-01-01）を宣言します。
+例は通り、`adequacy: satisfied` です。**それでも `stops` が、1 つ指摘しています。** 届け日が `Date` の下端（`-999999999-01-01`）そのものだと、`delivery - 1` は `Date` が持てる範囲を越え、実行が止まります。そして「`Date` を取る `data` を導入し、`invariant` で下限を宣言すれば、止まる実行を除ける」と、直し方まで言います。**提案された値は、機械が出した最小の境界で、業務の値ではありません。** 業務が持つ値（A-S1 の 2000-01-01）を宣言します。
 
 ### 4. 業務の下限を、型に持たせる
 
@@ -198,7 +198,7 @@ souther run apps/bouquet-souther/src/main/souther/bouquet/ship.sou --behavior sh
 | 2 | 2026-12-31（月と年をまたぐ） |
 | 3 | 失敗ではない。`injected`・`pending 2` と報告され、`adequacy` は `satisfied`。`--strict` も落ちない |
 | 4 | **コンパイルの失敗**（E1905「この例は成り立たない」）。例が答えと食い違った行を示す |
-| 5 | 指摘する。`stops`：下端から 3 日以内の届け日で、`delivery - 1` が止まる。直し方（下限の `invariant`）も添える |
+| 5 | 指摘する。`stops`：下端（`-999999999-01-01`）の届け日で、`delivery - 1` が止まる。直し方（下限の `invariant`）も添える |
 | 6 | 入力の復号で拒まれる（`invariant violated`）。`shipDateOf` は動かない |
 
 ## 規則で言うと

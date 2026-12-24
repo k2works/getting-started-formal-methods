@@ -21,6 +21,7 @@ bouquet プロジェクトのレビュードキュメントです。
 | [Bolt 6 承認ゲート](bolt_6_gate_review.md) | TLA+・SPIN の検査、届け日変更と INV-08・10・11・15・L-01・L-02 | 承認済み |
 | [Bolt 7 承認ゲート](bolt_7_gate_review.md) | Event Sourcing・楽観的排他・検証報告書 | 承認済み |
 | [連載全体レビュー（5 視点）](article_review_2026-12-23.md) | 連載「花束問題で学ぶ形式手法プログラミング」の序・第 1〜10 章・付録 | 下書き（対応前） |
+| [連載全体レビュー（Souther 編・5 視点）](souther_article_review_2026-12-24.md) | Souther 編の序・第 1〜7 章・付録 A・B | 下書き（対応済み） |
 
 ### 運用成果物
 

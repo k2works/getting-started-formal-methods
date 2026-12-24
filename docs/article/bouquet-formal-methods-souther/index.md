@@ -2,7 +2,7 @@
 
 [Scala 編](../bouquet-formal-methods/index.md)と同じ題材（花束 WEB ショップ）を、業務ルールを書く言語 [Souther](https://github.com/souther-lang/souther) で書き、**Stainless の証明と何が同じで、何が違うか**を、同じ要求 ID の上で比べる連載です。Souther は証明器ではありません。ルールを例と型の `invariant` で書き、**どの同値分割・境界値を例が踏んでいないか**をコンパイラが一覧します。保証の種類が違う、という比較が主題です。
 
-状態：序・第 1〜7 章・付録 A・B を執筆済み（Bolt S-A〜S-D）。全体レビューと公開が残っています（[outline](outline.md)）。Souther に並行（スレッド）がないので、TLA+・SPIN の部分は Scala 編を参照します。
+状態：序・第 1〜7 章・付録 A・B を公開しています（全体レビューは[レビュー記録](../../review/bouquet/souther_article_review_2026-12-24.md)）。Souther に並行（スレッド）がないので、TLA+・SPIN の部分は Scala 編を参照します。
 
 ## 読み方
 
@@ -35,3 +35,7 @@ Scala 編の[記号表](../bouquet-formal-methods/index.md)と同じです（INV
 - [Bolt S0 計画](bolt_s0_plan.md)・[Bolt S0 結果](bolt_s0_report.md)
 - [Bolt S-A 計画](bolt_sa_plan.md)・[Bolt S-A 終了報告](bolt_sa_report.md)
 - [Bolt S-B 計画](bolt_sb_plan.md)・[Bolt S-B 終了報告](bolt_sb_report.md)
+- [Bolt S-C 計画](bolt_sc_plan.md)・[Bolt S-C 終了報告](bolt_sc_report.md)
+- [Bolt S-D 計画](bolt_sd_plan.md)・[Bolt S-D 終了報告](bolt_sd_report.md)
+- [Bolt S-E 計画](bolt_se_plan.md)・[Bolt S-E 終了報告](bolt_se_report.md)
+- [連載全体レビュー](../../review/bouquet/souther_article_review_2026-12-24.md)

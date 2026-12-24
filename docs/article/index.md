@@ -20,4 +20,4 @@
 | [花束問題で学ぶ形式手法プログラミング](bouquet-formal-methods/index.md) | 形式手法 | 花束 WEB ショップの受注・在庫・発注・出荷を題材に、Stainless による証明、ScalaCheck、TLA+、SPIN を使い分け、何が保証され何が保証されないかを要求 ID ごとに学べます。連載の本文はこのリポジトリにあります（執筆中。現在は序と第 1〜10 章・付録 A・B。全体レビューへの対応中）。 |
 | [花束問題で学ぶ形式手法プログラミング（Kotlin 編）](bouquet-formal-methods-kotlin/index.md) | 形式手法 | 同じ題材を Kotlin で。Stainless の代わりに、型・bmc4j（有界モデル検査）・Kotest・Lincheck を使い、TLA+・SPIN は Scala 編のモデルを共有して、要求 ID ごとに保証の強さを書き分けます（執筆中。現在は序と第 1〜3 章）。 |
 | [花束問題で学ぶ形式手法プログラミング（Rust 版）](bouquet-formal-methods-rust/index.md) | 形式手法 | Scala 版と同じ題材を Rust で書き直し、Verus による証明、Kani による有界モデル検査、proptest を使い分けて、何が保証され何が保証されないかを学びます（公開可。序・第 1〜10 章・付録 A・B）。 |
-| [花束問題で学ぶ形式手法プログラミング（Souther 編）](bouquet-formal-methods-souther/index.md) | 形式手法 | Scala 版と同じ題材を、業務ルールの言語 Souther で書き、Stainless の証明と、Souther の例と十分性の測定（どの境界を例が踏んでいないか）を比べます（執筆中。序・第 1〜7 章・付録 A・B）。 |
+| [花束問題で学ぶ形式手法プログラミング（Souther 編）](bouquet-formal-methods-souther/index.md) | 形式手法 | Scala 版と同じ題材を、業務ルールの言語 Souther で書き、Stainless の証明と、Souther の例と十分性の測定（どの境界を例が踏んでいないか）を比べます（序・第 1〜7 章・付録 A・B）。 |
