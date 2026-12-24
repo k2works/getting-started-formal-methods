@@ -1,0 +1,2 @@
+[domain-test] Tests: succeeded 77, failed 15
+（Allocation.allocate と Allocation.reserve の本体を TODO() にした状態。在庫の引当に関わる在庫のテストが失敗する）

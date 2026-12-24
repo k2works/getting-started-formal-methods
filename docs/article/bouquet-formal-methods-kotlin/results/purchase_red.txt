@@ -1,0 +1,7 @@
+[domain-test] Tests: succeeded 50, failed 16
+（PurchaseDecider の本体を TODO() にした状態。発注の 16 件が失敗する）
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j < OK      PurchaseProofs.INV-05 リードタイムの判定は足し算と同じ意味() (8.5s)
+  bmc4j < REFUTED PurchaseProofs.INV-04 INV-05 受理されるのは両方を満たすときだけ() (8.5s)
+  bmc4j < REFUTED PurchaseProofs.INV-04 INV-05 両方を満たすなら必ず受理される() (8.5s)
+bmc4j: 3 proofs -> 1 verified, 2 refuted, 0 unknown (9.2s)

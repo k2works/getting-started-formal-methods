@@ -1,0 +1,11 @@
+誤実装 1: 購入単位の倍数の検査を外す（if (false) に置き換える）
+[domain-test] Tests: succeeded 62, failed 4
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j < REFUTED PurchaseProofs.INV-04 INV-05 受理されるのは両方を満たすときだけ() (12.2s)
+[domain-proofs] Tests: succeeded 2, failed 1
+bmc4j: 3 proofs -> 2 verified, 1 refuted, 0 unknown (12.9s)
+
+--- 反例（抜粋）---
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.purchase.PurchaseProofs.INV-04 INV-05 受理されるのは両方を満たすときだけ
+    counterexample: unit = 4L
+      // unit: could not express integer value as a literal — inspect the counterexample above

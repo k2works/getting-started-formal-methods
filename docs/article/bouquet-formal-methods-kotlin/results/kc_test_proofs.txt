@@ -1,0 +1,22 @@
+[domain-test] Tests: succeeded 96, failed 0
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j < OK      ShipDateProofs.INV-02 出荷日は届け日の前日() (1.5s)
+  bmc4j < OK      OrderProofs.INV-09 3 手までのコマンド列で OrderShipped は 1 回以下() (1.5s)
+  bmc4j < OK      PurchaseProofs.INV-04 INV-05 両方を満たすなら必ず受理される() (1.5s)
+  bmc4j < OK      InventoryProofs.INV-07 消費した分だけ総量が減る（ロット 1 つ）() (1.5s)
+  bmc4j < OK      OrderProofs.INV-08 出荷済には届け日変更が通らない() (0.0s)
+  bmc4j < OK      ShipDateProofs.DeliveryDate は前日が作れない日を作らせない() (0.0s)
+  bmc4j < OK      PurchaseProofs.INV-05 リードタイムの判定は足し算と同じ意味() (0.0s)
+  bmc4j < OK      OrderProofs.INV-02 受付が通ると出荷日は届け日の前日() (0.0s)
+  bmc4j < OK      ShipDateProofs.Day は Long の最小値を作らせない() (0.0s)
+  bmc4j < OK      OrderProofs.decide が返すイベントは、適用できる() (0.0s)
+  bmc4j < OK      OrderProofs.INV-11 届け日変更が通るのは足りるときだけ() (0.0s)
+  bmc4j < OK      PurchaseProofs.INV-04 INV-05 受理されるのは両方を満たすときだけ() (0.0s)
+  bmc4j < OK      InventoryProofs.INV-01 INV-06 INV-07 引当は総量を保ち使えるロットだけから取る() (0.1s)
+  bmc4j < OK      OrderProofs.INV-09 出荷できるのは受注済だけ() (0.0s)
+  bmc4j < OK      InventoryProofs.INV-07 解放は総量を保つ（ロット 1 つ）() (0.0s)
+  bmc4j < OK      CompositionProofs.INV-03 scale keeps the size the items and the total() (0.5s)
+  bmc4j < OK      QuantityProofs.INV-03 from accepts exactly the values in range() (0.5s)
+[domain-proofs] Tests: succeeded 17, failed 0
+bmc4j: 17 proofs -> 17 verified, 0 refuted, 0 unknown (2.8s)
+BUILD SUCCESSFUL in 54s

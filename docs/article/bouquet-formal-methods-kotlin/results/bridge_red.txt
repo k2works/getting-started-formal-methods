@@ -1,0 +1,3 @@
+[domain-test] Tests: succeeded 92, failed 4
+BUILD FAILED in 24s
+（PurchaseBridge の 2 関数を TODO() にした状態。新しい 4 テストが失敗）
