@@ -29,6 +29,7 @@ pub struct Composition {
 }
 
 impl Composition {
+    // article:begin composition-new
     #[verifier::type_invariant]
     spec fn well_formed(self) -> bool {
         self.lines.len() > 0 && forall|i: int, j: int|
@@ -77,6 +78,7 @@ impl Composition {
         }
         Ok(Composition { product, lines })
     }
+    // article:end composition-new
 
     pub fn product(&self) -> (r: ProductId) {
         self.product

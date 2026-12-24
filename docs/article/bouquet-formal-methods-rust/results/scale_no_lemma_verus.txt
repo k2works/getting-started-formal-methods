@@ -1,0 +1,6 @@
+error: possible arithmetic underflow/overflow
+   --> domain/src/product/composition.rs:121:66
+121 |             out.push(RequiredLine { item: lines[i].item, amount: q * n });
+    |                                                                  ^^^^^
+verification results:: 61 verified, 1 errors
+error: aborting due to 1 previous error

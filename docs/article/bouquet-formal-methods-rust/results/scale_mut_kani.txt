@@ -1,0 +1,2 @@
+      2 	 - Status: FAILURE
+      1 Complete - 2 successfully verified harnesses, 1 failures, 3 total.

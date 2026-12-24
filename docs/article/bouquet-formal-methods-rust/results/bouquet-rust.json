@@ -1,17 +1,21 @@
 {
-  "recordedAt": "2026-12-24T01:00:30.947Z",
-  "sourceHash": "403fe41d50e8b13b4ba51871dd45de60d526ab12cc37989c7c6be903dc2c5b29",
+  "recordedAt": "2026-12-24T01:48:09.845Z",
+  "sourceHash": "7016411b33f465c8aab4e6b650175fa69e4d1d9d50fa3b6af12f338a572c3518",
   "tests": {
-    "succeeded": 3,
+    "succeeded": 19,
     "failed": 0
   },
   "kani": {
-    "verified": 1,
+    "verified": 3,
     "failed": 0,
-    "total": 1
+    "total": 3
   },
   "verus": {
     "verified": 2,
+    "errors": 0
+  },
+  "verusCrate": {
+    "verified": 62,
     "errors": 0
   }
 }

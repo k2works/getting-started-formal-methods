@@ -68,8 +68,8 @@ verus verus/ship_date.rs
 実行すると、次のような要約が出ます。時間の表示は実行のたびに変わります。
 
 ```text
-test result: ok. 3 passed; 0 failed; ...
-Complete - 1 successfully verified harnesses, 0 failures, 1 total.
+test result: ok. 19 passed; 0 failed; ...
+Complete - 3 successfully verified harnesses, 0 failures, 3 total.
 verification results:: 2 verified, 0 errors
 ```
 

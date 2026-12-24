@@ -1,0 +1,13 @@
+error: postcondition not satisfied
+  --> domain/src/product/values.rs:52:13
+52 |               0 < value <= MAX_QUANTITY ==> (r is Ok && r->Ok_0.spec_value() == value),
+53 |       {
+54 | /         if value <= 0 {
+55 | |             Err(ProductError::NonPositiveQuantity)
+56 | |         } else if value >= MAX_QUANTITY as i64 {
+57 | |             Err(ProductError::QuantityTooLarge)
+58 | |         } else {
+59 | |             Ok(Quantity { value: value as u64 })
+60 | |         }
+verification results:: 61 verified, 1 errors
+error: aborting due to 1 previous error
