@@ -12,7 +12,7 @@ sources:
 
 # Bolt R-D 計画
 
-状態: **承認待ち**（k2works。Bolt R-C の PR 25 のマージとは独立。コーディネーターの判断で、承認を待たずに書いた計画です）。実測していない見込みは「見込み」と書きます。
+状態: 承認済み（2026-12-24 13:35、k2works の「承認してマージ」を計画への承認と読んだ。違う意図ならスレッドで訂正される）。**ステップ 0 の結果で、リスクと設計の判断 3 を更新した**（下の「ステップ 0 の結果」）。実測していない見込みは「見込み」と書きます。
 
 ## 目的と完了条件
 
@@ -49,6 +49,20 @@ Scala 版の第 7 章（TLA+ で「いつかは起きる」）と第 8 章（SPI
 | 4 | 第 7 章 | `article:check` |
 | 5 | 記録・目次・CI（loom のテストを追加）を更新。新しいクローンで写経確認 | 検査緑 |
 | 6 | R-D 終了報告 | 報告書 |
+
+## ステップ 0 の結果（実測 2026-12-24）
+
+| 確かめたこと | 結果 |
+| :-- | :-- |
+| loom 0.7.3：排他なしの check-then-act | `double allocation` を検出（`should_panic` で通る） |
+| loom：`Mutex` で囲む | 全インターリーブで通る |
+| loom：ロックの逆順 | `deadlock; threads = [...]` を検出。**ただしプロセスが SIGABRT で終わる**（ガードを持ったまま panic すると、破棄時に panic が重なる）。`should_panic` では受けられない。`#[ignore]` にして別実行し、出力を保存する（見込み） |
+| TLC | `tla2tools.jar` は GitHub Releases から取得できた。`Bouquet_NoStateCheck` は 1.2 秒で反例（PlaceOrder → Ship → ChangeDate の 3 手）。トレース照合に使える |
+| SPIN | apt・pip には無い。**`codeload.github.com` のソース zip を `make` して 6.5.4 が動いた**。`run-spin.sh` の 8 構成がすべて期待どおり（約 6 秒） |
+| 最小の `CommandHandler` | 要らない。受注の `decide` が `ChangeDeliveryDate` を持つ。変更回数の上限（A-35）は Scala 版でも application 側で、Rust 版には application がないので、第 7 章は「Rust 版では、ここは未実装」と書く |
+
+- R-D1・R-D2 は、実測で小さくなった。R-D2 は「再現手順を書く」で足りる（SPIN の入手手順は付録の素材）
+- 設計の判断 4：TLC・SPIN とも短い構成は Rust 版 CI でも動かせそう。実行時間の長い `Bouquet_L`（約 6 分）は引用のみにする
 
 ## リスク
 
