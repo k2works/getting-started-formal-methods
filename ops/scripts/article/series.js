@@ -155,7 +155,7 @@ export const SERIES = {
     recordFile: path.join('docs', 'article', 'bouquet-formal-methods-rust', 'results', 'bouquet-rust.json'),
     sourceDirs: [{ dir: path.join('apps', 'bouquet-rust'), exts: ['.rs', '.toml'] }],
     reportFile: null,
-    linkChecked: [...chapters(3), 'index.md'],
+    linkChecked: [...chapters(4), 'index.md'],
     logOption: '--cargo-log=',
     parseLog: parseCargoLog,
     verifyLog: verifyCargoLog,
