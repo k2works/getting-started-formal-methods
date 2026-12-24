@@ -5034,6 +5034,76 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_se_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt S-E 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--approved"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_se_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt S-E 終了報告
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -7728,7 +7798,7 @@
 <p>前提：第 1〜3 章を読んでいること。</p>
 <h2 id="_2">準備<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>getting-started-formal-methods
-souther<span class="w"> </span>examples<span class="w"> </span><span class="k">$(</span>find<span class="w"> </span>apps/bouquet-souther<span class="w"> </span>-name<span class="w"> </span><span class="s1">'*.sou'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="k">)</span><span class="w"> </span>--strict
+souther<span class="w"> </span>examples<span class="w"> </span>apps/bouquet-souther/src/main/souther/bouquet/<span class="o">{</span>ship,product,order,stock,purchase<span class="o">}</span>.sou<span class="w"> </span>--strict
 </code></pre></div>
 <p>期待する結果の最後の 2 行は、次のとおりです（第 5 章の発注を含めた全体です）。</p>
 <div class="highlight"><pre><span></span><code>21 behaviors: 21 implemented, 0 unimplemented, 0 injected; 0 rows waiting for a `let`.
@@ -7747,7 +7817,7 @@ adequacy: satisfied
 <h3 id="_5">証明の代わりに、報告書を読む<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
 <p>Stainless は「全部の入力で成り立つ」と<strong>証明</strong>しました。Souther は、書いた例を毎回実行し、<strong>ルールから導いた分割と境界のうち、どの例も踏んでいないものを列挙</strong>します。これは別の種類の保証です。どちらが強い、という話ではありません。Souther の側には、証明が言えることを言わない代わりに、次の 2 つがあります。</p>
 <ul>
-<li>証明が<strong>終わらない</strong>ことはありません。この連載の全モデル（21 個の behavior）の測定は、筆者の環境で 8 秒ほどでした</li>
+<li>証明が<strong>終わらない</strong>ことはありません。この章までの全モデル（発注を含む 21 個の behavior）の測定は、筆者の環境で 8 秒ほどでした</li>
 <li>代わりに、<strong>コンパイラがモデルを読めない</strong>ことがあります。そのとき報告は、<code>adequacy: undetermined</code>（決められない）と言います</li>
 </ul>
 <p>この章の見どころは、2 つ目です。</p>
@@ -8105,7 +8175,7 @@ bouquet.purchase                                         measurement: complete
 <li>使えるロットの判定（INV-06）の境界を、<strong>1 つの比較ごとの behavior</strong> に分けて、<code>--strict</code> が読める形にしました</li>
 <li>合計・予定在庫は、<code>fold</code> と例で書きました。<code>fold</code> の例は、<strong>2 要素以上と、後ろが効く行</strong>が要ります</li>
 <li>例を壊すと落ちることで、FEFO と「使えないロットは飛ばす」を押さえました。引き当てすぎると、<strong>例の実行中に <code>invariant</code> が破られます</strong></li>
-<li><strong>INV-07 は、型では書けませんでした</strong>。例で支えるだけで、証明ではありません。これが、Stainless との最大の差です</li>
+<li><strong>INV-07 は、型では書けませんでした</strong>。例で支えるだけで、証明ではありません。これが、Stainless との大きな差のひとつです</li>
 <li>「読めない」は、<code>adequacy: undetermined</code> として、<strong>すぐ報告されます</strong>。書き方を変えるのが対処です</li>
 </ul>
 <p>次の第 5 章では、発注と購入単位（INV-04・05）を書きます。<strong><code>&gt;=</code> を <code>&gt;</code> に変える変異が、例を通り抜ける</strong>ことを確かめます。</p>

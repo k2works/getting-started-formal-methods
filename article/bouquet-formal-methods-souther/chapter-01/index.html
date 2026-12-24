@@ -5012,6 +5012,76 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_se_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt S-E 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--approved"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_se_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt S-E 終了報告
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -7820,7 +7890,7 @@ Hint: the day before delivery
 1 behavior: 1 implemented, 0 unimplemented, 0 injected; 0 rows waiting for a `let`.
 adequacy: satisfied
 </code></pre></div>
-<p>例は通り、<code>adequacy: satisfied</code> です。<strong>それでも <code>stops</code> が、1 つ指摘しています。</strong> 届け日が <code>Date</code> の下端から 3 日以内だと、<code>delivery - 1</code> は <code>Date</code> が持てる範囲を越え、実行が止まります。そして「<code>Date</code> を取る <code>data</code> を導入し、<code>invariant</code> で下限を宣言すれば、止まる実行を除ける」と、直し方まで言います。<strong>提案された値は、機械が出した最小の境界で、業務の値ではありません。</strong> 業務が持つ値（A-S1 の 2000-01-01）を宣言します。</p>
+<p>例は通り、<code>adequacy: satisfied</code> です。<strong>それでも <code>stops</code> が、1 つ指摘しています。</strong> 届け日が <code>Date</code> の下端（<code>-999999999-01-01</code>）そのものだと、<code>delivery - 1</code> は <code>Date</code> が持てる範囲を越え、実行が止まります。そして「<code>Date</code> を取る <code>data</code> を導入し、<code>invariant</code> で下限を宣言すれば、止まる実行を除ける」と、直し方まで言います。<strong>提案された値は、機械が出した最小の境界で、業務の値ではありません。</strong> 業務が持つ値（A-S1 の 2000-01-01）を宣言します。</p>
 <h3 id="4">4. 業務の下限を、型に持たせる<a class="headerlink" href="#4" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code>// 仮定 A-S1: 届け日は 2000-01-01 以降（花束の受注は 2000 年より前にない）
 data DeliveryDate = Date
@@ -7910,7 +7980,7 @@ input #1 could not be decoded — (root): invariant violated on bouquet.ship.Del
 </tr>
 <tr>
 <td style="text-align: left;">5</td>
-<td style="text-align: left;">指摘する。<code>stops</code>：下端から 3 日以内の届け日で、<code>delivery - 1</code> が止まる。直し方（下限の <code>invariant</code>）も添える</td>
+<td style="text-align: left;">指摘する。<code>stops</code>：下端（<code>-999999999-01-01</code>）の届け日で、<code>delivery - 1</code> が止まる。直し方（下限の <code>invariant</code>）も添える</td>
 </tr>
 <tr>
 <td style="text-align: left;">6</td>

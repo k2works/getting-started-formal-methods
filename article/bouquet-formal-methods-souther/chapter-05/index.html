@@ -5001,6 +5001,76 @@
 
               
             
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_se_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt S-E 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--approved"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_se_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt S-E 終了報告
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -7690,7 +7760,7 @@
 <p>前提：第 1〜4 章を読んでいること。</p>
 <h2 id="_2">準備<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>getting-started-formal-methods
-souther<span class="w"> </span>examples<span class="w"> </span><span class="k">$(</span>find<span class="w"> </span>apps/bouquet-souther<span class="w"> </span>-name<span class="w"> </span><span class="s1">'*.sou'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="k">)</span><span class="w"> </span>--strict
+souther<span class="w"> </span>examples<span class="w"> </span>apps/bouquet-souther/src/main/souther/bouquet/<span class="o">{</span>ship,product,order,stock,purchase<span class="o">}</span>.sou<span class="w"> </span>--strict
 </code></pre></div>
 <p>期待する結果の、発注の部分と最後の 2 行は、次のとおりです。</p>
 <div class="highlight"><pre><span></span><code>bouquet.purchase                                         measurement: complete
@@ -7797,7 +7867,8 @@ adequacy: not satisfied
 <p><code>souther examples</code> は、<strong>終了コード 0</strong> です。例は 3 行とも通ります。<code>--strict</code> は <strong>1</strong> で、止まります。変異の有無にかかわらず、<code>!</code> は同じ 6 つです。</p>
 <p><strong>変異は、例を通り抜けました。止めたのは、<code>--strict</code> の <code>!</code> です</strong>。Scala 編では、Stainless が Valid と言い、テストの境界の行がこの変異を見つけました。Souther では、<strong>境界の行を書かなかったこと</strong>を、報告書が指摘します。</p>
 <h3 id="3-generate">3. <code>--generate</code> で、足りない行を出す<a class="headerlink" href="#3-generate" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code>souther<span class="w"> </span>examples<span class="w"> </span><span class="k">$(</span>find<span class="w"> </span>apps/bouquet-souther<span class="w"> </span>-name<span class="w"> </span><span class="s1">'*.sou'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="k">)</span><span class="w"> </span>--generate
+<p>（この節の出力は、境界の行を書く<strong>前</strong>の <code>purchase.sou</code>（例が 3 行だけの形）で取りました。完成形のリポジトリで実行すると、<code>purchase</code> の足りない行は、もう出ません。）</p>
+<div class="highlight"><pre><span></span><code>souther<span class="w"> </span>examples<span class="w"> </span>apps/bouquet-souther/src/main/souther/bouquet/<span class="o">{</span>ship,product,order,stock,purchase<span class="o">}</span>.sou<span class="w"> </span>--generate
 </code></pre></div>
 <div class="highlight"><pre><span></span><code>// fills value = 1
 // fills value = 0
