@@ -49,6 +49,6 @@ JDK 21 で Lincheck を動かすと、`--add-opens java.base/jdk.internal.misc=A
 
 Kotlin 版を作った環境には、TLC と SPIN が入っていませんでした。第 6〜8 章と第 10 章は、Scala 版の保存結果を引用し、そう書いています。再実行するには、Scala 版の `apps/bouquet/verification/run-tla.sh`・`run-spin.sh` を使います。
 
-## 落とし穴 7 ビルドは、1 モジュールずつ緑になるとは限らない（筆者の環境で起きた）
+## 落とし穴 7 証明が refuted なら、ビルドは赤になる。ただしコンパイルは止まらない（再現した）
 
-`:domain-proofs:test` は、証明が refuted でも、ビルドを止めません（証明は、結果として記録します）。件数は、ログの `bmc4j: N proofs -> …` の行で確かめます。`article:verify-log` が、この行とテストの件数を、記録ファイルと突き合わせます。
+`:domain-proofs:test` は、証明が refuted だと失敗し、ビルドも赤になります（`shipDate` を壊して確かめました）。止まるのはテストの実行で、コンパイルは止まりません。壊して試すときは、`domain-test` が先に落ちて証明が実行されないことがあるので、`--continue` を付けます。件数は、ログの `bmc4j: N proofs -> …` の行で確かめます。`article:verify-log` が、この行とテストの件数を、記録ファイルと突き合わせます。
