@@ -1,8 +1,8 @@
 {
-  "recordedAt": "2026-12-24T04:16:11.491Z",
-  "sourceHash": "3b4989d5d20df8d1dc97b4958c14311090215111a0bd1fcd622aeb16120f10ba",
+  "recordedAt": "2026-12-24T04:53:10.892Z",
+  "sourceHash": "41aa830d5b98c610b3ddfcb148924d22013ce5fb2b56d077b36df738300d45a4",
   "tests": {
-    "succeeded": 96,
+    "succeeded": 99,
     "failed": 0
   },
   "proofs": {
@@ -10,5 +10,9 @@
     "verified": 17,
     "refuted": 0,
     "unknown": 0
+  },
+  "concurrency": {
+    "succeeded": 6,
+    "failed": 0
   }
 }

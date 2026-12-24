@@ -1,0 +1,8 @@
+DoubleAllocationSpec > S-01: 排他なしの引当は、Lincheck が二重引当を見つける PASSED
+DoubleAllocationSpec > S-01（修正）: 排他ありの引当は、Lincheck が二重引当を見つけない PASSED
+SequentialSpec > 排他ありの引当は、逐次では 1 件目だけが成功し、在庫は引き当てられる FAILED
+SequentialSpec > 2 単品の引当は、両方が足りるときだけ成功する PASSED
+[concurrency] Tests: succeeded 3, failed 1
+> Task :concurrency:test FAILED
+BUILD FAILED in 28s
+（LockedStockStore.allocate を TODO() にした状態。Lincheck の「通る」テストは、例外も逐次と同じ結果とみなされるので、本体が未実装でも通る。逐次のテストだけが落ちる）
