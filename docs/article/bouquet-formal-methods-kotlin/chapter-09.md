@@ -136,11 +136,66 @@ private fun retrying(commandId: CommandId, attempt: () -> Result): Result {
 
 競合したときだけ、上限（3 回）まで、最初から読み直します。読み直すと、先に追記された引当が見えるので、足りなければ、今度は Decider が拒否します。処理済の `commandId` は、判断し直しません（INV-14）。
 
-### 3. 届け日変更の回数の上限は、殻に置く（A-35）
+### 3. 出荷・現在日の検査・読み取りモデル
+
+出荷（`ship`）は、受注の Decider が出荷を認めたときだけ、各単品の**現在の引当を `Consume` で消費**します。受注と単品のストリームを、1 回の追記にまとめるのは、受付と同じです。
+
+```kotlin
+fun ship(commandId: CommandId, orderId: OrderId): Result = retrying(commandId) {
+    val (version, events) = store.load(StreamId.OfOrder(orderId))
+    val state = Projections.order(events)
+    val plan = OrderDecider.decide(state, OrderCommand.Ship(orderId))
+        .orderRejected()
+        .flatMap { orderEvents ->
+            val order = (state as OrderState.Placed).order
+            val composition = catalog[order.product] ?: return@flatMap AppError.UnknownProduct(order.product).left()
+            val lines = Composition.requiredItems(composition, order.quantity).fold(
+                { return@flatMap AppError.ProductRejected(it).left() },
+                { it },
+            )
+            consumptions(loadStocks(lines), orderId).map { stockAppends ->
+                listOf(Append(StreamId.OfOrder(orderId), version, orderEvents.map(::OrderEv))) + stockAppends
+            }
+        }
+    run(commandId, plan)
+}
+```
+
+届け日変更には、`today`（現在日）を引数で渡します。変更後の出荷日が現在日より前なら `ShipDateInPast` で拒否し、現在日と同じ日は通します（A-30）。時計は殻の外から渡すので、テストが日付に左右されません。
+
+読み取りモデル（`ReadModel.build`）は、ストアのイベントから、受注と在庫のビューを復元するだけの、小さな関数です。性質テストは、受付・出荷・届け日変更をでたらめに並べたあとで、ストアから復元した受注が、受注のイベントを `replay` した結果と一致することを確かめます（INV-13）。
+
+この 3 つも、先に失敗させ、実装してから、壊して確認しました。
+
+```text
+# Red（実装前：ship は TODO()、読み取りモデルは TODO()、現在日の検査なし）
+[application] Tests: succeeded 18, failed 8
+ShipSpec > 出荷：受注が出荷済になり、引当済は消費される（在庫から出ていく） FAILED
+ShipSpec > INV-09: 出荷済の受注は、もう一度出荷できない（コマンドを変えた再送でも） FAILED
+ShipSpec > 受付されていない受注は、出荷できない FAILED
+ShipSpec > INV-08: 出荷済の受注の届け日は、殻を通しても変更できない FAILED
+ShipSpec > 複数の単品：出荷は、すべての単品の引当を消費する FAILED
+ShipSpec > A-30: 変更後の出荷日が現在日より前なら、拒否する。現在日と同じ日は通る FAILED
+ReadModelSpec > ビューは、ストアのイベントから、受注と在庫を復元する FAILED
+ReadModelSpec > INV-13: どんな操作の列のあとでも、ストアのイベントから復元した受注は、replay した受注と一致する FAILED
+
+# Green（実装後）
+[application] Tests: succeeded 26, failed 0
+
+# 壊して確認
+## 現在日の検査を外す
+[application] Tests: succeeded 25, failed 1   （A-30 のテストが落ちる）
+## 出荷で消費を飛ばす
+[application] Tests: succeeded 23, failed 3   （出荷・INV-09・複数単品の出荷が落ちる）
+## 現在日の検査を「以下」に変える（境界）
+[application] Tests: succeeded 25, failed 1   （A-30 のテストが落ちる）
+```
+
+### 4. 届け日変更の回数の上限は、殻に置く（A-35）
 
 ```kotlin
 /** 届け日変更：旧い引当を解放してから、新しい出荷日で引き当て直す。回数の上限（A-35）は、ここで検査する。 */
-fun changeDeliveryDate(commandId: CommandId, orderId: OrderId, newDate: DeliveryDate): Result = retrying(commandId) {
+fun changeDeliveryDate(commandId: CommandId, orderId: OrderId, newDate: DeliveryDate, today: Day): Result = retrying(commandId) {
     val (version, events) = store.load(StreamId.OfOrder(orderId))
     val state = Projections.order(events)
     if (state !is OrderState.Placed) {
@@ -158,6 +213,8 @@ fun changeDeliveryDate(commandId: CommandId, orderId: OrderId, newDate: Delivery
         { it },
     )
     val newShip = Shipping.shipDate(newDate).day
+    // A-30：出荷日が現在日より前には変更できない（現在日と同じ日は通る）
+    if (newShip.value < today.value) return@retrying AppError.ShipDateInPast(orderId, newShip, today).left()
     val reallocations = allocations(loadStocks(lines), orderId, newShip, release = true)
     // 足りるか（stockEnough）は、在庫の Decider が引当を認めるかで導出する
     val command = OrderCommand.ChangeDeliveryDate(orderId, newDate, reallocations.isRight())
@@ -178,7 +235,7 @@ fun changeDeliveryDate(commandId: CommandId, orderId: OrderId, newDate: Delivery
 
 足りるか（`stockEnough`）は、在庫の Decider が、引当を認めるかで導きます。足りなければ、受注の Decider が `InsufficientStock` で拒否します（TLA+ の C-02）。
 
-### 4. 期待バージョンを外すと、二重引当が起きる（Lincheck）
+### 5. 期待バージョンを外すと、二重引当が起きる（Lincheck）
 
 期待バージョンを検査しないストア（`UncheckedEventStore`）を作り、第 8 章と同じ設定で、Lincheck に渡します。
 
@@ -204,7 +261,7 @@ test("期待バージョンを検査するストアなら、同じシナリオ�
 
 第 8 章の教訓は、ここでも効きます。この「通る」は、逐次のテスト（`CommandHandlerSpec`）と対です。
 
-### 5. 再試行と上限は、壊して確かめた
+### 6. 再試行と上限は、壊して確かめた
 
 レビューで、最初のテストは、再試行の条件を壊しても通ると指摘されました。再試行は、追記の試行回数を数えるストア（最初の数回を競合にする）で確かめます（`RetrySpec`）。
 
@@ -232,8 +289,8 @@ BUILD FAILED in 1m 10s
 
 - 届け日変更の解放は、`InventoryDecider` を通さず、殻が `StockReleased` を直接作ります。「業務ルールは Decider にだけある」に、例外があります。直すなら、解放も Decider の判断を通します（設計の変更なので、判断が要ります）
 - 解放する単品は、受付のときの構成ではなく、**いまの商品構成（`catalog`）**から決めます。構成を変えて作り直すと、解放が漏れます。構成は変わらない、という前提です
-- テストの商品は、単品 1 つだけです。複数の単品にまたがる受注は、試していません
-- 出荷（`ship`）、読み取りモデル、現在日の検査は、写していません
+- 複数の単品にまたがる受注は、受付・出荷・届け日変更の例示テストだけです（単品 2 つ）。性質テストは、単品 1 つです
+- 読み取りモデルは、同期の `ReadModel.build` だけです。Scala 版の、購読して追いかける形（fs2）は写していません
 
 ## 予想の答え合わせ
 

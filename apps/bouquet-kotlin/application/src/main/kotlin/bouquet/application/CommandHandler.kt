@@ -11,6 +11,7 @@ import bouquet.inventory.InventoryDecider
 import bouquet.inventory.InventoryError
 import bouquet.inventory.InventoryEvent
 import bouquet.inventory.Lot
+import bouquet.order.Day
 import bouquet.order.DeliveryDate
 import bouquet.order.OrderCommand
 import bouquet.order.OrderDecider
@@ -71,9 +72,31 @@ class CommandHandler(
     }
     // article:end place-order
 
+    /** 出荷：受注を出荷済にし、引当済を消費する（在庫から出ていく）。 */
+    // article:begin ship
+    fun ship(commandId: CommandId, orderId: OrderId): Result = retrying(commandId) {
+        val (version, events) = store.load(StreamId.OfOrder(orderId))
+        val state = Projections.order(events)
+        val plan = OrderDecider.decide(state, OrderCommand.Ship(orderId))
+            .orderRejected()
+            .flatMap { orderEvents ->
+                val order = (state as OrderState.Placed).order
+                val composition = catalog[order.product] ?: return@flatMap AppError.UnknownProduct(order.product).left()
+                val lines = Composition.requiredItems(composition, order.quantity).fold(
+                    { return@flatMap AppError.ProductRejected(it).left() },
+                    { it },
+                )
+                consumptions(loadStocks(lines), orderId).map { stockAppends ->
+                    listOf(Append(StreamId.OfOrder(orderId), version, orderEvents.map(::OrderEv))) + stockAppends
+                }
+            }
+        run(commandId, plan)
+    }
+    // article:end ship
+
     // article:begin change-delivery-date
     /** 届け日変更：旧い引当を解放してから、新しい出荷日で引き当て直す。回数の上限（A-35）は、ここで検査する。 */
-    fun changeDeliveryDate(commandId: CommandId, orderId: OrderId, newDate: DeliveryDate): Result = retrying(commandId) {
+    fun changeDeliveryDate(commandId: CommandId, orderId: OrderId, newDate: DeliveryDate, today: Day): Result = retrying(commandId) {
         val (version, events) = store.load(StreamId.OfOrder(orderId))
         val state = Projections.order(events)
         if (state !is OrderState.Placed) {
@@ -91,6 +114,8 @@ class CommandHandler(
             { it },
         )
         val newShip = Shipping.shipDate(newDate).day
+        // A-30：出荷日が現在日より前には変更できない（現在日と同じ日は通る）
+        if (newShip.value < today.value) return@retrying AppError.ShipDateInPast(orderId, newShip, today).left()
         val reallocations = allocations(loadStocks(lines), orderId, newShip, release = true)
         // 足りるか（stockEnough）は、在庫の Decider が引当を認めるかで導出する
         val command = OrderCommand.ChangeDeliveryDate(orderId, newDate, reallocations.isRight())
@@ -124,6 +149,21 @@ class CommandHandler(
                 is Either.Right -> appends.add(
                     Append(StreamId.OfStock(l.line.item), l.version, (releaseEvents + decided.value).map(::StockEv)),
                 )
+            }
+        }
+        return appends.right()
+    }
+
+    /** 単品ごとに、受注の現在の引当を消費する追記を作る。 */
+    private fun consumptions(loaded: List<Loaded>, orderId: OrderId): Either<AppError, List<Append>> {
+        val appends = ArrayList<Append>()
+        for (l in loaded) {
+            val picks = Projections.activePicks(l.events, orderId)
+            if (picks.isEmpty()) continue
+            val decided = InventoryDecider.decide(l.stock, InventoryCommand.Consume(orderId, picks))
+            when (decided) {
+                is Either.Left -> return AppError.StockRejected(decided.value).left()
+                is Either.Right -> appends.add(Append(StreamId.OfStock(l.line.item), l.version, decided.value.map(::StockEv)))
             }
         }
         return appends.right()
