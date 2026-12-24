@@ -1,0 +1,11 @@
+$ souther examples ship.sou product.sou purchase.sou
+5 behaviors: 5 implemented, 0 unimplemented, 0 injected; 0 rows waiting for a `let`.
+adequacy: not satisfied
+6 gaps marked `!`: what a strict build refuses over.
+(終了コード 0)
+
+$ souther examples ship.sou product.sou purchase.sou --strict
+adequacy: not satisfied
+6 gaps marked `!`: what a strict build refuses over.
+6 gap(s) marked `!` above: the rows do not cover the model.
+(終了コード 1)

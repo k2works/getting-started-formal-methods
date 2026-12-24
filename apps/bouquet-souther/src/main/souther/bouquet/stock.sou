@@ -1,0 +1,960 @@
+module bouquet.stock exposing (
+    LotId,
+    Count,
+    Need,
+    Lot,
+    Pick,
+    Allocation,
+    Incoming,
+    Outgoing,
+    hasArrived,
+    notExpired,
+    isUsable,
+    totalOf,
+    usableAvailable,
+    byExpiry,
+    allocate,
+    plannedIn,
+    plannedOut,
+    plannedExpiry,
+    projectedStock
+)
+
+import bouquet.product ( Quantity )
+
+// article:begin stock-types
+// INV-01: 数量（利用可能・引当済）は負にならず、入荷日は期限を超えない
+data LotId = Int
+    invariant value >= 1
+
+data Count = Int
+    invariant value >= 0
+
+data Lot =
+    { id: LotId
+    , available: Count
+    , reserved: Count
+    , arrivedOn: Date
+    , expiresOn: Date
+    }
+    invariant arrivedOn <= expiresOn
+
+data Pick =
+    { lot: LotId
+    , quantity: Quantity
+    }
+// article:end stock-types
+
+// article:begin stock-usable
+// INV-06: 出荷日に使えるロットは、入荷済みで、期限を過ぎていない
+behavior hasArrived : (lot: Lot, shipDate: Date) -> Bool
+
+let hasArrived (lot, shipDate) = lot.arrivedOn <= shipDate
+
+behavior notExpired : (lot: Lot, shipDate: Date) -> Bool
+
+let notExpired (lot, shipDate) = shipDate <= lot.expiresOn
+
+behavior isUsable : (lot: Lot, shipDate: Date) -> Bool
+
+let isUsable (lot, shipDate) = hasArrived(lot, shipDate) && notExpired(lot, shipDate)
+// article:end stock-usable
+
+// article:begin stock-totals
+// INV-07: ロットの総量は、利用可能と引当済の合計
+behavior totalOf : (lots: List<Lot>) -> Int
+
+let totalOf (lots) = List.fold((acc, l) -> acc + l.available.value + l.reserved.value, 0, lots)
+
+behavior usableAvailable : (lots: List<Lot>, shipDate: Date) -> Int
+
+let usableAvailable (lots, shipDate) =
+    List.fold((acc, l) -> if isUsable(l, shipDate) then acc + l.available.value else acc, 0, lots)
+// article:end stock-totals
+
+// article:begin stock-fefo
+// 先に期限が来るロットから引き当てる
+behavior byExpiry : (lots: List<Lot>) -> List<Lot>
+
+let byExpiry (lots) = List.sortBy((l) -> l.expiresOn, lots)
+// article:end stock-fefo
+
+// article:begin stock-allocate
+data Need = Int
+    invariant value >= 0
+
+data Allocation =
+    { need: Need
+    , lots: List<Lot>
+    , picks: List<Pick>
+    }
+
+let step (acc: Allocation, l: Lot, usable: Bool) = {
+    guard usable && acc.need.value > 0 && l.available.value > 0
+        else Allocation { need = acc.need, lots = acc.lots ++ [l], picks = acc.picks }
+    let take = Int.min(l.available.value, acc.need.value)
+    Allocation {
+        need = Need(acc.need.value - take),
+        lots = acc.lots
+            ++ [
+                Lot {
+                    id = l.id,
+                    available = Count(l.available.value - take),
+                    reserved = Count(l.reserved.value + take),
+                    arrivedOn = l.arrivedOn,
+                    expiresOn = l.expiresOn
+                }
+            ],
+        picks = acc.picks ++ [Pick { lot = l.id, quantity = Quantity(take) }]
+    }
+}
+
+behavior allocate : (lots: List<Lot>, shipDate: Date, need: Need) -> Allocation
+    constructs Allocation, Lot, Count, Need, Pick, Quantity
+
+let allocate (lots, shipDate, need) =
+    List.fold(
+        (acc, l) -> step(acc, l, isUsable(l, shipDate)),
+        Allocation { need = need, lots = [], picks = [] },
+        byExpiry(lots)
+    )
+// article:end stock-allocate
+
+// article:begin stock-projection
+// INV-12: ある日の予定在庫 = 現在の在庫 + 入荷予定 - 出庫予定 - 廃棄予定
+data Incoming =
+    { day: Date
+    , quantity: Quantity
+    }
+data Outgoing =
+    { day: Date
+    , quantity: Quantity
+    }
+
+behavior plannedIn : (incoming: List<Incoming>, day: Date) -> Int
+
+let plannedIn (incoming, day) =
+    List.fold((acc, i) -> if i.day <= day then acc + i.quantity.value else acc, 0, incoming)
+
+behavior plannedOut : (outgoing: List<Outgoing>, day: Date) -> Int
+
+let plannedOut (outgoing, day) =
+    List.fold((acc, o) -> if o.day <= day then acc + o.quantity.value else acc, 0, outgoing)
+
+behavior plannedExpiry : (lots: List<Lot>, day: Date) -> Int
+
+let plannedExpiry (lots, day) =
+    List.fold((acc, l) -> if l.expiresOn < day then acc + l.available.value else acc, 0, lots)
+
+behavior projectedStock : (
+    lots: List<Lot>,
+    incoming: List<Incoming>,
+    outgoing: List<Outgoing>,
+    day: Date
+) -> Int
+
+let projectedStock (lots, incoming, outgoing, day) =
+    totalOf(lots) + plannedIn(incoming, day) - plannedOut(outgoing, day) - plannedExpiry(lots, day)
+// article:end stock-projection
+
+example totalOf
+    | "no lots" : ([]) -> 0
+    | "available and reserved add up"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                },
+                Lot {
+                    id = LotId(2),
+                    available = Count(3),
+                    reserved = Count(1),
+                    arrivedOn = Date("2026-12-22"),
+                    expiresOn = Date("2026-12-31")
+                }
+            ]
+        )
+        -> 11
+
+example hasArrived
+    | "on the arrival day"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-20")
+        )
+        -> true
+    | "the day before arrival"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-19")
+        )
+        -> false
+    | "after arrival"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-24")
+        )
+        -> true
+    | "long before arrival"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-11-01")
+        )
+        -> false
+
+example notExpired
+    | "on the expiry day"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-30")
+        )
+        -> true
+    | "the day after expiry"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-31")
+        )
+        -> false
+    | "before expiry"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-24")
+        )
+        -> true
+    | "long after expiry"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2027-02-01")
+        )
+        -> false
+
+example isUsable
+    | "inside the window"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-24")
+        )
+        -> true
+    | "the arrival day"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-20")
+        )
+        -> true
+    | "the day before arrival"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-19")
+        )
+        -> false
+    | "long before arrival"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-11-01")
+        )
+        -> false
+    | "the expiry day"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-30")
+        )
+        -> true
+    | "the day after expiry"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2026-12-31")
+        )
+        -> false
+    | "a lot that arrives and expires on one day"
+        : (
+            Lot {
+                id = LotId(3),
+                available = Count(1),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-24"),
+                expiresOn = Date("2026-12-24")
+            },
+            Date("2026-12-24")
+        )
+        -> true
+    | "long after expiry"
+        : (
+            Lot {
+                id = LotId(1),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            },
+            Date("2027-02-01")
+        )
+        -> false
+
+example usableAvailable
+    | "the arrival day is usable"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            Date("2026-12-20")
+        )
+        -> 5
+    | "the day before arrival is not"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            Date("2026-12-19")
+        )
+        -> 0
+    | "the expiry day is usable"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            Date("2026-12-30")
+        )
+        -> 5
+    | "the day after expiry is not"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            Date("2026-12-31")
+        )
+        -> 0
+    | "far after expiry is not"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            Date("2027-01-10")
+        )
+        -> 0
+    | "a later usable lot still counts"
+        : (
+            [
+                Lot {
+                    id = LotId(2),
+                    available = Count(4),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-26"),
+                    expiresOn = Date("2026-12-31")
+                },
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            Date("2026-12-24")
+        )
+        -> 5
+    | "only usable lots are counted"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                },
+                Lot {
+                    id = LotId(2),
+                    available = Count(4),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-26"),
+                    expiresOn = Date("2026-12-31")
+                }
+            ],
+            Date("2026-12-24")
+        )
+        -> 5
+
+example byExpiry
+    | "earliest expiry first"
+        : (
+            [
+                Lot {
+                    id = LotId(2),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                },
+                Lot {
+                    id = LotId(1),
+                    available = Count(2),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-25")
+                }
+            ]
+        )
+        -> [
+            Lot {
+                id = LotId(1),
+                available = Count(2),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-25")
+            },
+            Lot {
+                id = LotId(2),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            }
+        ]
+    | "already in order"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(2),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-25")
+                },
+                Lot {
+                    id = LotId(2),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ]
+        )
+        -> [
+            Lot {
+                id = LotId(1),
+                available = Count(2),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-25")
+            },
+            Lot {
+                id = LotId(2),
+                available = Count(5),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-30")
+            }
+        ]
+    | "one lot"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(2),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-25")
+                }
+            ]
+        )
+        -> [
+            Lot {
+                id = LotId(1),
+                available = Count(2),
+                reserved = Count(0),
+                arrivedOn = Date("2026-12-20"),
+                expiresOn = Date("2026-12-25")
+            }
+        ]
+
+example allocate
+    | "one lot covers the need"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            Date("2026-12-24"),
+            Need(3)
+        )
+        -> Allocation {
+            need = Need(0),
+            lots = [
+                Lot {
+                    id = LotId(1),
+                    available = Count(2),
+                    reserved = Count(3),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            picks = [Pick { lot = LotId(1), quantity = Quantity(3) }]
+        }
+    | "the earliest expiry is drawn first"
+        : (
+            [
+                Lot {
+                    id = LotId(2),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                },
+                Lot {
+                    id = LotId(1),
+                    available = Count(2),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-25")
+                }
+            ],
+            Date("2026-12-24"),
+            Need(4)
+        )
+        -> Allocation {
+            need = Need(0),
+            lots = [
+                Lot {
+                    id = LotId(1),
+                    available = Count(0),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-25")
+                },
+                Lot {
+                    id = LotId(2),
+                    available = Count(3),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            picks = [
+                Pick { lot = LotId(1), quantity = Quantity(2) },
+                Pick { lot = LotId(2), quantity = Quantity(2) }
+            ]
+        }
+    | "an unusable lot is skipped"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(9),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-26"),
+                    expiresOn = Date("2026-12-30")
+                },
+                Lot {
+                    id = LotId(2),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            Date("2026-12-24"),
+            Need(2)
+        )
+        -> Allocation {
+            need = Need(0),
+            lots = [
+                Lot {
+                    id = LotId(1),
+                    available = Count(9),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-26"),
+                    expiresOn = Date("2026-12-30")
+                },
+                Lot {
+                    id = LotId(2),
+                    available = Count(3),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            picks = [Pick { lot = LotId(2), quantity = Quantity(2) }]
+        }
+    | "no need draws nothing"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            Date("2026-12-24"),
+            Need(0)
+        )
+        -> Allocation {
+            need = Need(0),
+            lots = [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            picks = []
+        }
+    | "short stock leaves the need"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(2),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-25")
+                }
+            ],
+            Date("2026-12-24"),
+            Need(5)
+        )
+        -> Allocation {
+            need = Need(3),
+            lots = [
+                Lot {
+                    id = LotId(1),
+                    available = Count(0),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-25")
+                }
+            ],
+            picks = [Pick { lot = LotId(1), quantity = Quantity(2) }]
+        }
+
+example plannedIn
+    | "none" : ([], Date("2026-12-24")) -> 0
+    | "on the day"
+        : ([Incoming { day = Date("2026-12-24"), quantity = Quantity(3) }], Date("2026-12-24"))
+        -> 3
+    | "the next day"
+        : ([Incoming { day = Date("2026-12-25"), quantity = Quantity(3) }], Date("2026-12-24"))
+        -> 0
+    | "earlier arrivals all count"
+        : (
+            [
+                Incoming { day = Date("2026-12-20"), quantity = Quantity(3) },
+                Incoming { day = Date("2026-12-22"), quantity = Quantity(2) }
+            ],
+            Date("2026-12-24")
+        )
+        -> 5
+    | "later arrivals do not count"
+        : (
+            [
+                Incoming { day = Date("2026-12-28"), quantity = Quantity(3) },
+                Incoming { day = Date("2026-12-29"), quantity = Quantity(1) }
+            ],
+            Date("2026-12-24")
+        )
+        -> 0
+    | "a late one is skipped, an early one counts"
+        : (
+            [
+                Incoming { day = Date("2026-12-28"), quantity = Quantity(3) },
+                Incoming { day = Date("2026-12-22"), quantity = Quantity(2) }
+            ],
+            Date("2026-12-24")
+        )
+        -> 2
+
+example plannedOut
+    | "none" : ([], Date("2026-12-24")) -> 0
+    | "on the day"
+        : ([Outgoing { day = Date("2026-12-24"), quantity = Quantity(2) }], Date("2026-12-24"))
+        -> 2
+    | "the next day"
+        : ([Outgoing { day = Date("2026-12-25"), quantity = Quantity(2) }], Date("2026-12-24"))
+        -> 0
+    | "earlier shipments all count"
+        : (
+            [
+                Outgoing { day = Date("2026-12-20"), quantity = Quantity(2) },
+                Outgoing { day = Date("2026-12-22"), quantity = Quantity(1) }
+            ],
+            Date("2026-12-24")
+        )
+        -> 3
+    | "later shipments do not count"
+        : (
+            [
+                Outgoing { day = Date("2026-12-28"), quantity = Quantity(2) },
+                Outgoing { day = Date("2026-12-29"), quantity = Quantity(1) }
+            ],
+            Date("2026-12-24")
+        )
+        -> 0
+    | "a late one is skipped, an early one counts"
+        : (
+            [
+                Outgoing { day = Date("2026-12-28"), quantity = Quantity(2) },
+                Outgoing { day = Date("2026-12-22"), quantity = Quantity(1) }
+            ],
+            Date("2026-12-24")
+        )
+        -> 1
+
+example plannedExpiry
+    | "none" : ([], Date("2026-12-24")) -> 0
+    | "expiring on the day stays"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-24")
+                }
+            ],
+            Date("2026-12-24")
+        )
+        -> 0
+    | "expired the day before"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-23")
+                }
+            ],
+            Date("2026-12-24")
+        )
+        -> 5
+    | "expired long before"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-11-20"),
+                    expiresOn = Date("2026-12-01")
+                }
+            ],
+            Date("2026-12-24")
+        )
+        -> 5
+    | "every expired lot counts"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-23")
+                },
+                Lot {
+                    id = LotId(2),
+                    available = Count(3),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-18"),
+                    expiresOn = Date("2026-12-22")
+                }
+            ],
+            Date("2026-12-24")
+        )
+        -> 8
+    | "a live lot is skipped, an expired one counts"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                },
+                Lot {
+                    id = LotId(2),
+                    available = Count(3),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-18"),
+                    expiresOn = Date("2026-12-22")
+                }
+            ],
+            Date("2026-12-24")
+        )
+        -> 3
+
+example projectedStock
+    | "stock alone"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                }
+            ],
+            [],
+            [],
+            Date("2026-12-24")
+        )
+        -> 7
+    | "arrivals, shipments and expired lots together"
+        : (
+            [
+                Lot {
+                    id = LotId(1),
+                    available = Count(5),
+                    reserved = Count(2),
+                    arrivedOn = Date("2026-12-20"),
+                    expiresOn = Date("2026-12-30")
+                },
+                Lot {
+                    id = LotId(2),
+                    available = Count(3),
+                    reserved = Count(0),
+                    arrivedOn = Date("2026-12-18"),
+                    expiresOn = Date("2026-12-22")
+                }
+            ],
+            [
+                Incoming { day = Date("2026-12-22"), quantity = Quantity(4) },
+                Incoming { day = Date("2026-12-28"), quantity = Quantity(9) }
+            ],
+            [
+                Outgoing { day = Date("2026-12-23"), quantity = Quantity(2) },
+                Outgoing { day = Date("2026-12-27"), quantity = Quantity(6) }
+            ],
+            Date("2026-12-24")
+        )
+        -> 9

@@ -1,0 +1,12 @@
+-- EXAMPLE  E1905 ------------------------purchase.sou:86:12
+
+86|         -> NotMultiple { quantity = Quantity(13), unit = PurchaseUnit(12) }
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+This example does not hold.
+
+It is:
+    Accepted { expectedOn = Date("2026-12-23"), leadTime = LeadTimeDays(2), orderedOn = Date("2026-12-20"), quantity = Quantity(13), unit = PurchaseUnit(12) }
+But it needs to be:
+    NotMultiple { quantity = Quantity(13), unit = PurchaseUnit(12) }
+Hint: At $ the row states NotMultiple, but the behavior returned Accepted.

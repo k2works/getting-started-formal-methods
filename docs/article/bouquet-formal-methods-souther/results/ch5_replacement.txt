@@ -1,0 +1,4 @@
+      ! no row tells `-request.expectedOn + request.leadTime + request.orderedOn = 0` from `-request.expectedOn + 2 * request.leadTime + request.orderedOn = 1`, and a row at `request.expectedOn = 1970-01-01, request.leadTime = 0, request.orderedOn = 1970-01-02` would
+adequacy: not satisfied
+1 gap marked `!`: what a strict build refuses over.
+1 gap(s) marked `!` above: the rows do not cover the model.

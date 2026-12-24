@@ -1,0 +1,15 @@
+      · not read: comparison@23:70 — what it states was read, and it relates the value here to another value not shown to reach every value here, so which values here settle it on their own is not worked out, about `lot.expiresOn`
+      · not read: comparison@23:70 — what it states was read, and it relates the value here to another value not shown to reach every value here, so which values here settle it on their own is not worked out, about `shipDate`
+      · not accounted for: comparison@23:70 — what this rule states about lot.expiresOn: what it states was read, and it relates the value here to another value not shown to reach every value here, so which values here settle it on their own is not worked out
+      · not accounted for: comparison@23:70 — what this rule states about shipDate: what it states was read, and it relates the value here to another value not shown to reach every value here, so which values here settle it on their own is not worked out
+      · not accounted for: comparison@23:70 — what this rule states about lot.expiresOn: what it states was read, and it relates the value here to another value not shown to reach every value here, so which values here settle it on their own is not worked out
+      · not accounted for: comparison@23:70 — what this rule states about shipDate: what it states was read, and it relates the value here to another value not shown to reach every value here, so which values here settle it on their own is not worked out
+      · no line: comparison@77:48 — it relates the value here to another value rather than dividing the values here, about `day`
+      · not read: comparison@77:48 — what it states was read, and it relates the value here to another value, but a run may stop on the way to it on values this compiler does not say, so not every value here is shown to get to it; a row was run to it at Date("2026-12-30"), and no other value is shown either way, about `lots[*
+      · not accounted for: comparison@77:48 — what this rule states about lots[*].expiresOn: what it states was read, and it relates the value here to another value, but a run may stop on the way to it on values this compiler does not say, so not every value here is shown to get to it
+      · not accounted for: comparison@77:48 — what this rule states about lots[*].expiresOn: what it states was read, and it relates the value here to another value, but a run may stop on the way to it on values this compiler does not say, so not every value here is shown to get to it
+      · stop not resolved: 77:9; whether a run stops in something it works out is not determined: it is none of the operations this compiler tells apart; a run may stop at what is worked out at 77:9
+      · stop not resolved: 77:63; whether a run stops in something it works out is not determined: it is none of the operations this compiler tells apart; a run may stop at what is worked out at 77:63
+adequacy: undetermined
+    stopped at a figure of this compiler     0
+    stopped at no figure                     3

@@ -1,0 +1,147 @@
+module bouquet.purchase exposing (
+    PurchaseUnit,
+    LeadTimeDays,
+    Request,
+    Accepted,
+    NotMultiple,
+    TooEarly,
+    placePurchase
+)
+
+import bouquet.product ( Quantity )
+
+// article:begin purchase-types
+data PurchaseUnit = Int
+    invariant value >= 1
+
+data LeadTimeDays = Int
+    invariant value >= 0
+
+// 発注の依頼。購入単位とリードタイムは、発注の時点の値を持つ
+data Request =
+    { quantity: Quantity
+    , unit: PurchaseUnit
+    , leadTime: LeadTimeDays
+    , orderedOn: Date
+    , expectedOn: Date
+    }
+data Accepted =
+    { ...Request
+    }
+data NotMultiple =
+    { quantity: Quantity
+    , unit: PurchaseUnit
+    }
+data TooEarly =
+    { expectedOn: Date
+    , earliest: Date
+    }
+// article:end purchase-types
+
+// article:begin purchase-place
+// INV-04: 数量は購入単位の倍数。INV-05: 入荷予定日は、発注日 + リードタイム以降
+behavior placePurchase : (request: Request) -> Accepted | NotMultiple | TooEarly
+    constructs Accepted, NotMultiple, TooEarly
+
+let placePurchase (request) = {
+    guard Int.floorMod(request.quantity.value, request.unit.value) == 0
+        else NotMultiple { quantity = request.quantity, unit = request.unit }
+    guard Date.daysBetween(request.orderedOn, request.expectedOn) >= request.leadTime.value
+        else TooEarly {
+            expectedOn = request.expectedOn,
+            earliest = Date.addDays(request.leadTime.value, request.orderedOn)
+        }
+    Accepted { ...request }
+}
+// article:end purchase-place
+
+example placePurchase
+    | "a multiple, on time"
+        : (
+            Request {
+                quantity = Quantity(24),
+                unit = PurchaseUnit(12),
+                leadTime = LeadTimeDays(2),
+                orderedOn = Date("2026-12-20"),
+                expectedOn = Date("2026-12-23")
+            }
+        )
+        -> Accepted {
+            quantity = Quantity(24),
+            unit = PurchaseUnit(12),
+            leadTime = LeadTimeDays(2),
+            orderedOn = Date("2026-12-20"),
+            expectedOn = Date("2026-12-23")
+        }
+    | "not a multiple"
+        : (
+            Request {
+                quantity = Quantity(13),
+                unit = PurchaseUnit(12),
+                leadTime = LeadTimeDays(2),
+                orderedOn = Date("2026-12-20"),
+                expectedOn = Date("2026-12-23")
+            }
+        )
+        -> NotMultiple { quantity = Quantity(13), unit = PurchaseUnit(12) }
+    | "too early"
+        : (
+            Request {
+                quantity = Quantity(12),
+                unit = PurchaseUnit(12),
+                leadTime = LeadTimeDays(2),
+                orderedOn = Date("2026-12-20"),
+                expectedOn = Date("2026-12-21")
+            }
+        )
+        -> TooEarly { expectedOn = Date("2026-12-21"), earliest = Date("2026-12-22") }
+    | "one of one, delivered the day it is ordered (ON points)"
+        : (
+            Request {
+                quantity = Quantity(1),
+                unit = PurchaseUnit(1),
+                leadTime = LeadTimeDays(0),
+                orderedOn = Date("2026-12-24"),
+                expectedOn = Date("2026-12-24")
+            }
+        )
+        -> Accepted {
+            quantity = Quantity(1),
+            unit = PurchaseUnit(1),
+            leadTime = LeadTimeDays(0),
+            orderedOn = Date("2026-12-24"),
+            expectedOn = Date("2026-12-24")
+        }
+    | "two of a unit of three (OUT point of the multiple)"
+        : (
+            Request {
+                quantity = Quantity(2),
+                unit = PurchaseUnit(3),
+                leadTime = LeadTimeDays(0),
+                orderedOn = Date("2026-12-24"),
+                expectedOn = Date("2026-12-24")
+            }
+        )
+        -> NotMultiple { quantity = Quantity(2), unit = PurchaseUnit(3) }
+    | "delivered before it is ordered (OUT point of the lead time)"
+        : (
+            Request {
+                quantity = Quantity(1),
+                unit = PurchaseUnit(1),
+                leadTime = LeadTimeDays(0),
+                orderedOn = Date("1970-01-03"),
+                expectedOn = Date("1970-01-01")
+            }
+        )
+        -> TooEarly { expectedOn = Date("1970-01-01"), earliest = Date("1970-01-03") }
+    | "delivered the day before it is ordered"
+        : (
+            Request {
+                quantity = Quantity(1),
+                unit = PurchaseUnit(1),
+                leadTime = LeadTimeDays(0),
+                orderedOn = Date("1970-01-02"),
+                expectedOn = Date("1970-01-01")
+            }
+        )
+        -> TooEarly { expectedOn = Date("1970-01-01"), earliest = Date("1970-01-02") }
