@@ -1,1 +1,0 @@
-domain/src/lib.rs:17:5: replace ship_date -> Option<ShipDate> with None
