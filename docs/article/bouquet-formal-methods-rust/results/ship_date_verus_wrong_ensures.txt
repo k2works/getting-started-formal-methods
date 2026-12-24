@@ -1,0 +1,10 @@
+error: postcondition not satisfied
+  --> ship_date.rs:12:9
+   |
+12 |         res + 2 == delivery,
+   |         ^^^^^^^^^^^^^^^^^^^ failed this postcondition
+13 | {
+14 |     delivery - 1
+   |     ------------ at the end of the function body
+verification results:: 1 verified, 1 errors
+error: aborting due to 1 previous error
