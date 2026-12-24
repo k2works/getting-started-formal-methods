@@ -1,0 +1,13 @@
+-- EXAMPLE  E1905 ---------------------------port.sou:111:12
+
+111|         -> VersionConflict { expected = Version(2), actual = Version(1) }
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+This example does not hold.
+
+It is:
+    Saved { next = Version(3) }
+But it needs to be:
+    VersionConflict { actual = Version(1), expected = Version(2) }
+Hint: At $ the row states VersionConflict, but the behavior returned Saved.
+Hint: the stored version is older than expected

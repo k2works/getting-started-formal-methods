@@ -1,0 +1,7 @@
+-- EXAMPLE  E1908 ----------------------------port.sou:122:7
+
+122|     | "the shipping day is today"
+           ^
+
+`checkChange` depends on `currentDay`, but no fake was supplied for it.
+Hint: Add `with currentDay = ...` on the row, or a `fake currentDay` table.

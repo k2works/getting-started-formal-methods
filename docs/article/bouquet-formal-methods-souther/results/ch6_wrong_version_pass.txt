@@ -1,0 +1,4 @@
+$ souther examples ... --strict
+15 behaviors: 12 implemented, 0 unimplemented, 3 injected; 0 rows waiting for a `let`.
+adequacy: satisfied
+(終了コード 0)

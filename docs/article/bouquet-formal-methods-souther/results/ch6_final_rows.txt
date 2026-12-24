@@ -1,0 +1,10 @@
+bouquet.port                                             measurement: complete
+  currentDay               injected      rows 0    pending 0
+  storedVersion            injected      rows 0    pending 0
+  wasProcessed             injected      rows 0    pending 0
+  checkVersion             implemented   rows 4    pending 0
+  checkResend              implemented   rows 3    pending 0
+  checkChange              implemented   rows 6    pending 0
+...
+27 behaviors: 24 implemented, 0 unimplemented, 3 injected; 0 rows waiting for a `let`.
+adequacy: satisfied

@@ -2,7 +2,7 @@
 
 [Scala 編](../bouquet-formal-methods/index.md)と同じ題材（花束 WEB ショップ）を、業務ルールを書く言語 [Souther](https://github.com/souther-lang/souther) で書き、**Stainless の証明と何が同じで、何が違うか**を、同じ要求 ID の上で比べる連載です。Souther は証明器ではありません。ルールを例と型の `invariant` で書き、**どの同値分割・境界値を例が踏んでいないか**をコンパイラが一覧します。保証の種類が違う、という比較が主題です。
 
-状態：序・第 1〜5 章を執筆済み（Bolt S-A・S-B・S-C）。第 6 章以降は計画です（[outline](outline.md)）。Souther に並行（スレッド）がないので、TLA+・SPIN の部分は Scala 編を参照します。
+状態：序・第 1〜7 章・付録 A・B を執筆済み（Bolt S-A〜S-D）。全体レビューと公開が残っています（[outline](outline.md)）。Souther に並行（スレッド）がないので、TLA+・SPIN の部分は Scala 編を参照します。
 
 ## 読み方
 
@@ -20,7 +20,10 @@
 | [第 3 章 状態遷移と業務結果](chapter-03.md) | 出荷は多くて 1 回（INV-09）、出荷日は前日（INV-02 の型）。`match` の網羅と、`invariant` を破る構築（E2010） | 執筆済み |
 | [第 4 章 在庫とロット](chapter-04.md) | 使える日・FEFO・予定在庫（INV-01・06・07・12）。証明の代わりに何が測れるか。`undetermined` と、型で言えなかった INV-07 | 執筆済み |
 | [第 5 章 発注と購入単位](chapter-05.md) | INV-04・05。`>=` を `>` に変える変異は、境界の行がないと例を通り抜ける | 執筆済み |
-| 第 6〜7 章、付録 | 外の世界は Java、比較報告書、環境構築、AI-DLC の記録 | 予定 |
+| [第 6 章 外の世界は Java](chapter-06.md) | 実装を書かない behavior、`depends on`、`fake`。生成クラスを Java から呼ぶ。外の値との比較は境界が測られない | 執筆済み |
+| [第 7 章 比較報告書](chapter-07.md) | 17 の要求 ID を、Scala 編の結果・Souther の結果・保証されないことで並べる | 執筆済み |
+| [付録 A 環境構築の落とし穴](appendix-a.md) | JDK 25、実行ファイルの入手、`.jsa`、Maven | 執筆済み |
+| [付録 B AI-DLC の記録](appendix-b.md) | Bolt・承認ゲート・仮定・学び | 執筆済み |
 
 ## 記号表
 
