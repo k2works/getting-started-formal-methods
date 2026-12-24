@@ -8,6 +8,7 @@ pub enum AppendError {
     VersionConflict { expected: usize, actual: usize },
 }
 
+// article:begin append-if-version
 /// 期待する版が合うときだけ、イベントを追記する（楽観的排他）。版は、ストリームのイベント数。
 pub fn append_if_version<T>(events: &mut Vec<T>, expected: usize, new_events: &mut Vec<T>) -> (r: Result<(), AppendError>)
     ensures
@@ -23,6 +24,7 @@ pub fn append_if_version<T>(events: &mut Vec<T>, expected: usize, new_events: &m
         Err(AppendError::VersionConflict { expected, actual })
     }
 }
+// article:end append-if-version
 
 } // verus!
 

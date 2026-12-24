@@ -91,7 +91,7 @@ test('SERIES: Rust 版は .rs を見て、--cargo-log= でログを受け取る'
   assert.equal(rust.name, 'rust');
   assert.equal(rust.logOption, '--cargo-log=');
   assert.ok(rust.sourceDirs.some((d) => d.exts.includes('.rs')));
-  assert.equal(rust.reportFile, null);
+  assert.match(rust.reportFile, /bouquet-formal-methods-rust.chapter-10\.md$/);
 });
 
 test('parseCargoLog: cargo test の件数（全ターゲットの合計）、Kani のハーネス、Verus の検証を読む', () => {
