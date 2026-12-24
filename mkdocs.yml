@@ -136,6 +136,7 @@ nav:
           - 第 1 章 環境と最初の証明: article/bouquet-formal-methods-rust/chapter-01.md
           - Bolt R0 終了報告: article/bouquet-formal-methods-rust/bolt_r0_report.md
           - Bolt R-A 計画: article/bouquet-formal-methods-rust/bolt_ra_plan.md
+          - Bolt R-A 終了報告: article/bouquet-formal-methods-rust/bolt_ra_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
