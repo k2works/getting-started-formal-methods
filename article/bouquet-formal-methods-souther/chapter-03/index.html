@@ -16,7 +16,7 @@
         <link rel="prev" href="../chapter-02/">
       
       
-        <link rel="next" href="../outline/">
+        <link rel="next" href="../chapter-04/">
       
       
         
@@ -4477,6 +4477,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-04/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 4 章 在庫とロット
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-05/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 5 章 発注と購入単位
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../outline/" class="md-nav__link">
         
   
@@ -4695,6 +4751,76 @@
     
   
     Bolt S-B 終了報告
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--draft"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_sc_plan/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt S-C 計画
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--approved"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bolt_sc_report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bolt S-C 終了報告
   
 
     
@@ -7748,7 +7874,7 @@ let replay (state, events) = List.fold((s, e) -&gt; evolve(s, e), state, events)
 <li>比較の 1 行にも、<strong>線の上・近く・遠くの行</strong>が要ります。<code>isOrder</code> を切り出して、同じ約束事を 1 か所に置きました</li>
 <li>「どんなコマンド列でも 2 回出荷されない」は、例と網羅で支えますが、<strong>証明はしません</strong>。Scala 編の補題との違いです</li>
 </ul>
-<p>次の第 4 章では、在庫とロット（INV-01・06・07・12）を書きます。数量を引き当てると在庫が減る計算で、第 2 章の E2011 が、もう一度現れます。</p>
+<p>次の第 4 章では、在庫とロット（INV-01・06・07・12）を書きます。リストを <code>fold</code> で畳む計算が増え、報告が「読めない」（<code>undetermined</code>）と言う場面が出てきます。証明が書けない代わりに、何が測れるかを確かめます。</p>
 
 
 
