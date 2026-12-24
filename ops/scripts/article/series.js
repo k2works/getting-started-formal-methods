@@ -75,7 +75,7 @@ export function checkGradleRecord(record) {
  * cargo test・cargo kani・verus の出力を 1 つにつないだログから、件数を読む。
  * テスト: `test result: ok. N passed; M failed`（ターゲットごとに出るので合計する）
  * Kani: `Complete - N successfully verified harnesses, M failures, T total.`
- * Verus: `verification results:: N verified, M errors`
+ * Verus: `verification results:: N verified, M errors`（2 回出る。1 つ目は第 1 章の例 `verus/ship_date.rs`、2 つ目は domain クレート）
  */
 export function parseCargoLog(log) {
   const results = [...log.matchAll(/test result: \w+\. (\d+) passed; (\d+) failed/g)];
@@ -83,12 +83,13 @@ export function parseCargoLog(log) {
   const sum = (i) => results.reduce((n, m) => n + Number(m[i]), 0);
   const k = log.match(/Complete - (\d+) successfully verified harnesses, (\d+) failures, (\d+) total/);
   if (!k) throw new Error('ログに Kani の要約（Complete - N successfully verified harnesses …）がありません');
-  const v = log.match(/verification results:: (\d+) verified, (\d+) errors/);
-  if (!v) throw new Error('ログに Verus の要約（verification results:: …）がありません');
+  const v = [...log.matchAll(/verification results:: (\d+) verified, (\d+) errors/g)];
+  if (v.length < 2) throw new Error(`ログに Verus の要約（verification results:: …）が 2 つ要ります（${v.length} 個）。1 つ目は第 1 章の例、2 つ目は domain クレート`);
   return {
     tests: { succeeded: sum(1), failed: sum(2) },
     kani: { verified: Number(k[1]), failed: Number(k[2]), total: Number(k[3]) },
-    verus: { verified: Number(v[1]), errors: Number(v[2]) },
+    verus: { verified: Number(v[0][1]), errors: Number(v[0][2]) },
+    verusCrate: { verified: Number(v[1][1]), errors: Number(v[1][2]) },
   };
 }
 
@@ -96,7 +97,7 @@ export function verifyCargoLog(record, log) {
   const actual = parseCargoLog(log);
   const problems = [];
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  const names = { tests: 'テスト', kani: 'Kani', verus: 'Verus' };
+  const names = { tests: 'テスト', kani: 'Kani', verus: 'Verus（例）', verusCrate: 'Verus（クレート）' };
   for (const key of Object.keys(names)) {
     if (!same(record[key], actual[key])) {
       problems.push(`${names[key]}の件数が記録と違います。記録: ${JSON.stringify(record[key])}、実測: ${JSON.stringify(actual[key])}`);
@@ -109,7 +110,8 @@ export function checkCargoRecord(record) {
   const problems = [];
   if (record.tests.failed !== 0) problems.push(`失敗したテストが ${record.tests.failed} 件あります`);
   if (record.kani.failed !== 0) problems.push(`失敗した Kani のハーネスが ${record.kani.failed} 件あります`);
-  if (record.verus.errors !== 0) problems.push(`Verus のエラーが ${record.verus.errors} 件あります`);
+  if (record.verus.errors !== 0) problems.push(`Verus（例）のエラーが ${record.verus.errors} 件あります`);
+  if (record.verusCrate.errors !== 0) problems.push(`Verus（クレート）のエラーが ${record.verusCrate.errors} 件あります`);
   return problems;
 }
 
