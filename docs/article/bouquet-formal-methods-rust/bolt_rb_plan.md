@@ -10,9 +10,11 @@ sources:
   - resource: bolt_ra_plan.md
 ---
 
-# Bolt R-B 計画（案・承認待ち）
+# Bolt R-B 計画
 
-コーディネーターの判断で、返信を待たずに書いた計画です（k2works の承認ではありません）。**実装は、この計画への k2works の承認を待ちます。** PR 21 のマージも承認を待ちます。
+状態: 承認済み（2026-12-24、k2works。`Quantity` の上限は推奨の案 (a)）。**ステップ 0 の結果で、設計の判断 3・4 と仮定 P-4・リスク R-B1・R-B2 を更新した**（下の「ステップ 0 の結果」）。
+
+PR 21 のマージは、別に k2works の承認を待ちます。
 
 ## 目的と完了条件
 
@@ -34,6 +36,26 @@ Scala 版の第 2〜3 章（INV-03 数量は正、INV-09 出荷は多くて 1 �
 | `Order` は「出荷日 + 1 = 届け日」を型の不変条件に持つ | `Order.scala` | Rust 版の `ship_date` は `Option` を返す（第 1 章）ので、`PlaceOrder` に**新しい失敗**（日付が範囲外）が生まれる |
 | `OrderDecider.decide` の事後条件は「返したイベント列は、その状態に適用できる」 | `OrderDecider.scala` | Rust では `Vec<OrderEvent>`。Verus が `Vec`・`enum`・`match` をどこまで扱うかは **未確認** |
 | 受注の状態は `Initial → Placed → Shipped` | `Order.scala` | **所有権（`self` を消費する遷移）で、型の上では二重出荷を書けなくできる**。ただしイベントから状態を再構成する（`replay`）と型の保証は消える。これが第 3 章の見せ場 |
+
+## ステップ 0 の結果（実測。固定版 Verus 0.2026.12.23.ee52eac、2026-12-24）
+
+| 調べたこと | 結果 |
+| :-- | :-- |
+| `enum`・`match`・`Vec`・`Result`・`Option` を持つ `decide` の事後条件（返したイベントは適用できる） | **証明できた**（5 verified） |
+| private なフィールドと `#[verifier::type_invariant]` で、`Quantity` の「1 以上 100 万以下」を言う | **できた**。`new` の事後条件（`Some` ⇔ 範囲内）と、取り出す側で不変条件を使う `use_type_invariant` も通った |
+| **INV-09（履歴が適用可能なら、出荷は多くて 1 回）を、`Seq` の再帰とリストの帰納で証明** | **できた**。履歴の長さの上限なし（Scala 版の Stainless の補題と同じ強さ）。Kani（長さ N 以下）より強い |
+| `verus!` を書いた同じソースを、通常の `cargo`（安定版 rustc 1.97）で実行できるか | **できた**。`vstd`・`verus_builtin`・`verus_builtin_macros`（crates.io）を依存に足すと、`cargo run`・`cargo test` が通る（12 秒） |
+| 同じソースを、`cargo kani` と `verus` に渡せるか | **どちらも通った**（Kani 成功、Verus 1 verified） |
+| 「数量 × 個数」の桁あふれ（上限 100 万 × 100 万 = 10¹² は `u64` に収まる） | Verus は **そのままでは証明できない**（非線形の算術。`possible arithmetic underflow/overflow`）。`vstd::arithmetic::mul::lemma_mul_upper_bound` を呼ぶと通った。**第 2 章の題材になる**（Kani は自動で通す。違いを見せる） |
+| ループで `Vec` の各要素を `数量 × n` する `scale` | 前提（各要素 ≤ 1000、n ≤ 1000）を書いても、ループの中の積が証明できなかった（**未解決**。ステップ 1 で、補題か `Seq` の再帰への書き換えを試す） |
+
+## 見せ場と判断の更新
+
+- **判断 3（Verus で型の不変条件を扱えるか）**: 扱える。`Quantity` は Verus の `type_invariant` で言う。「private なフィールド + 唯一の入口」という型の規律と、Verus の不変条件を**並べて**第 2 章で説明する
+- **判断 4（第 3 章の見せ場）**: Verus が履歴の長さに上限なしで INV-09 を証明できたので、章の筋は「型（typestate）で防げる → `replay` では型が使えない → Verus が `Seq` の帰納で証明する → Kani は N 以下しか言えない（比較）」にする
+- **P-4（Verus のコードを別に置く）は撤回**。ドメインのコードを `verus!` の中に書き、**同じソースを** `cargo test`・`cargo kani`・`verus` に渡す。R-A の `verus/ship_date.rs` は、`domain` に統合する（構造変更。動作は変えない）。リスク R-B2（コードのずれ）は、同じソースなので消える
+- **R-B1（Verus が扱えない）**: `enum`・`Vec`・型の不変条件は扱えた。残る不安は、ループ内の非線形の算術（上の最後の行）
+- ドメインのコードが `vstd` などに依存する。`apps/bouquet-rust` の依存に、crates.io の 3 つが増える（**外部ライブラリの導入になるので、承認ゲート**。R-B 計画の承認に含まれると読むが、念のため終了報告で再確認する）
 
 ## 範囲（Unit）
 
