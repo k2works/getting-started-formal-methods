@@ -1,0 +1,6 @@
+OK   Bouquet_NoStateCheck     期待=fail=ShippedDateFixed 実際=fail  651 状態
+OK   Bouquet_NoStockCheck     期待=fail=ReservedEnough 実際=fail  81 状態
+OK   Bouquet_L_NoFair         期待=fail=OrderEventuallyShipped,PurchaseEventuallyArrives 実際=fail  21228 状態
+OK   Bouquet_L_Unlimited      期待=fail=OrderEventuallyShipped,PurchaseEventuallyArrives 実際=fail  4793 状態
+OK   Bouquet_L_NoTickGuard    期待=fail=OrderEventuallyShipped 実際=fail  234519 状態
+OK   Bouquet_L                期待=pass 実際=pass  771651 状態

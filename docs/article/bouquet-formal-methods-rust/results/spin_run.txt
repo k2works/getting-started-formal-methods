@@ -1,0 +1,8 @@
+OK   排他なし                 期待=fail:total[1] 実際=fail  74 states, stored
+OK   原子的                    期待=pass 実際=pass  25 states, stored
+OK   ロック順序そろえる  期待=pass 実際=pass  157 states, stored
+OK   ロック逆順              期待=fail:invalid end state 実際=fail  95 states, stored
+OK   出荷つき排他なし     期待=fail:stA==0 実際=fail  85 states, stored
+OK   出荷つき原子的        期待=pass 実際=pass  39 states, stored
+OK   出荷つきロック順序そろえる 期待=pass 実際=pass  407 states, stored
+OK   出荷つきロック逆順  期待=fail:invalid end state 実際=fail  84 states, stored

@@ -1,0 +1,5 @@
+Error: Invariant ReservedEnough is violated.
+State 1: <Initial predicate>
+State 2: <PlaceOrder("o1")>
+State 3: <ChangeDate("o1")>
+65 states generated, 59 distinct states found, 55 states left on queue.

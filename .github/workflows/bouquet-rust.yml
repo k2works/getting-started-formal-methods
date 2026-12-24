@@ -6,12 +6,14 @@ on:
       - main
     paths:
       - 'apps/bouquet-rust/**'
+      - 'apps/bouquet/verification/**'
       - 'docs/article/bouquet-formal-methods-rust/**'
       - 'ops/scripts/article/**'
       - '.github/workflows/bouquet-rust.yml'
   pull_request:
     paths:
       - 'apps/bouquet-rust/**'
+      - 'apps/bouquet/verification/**'
       - 'docs/article/bouquet-formal-methods-rust/**'
       - 'ops/scripts/article/**'
       - '.github/workflows/bouquet-rust.yml'
@@ -84,6 +86,34 @@ jobs:
           VERUS="$HOME/verus/source/target-verus/release/verus"
           # Verus の要約は 2 つ（1 つ目: 第 1 章の例、2 つ目: domain クレート）。順序は series.js の parseCargoLog と合わせる
           { cargo test 2>&1; cargo kani 2>&1; "$VERUS" verus/ship_date.rs 2>&1; "$VERUS" --crate-type=lib domain/src/lib.rs 2>&1; } | tee /tmp/rust-run.log
+
+      # 第 8 章：loom の行き詰まりの報告は、プロセスを異常終了させる。`#[ignore]` のテストを単独で動かし、deadlock の行を確かめる
+      - name: Check the loom deadlock report
+        working-directory: apps/bouquet-rust
+        run: |
+          if cargo test -p bouquet-concurrency -- --ignored reverse > /tmp/loom-reverse.log 2>&1; then
+            echo "行き詰まりが報告されませんでした"; exit 1
+          fi
+          grep -q "deadlock; threads" /tmp/loom-reverse.log
+
+      # 第 8 章：SPIN は apt にも PyPI にもない。ソースを取得して作る（Scala 版の run-spin.sh を再利用する）
+      - name: Build SPIN and run the SPIN models
+        run: |
+          curl -sL -o /tmp/spin.zip https://codeload.github.com/nimble-code/Spin/zip/refs/heads/master
+          unzip -q /tmp/spin.zip -d /tmp/spin
+          make -C /tmp/spin/Spin-master/Src
+          PATH="/tmp/spin/Spin-master/Src:$PATH" apps/bouquet/verification/run-spin.sh
+
+      # 第 7 章：モデルが出す反例の列は、decide・evolve のテスト（trace.rs）に写してある。反例が今も同じ列かを確かめる
+      - name: Use Java 21 (TLC)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Check the TLC counterexamples used by the trace tests
+        run: |
+          apps/bouquet/verification/run-tla.sh Bouquet_NoStateCheck Bouquet_NoStockCheck
 
       - name: Verify the log against the record
         run: npx gulp article:verify-log --series=rust --cargo-log=/tmp/rust-run.log

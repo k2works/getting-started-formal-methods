@@ -162,6 +162,8 @@ nav:
           - 第 4 章 在庫とロット: article/bouquet-formal-methods-rust/chapter-04.md
           - 第 5 章 発注と購入単位: article/bouquet-formal-methods-rust/chapter-05.md
           - 第 6 章 Kani で「全部試す」: article/bouquet-formal-methods-rust/chapter-06.md
+          - 第 7 章 「いつかは起きる」を調べる: article/bouquet-formal-methods-rust/chapter-07.md
+          - 第 8 章 SPIN と loom で競合を調べる: article/bouquet-formal-methods-rust/chapter-08.md
           - Bolt R0 終了報告: article/bouquet-formal-methods-rust/bolt_r0_report.md
           - Bolt R-A 計画: article/bouquet-formal-methods-rust/bolt_ra_plan.md
           - Bolt R-A 終了報告: article/bouquet-formal-methods-rust/bolt_ra_report.md
