@@ -145,6 +145,7 @@ nav:
           - Bolt K-A 終了報告: article/bouquet-formal-methods-kotlin/bolt_ka_report.md
           - Bolt K-B 計画: article/bouquet-formal-methods-kotlin/bolt_kb_plan.md
           - Bolt K-B 終了報告: article/bouquet-formal-methods-kotlin/bolt_kb_report.md
+          - Bolt K-C 計画: article/bouquet-formal-methods-kotlin/bolt_kc_plan.md
       - 花束問題で学ぶ形式手法（Rust 版）:
           - 概要: article/bouquet-formal-methods-rust/index.md
           - 序 花束問題と保証の地図: article/bouquet-formal-methods-rust/chapter-00.md
