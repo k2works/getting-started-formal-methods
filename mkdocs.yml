@@ -66,6 +66,8 @@ exclude_docs: |
   wiki
   article/bouquet-formal-methods/_templates
   article/bouquet-formal-methods/results
+  article/bouquet-formal-methods-rust/_templates
+  article/bouquet-formal-methods-rust/results
 
 nav:
   - Home: index.md
@@ -128,6 +130,12 @@ nav:
           - Bolt D 終了報告: article/bouquet-formal-methods/bolt_d_report.md
           - Bolt E 計画: article/bouquet-formal-methods/bolt_e_plan.md
           - Bolt E 終了報告: article/bouquet-formal-methods/bolt_e_report.md
+      - 花束問題で学ぶ形式手法（Rust 版）:
+          - 概要: article/bouquet-formal-methods-rust/index.md
+          - 序 花束問題と保証の地図: article/bouquet-formal-methods-rust/chapter-00.md
+          - 第 1 章 環境と最初の証明: article/bouquet-formal-methods-rust/chapter-01.md
+          - Bolt R0 終了報告: article/bouquet-formal-methods-rust/bolt_r0_report.md
+          - Bolt R-A 計画: article/bouquet-formal-methods-rust/bolt_ra_plan.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
