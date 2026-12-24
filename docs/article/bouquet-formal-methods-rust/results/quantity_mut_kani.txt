@@ -1,0 +1,4 @@
+Check 2: product::values::proofs::quantity_new_succeeds_exactly_inside_the_range.panic.1
+	 - Status: FAILURE
+	 - Description: "assertion failed: ok == (1 <= n && n <= MAX_QUANTITY as i64)"
+Complete - 2 successfully verified harnesses, 1 failures, 3 total.

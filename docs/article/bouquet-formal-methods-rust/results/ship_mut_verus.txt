@@ -1,0 +1,6 @@
+   --> src/order/decider.rs:145:1
+error: postcondition not satisfied
+   --> src/order/decider.rs:147:9
+error: postcondition not satisfied
+   --> src/order/decider.rs:149:9
+verification results:: 90 verified, 1 errors

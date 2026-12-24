@@ -82,6 +82,7 @@ const CARGO_LOG = [
   'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s',
   'Complete - 1 successfully verified harnesses, 0 failures, 1 total.',
   'verification results:: 2 verified, 0 errors',
+  'verification results:: 62 verified, 0 errors',
 ].join('\n');
 
 test('SERIES: Rust 版は .rs を見て、--cargo-log= でログを受け取る', () => {
@@ -97,19 +98,25 @@ test('parseCargoLog: cargo test の件数（全ターゲットの合計）、Kan
     tests: { succeeded: 3, failed: 0 },
     kani: { verified: 1, failed: 0, total: 1 },
     verus: { verified: 2, errors: 0 },
+    verusCrate: { verified: 62, errors: 0 },
   });
+});
+
+test('parseCargoLog: Verus の要約は 2 つ要る（1 つ目は第 1 章の例、2 つ目は domain クレート）', () => {
+  const one = CARGO_LOG.replace(/\nverification results:: 62.*/, '');
+  assert.throws(() => parseCargoLog(one), /Verus.*2/);
 });
 
 test('parseCargoLog: 3 つのどれかの要約がなければ、名前を添えてエラーにする', () => {
   assert.throws(() => parseCargoLog(CARGO_LOG.replace(/.*test result.*\n?/g, '')), /cargo test/);
   assert.throws(() => parseCargoLog(CARGO_LOG.replace(/Complete.*\n/, '')), /Kani/);
-  assert.throws(() => parseCargoLog(CARGO_LOG.replace(/verification results.*/, '')), /Verus/);
+  assert.throws(() => parseCargoLog(CARGO_LOG.replace(/verification results.*\n?/g, '')), /Verus/);
 });
 
 test('verifyCargoLog: 記録と同じなら問題なし、違えば件数を添えて報告する', () => {
   const record = parseCargoLog(CARGO_LOG);
   assert.deepEqual(verifyCargoLog(record, CARGO_LOG), []);
-  const problems = verifyCargoLog(record, CARGO_LOG.replace('2 verified', '3 verified'));
+  const problems = verifyCargoLog(record, CARGO_LOG.replace(':: 2 verified', ':: 3 verified'));
   assert.equal(problems.length, 1);
   assert.match(problems[0], /Verus.*2.*3/s);
 });
@@ -117,6 +124,11 @@ test('verifyCargoLog: 記録と同じなら問題なし、違えば件数を添�
 test('checkCargoRecord: 失敗したテスト・Kani の失敗・Verus のエラーがあれば報告する', () => {
   const ok = parseCargoLog(CARGO_LOG);
   assert.deepEqual(checkCargoRecord(ok), []);
-  const bad = { tests: { succeeded: 1, failed: 2 }, kani: { verified: 0, failed: 1, total: 1 }, verus: { verified: 0, errors: 1 } };
-  assert.equal(checkCargoRecord(bad).length, 3);
+  const bad = {
+    tests: { succeeded: 1, failed: 2 },
+    kani: { verified: 0, failed: 1, total: 1 },
+    verus: { verified: 0, errors: 1 },
+    verusCrate: { verified: 0, errors: 1 },
+  };
+  assert.equal(checkCargoRecord(bad).length, 4);
 });

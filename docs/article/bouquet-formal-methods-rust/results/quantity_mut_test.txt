@@ -1,0 +1,5 @@
+test product::composition::tests::the_largest_order_does_not_overflow ... FAILED
+test product::values::tests::quantity_accepts_one_and_the_upper_bound ... FAILED
+thread 'product::composition::tests::the_largest_order_does_not_overflow' (4632) panicked at domain/src/product/composition.rs:140:81:
+thread 'product::values::tests::quantity_accepts_one_and_the_upper_bound' (4638) panicked at domain/src/product/values.rs:198:55:
+test result: FAILED. 14 passed; 2 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.01s
