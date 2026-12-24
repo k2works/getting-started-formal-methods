@@ -177,3 +177,21 @@ export function checkSavedTests(text) {
   const total = Number(m[1]) + Number(m[2]);
   return total === lines ? [] : [`Tests の件数（成功 ${m[1]} + 失敗 ${m[2]}）と、テスト名の行の数（${lines}）が違います`];
 }
+
+/**
+ * 検証報告書（章）に、要求 ID がそろっているかを検査する。
+ * required の ID が報告書にあること、ほかの章に出てくる INV-nn・L-nn が報告書にあることを確かめる。
+ */
+export function checkIdCoverage(reportText, otherTexts, required) {
+  const problems = [];
+  const idPattern = /\b(?:INV-\d{2}|L-\d{2})\b/g;
+  const inReport = new Set(reportText.match(idPattern) ?? []);
+  for (const id of required) {
+    if (!inReport.has(id)) problems.push(`報告書に要求 ID ${id} がありません`);
+  }
+  const seen = new Set(otherTexts.flatMap((t) => t.match(idPattern) ?? []));
+  for (const id of [...seen].sort()) {
+    if (!inReport.has(id)) problems.push(`章に出てくる要求 ID ${id} が、報告書にありません`);
+  }
+  return problems;
+}

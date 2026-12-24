@@ -47,8 +47,10 @@ export function parseGradleLog(log) {
   const [total, verified, refuted, unknown] = p.slice(1).map(Number);
   const result = { tests: { succeeded: Number(t[1]), failed: Number(t[2]) }, proofs: { total, verified, refuted, unknown } };
   // concurrency モジュール（Lincheck）のテスト件数。ログにあるときだけ読む
-  const c = log.match(/\[concurrency\]\s*Tests: succeeded (\d+), failed (\d+)/);
-  if (c) result.concurrency = { succeeded: Number(c[1]), failed: Number(c[2]) };
+  for (const module of ['concurrency', 'application']) {
+    const c = log.match(new RegExp(`\\[${module}\\]\\s*Tests: succeeded (\\d+), failed (\\d+)`));
+    if (c) result[module] = { succeeded: Number(c[1]), failed: Number(c[2]) };
+  }
   return result;
 }
 
@@ -58,6 +60,9 @@ export function verifyGradleLog(record, log) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   if (!same(record.tests, actual.tests)) {
     problems.push(`テストの件数が記録と違います。記録: ${JSON.stringify(record.tests)}、実測: ${JSON.stringify(actual.tests)}`);
+  }
+  if (!same(record.application, actual.application)) {
+    problems.push(`application のテストの件数が記録と違います。記録: ${JSON.stringify(record.application)}、実測: ${JSON.stringify(actual.application)}`);
   }
   if (!same(record.concurrency, actual.concurrency)) {
     problems.push(`並行のテストの件数が記録と違います。記録: ${JSON.stringify(record.concurrency)}、実測: ${JSON.stringify(actual.concurrency)}`);
@@ -71,6 +76,7 @@ export function verifyGradleLog(record, log) {
 export function checkGradleRecord(record) {
   const problems = [];
   if (record.tests.failed !== 0) problems.push(`失敗したテストが ${record.tests.failed} 件あります`);
+  if (record.application && record.application.failed !== 0) problems.push(`失敗した application のテストが ${record.application.failed} 件あります`);
   if (record.concurrency && record.concurrency.failed !== 0) problems.push(`失敗した並行のテストが ${record.concurrency.failed} 件あります`);
   if (record.proofs.refuted !== 0) problems.push(`反駁された証明が ${record.proofs.refuted} 件あります`);
   if (record.proofs.unknown !== 0) problems.push(`結果が unknown の証明が ${record.proofs.unknown} 件あります`);
@@ -152,7 +158,11 @@ export const SERIES = {
     recordFile: path.join('docs', 'article', 'bouquet-formal-methods-kotlin', 'results', 'bouquet-kotlin.json'),
     sourceDirs: [{ dir: path.join('apps', 'bouquet-kotlin'), exts: ['.kt', '.kts'] }],
     reportFile: null,
-    linkChecked: [...chapters(9), 'index.md'],
+    linkChecked: [...chapters(11), 'appendix-a.md', 'appendix-b.md', 'index.md'],
+    requiredIds: {
+      reportChapter: 'chapter-10.md',
+      ids: [...Array.from({ length: 15 }, (_, i) => `INV-${String(i + 1).padStart(2, '0')}`), 'L-01', 'L-02'],
+    },
     logOption: '--gradle-log=',
     parseLog: parseGradleLog,
     verifyLog: verifyGradleLog,

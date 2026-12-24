@@ -143,6 +143,10 @@ nav:
           - 第 6 章 TLA+ の反例を Kotlin の約束に写す: article/bouquet-formal-methods-kotlin/chapter-06.md
           - 第 7 章 「いつかは起きる」は言えない: article/bouquet-formal-methods-kotlin/chapter-07.md
           - 第 8 章 Lincheck で競合を見つける: article/bouquet-formal-methods-kotlin/chapter-08.md
+          - 第 9 章 Event Sourcing と楽観的排他: article/bouquet-formal-methods-kotlin/chapter-09.md
+          - 第 10 章 検証報告書を書く: article/bouquet-formal-methods-kotlin/chapter-10.md
+          - 付録 A 環境構築の落とし穴: article/bouquet-formal-methods-kotlin/appendix-a.md
+          - 付録 B AI-DLC の記録: article/bouquet-formal-methods-kotlin/appendix-b.md
           - 計画（outline）: article/bouquet-formal-methods-kotlin/outline.md
           - Bolt K0 計画: article/bouquet-formal-methods-kotlin/bolt_k0_plan.md
           - Bolt K0 結果: article/bouquet-formal-methods-kotlin/bolt_k0_report.md

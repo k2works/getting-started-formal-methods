@@ -20,7 +20,7 @@ import io.kotest.property.arbitrary.map
 import io.kotest.property.checkAll
 
 /**
- * 在庫の性質テスト。bmc4j が証明するのは、ロット 3 つまでの 1 手（引当・解放・消費）の性質。
+ * 在庫の性質テスト。bmc4j が証明するのは、ロット 1 つの 1 手（引当・解放・消費）の性質。
  * ここでは、ロット数・コマンド数の多い列でも成り立つことと、証明していない並び（FEFO）を確かめる。
  * 生成範囲：LotId 1〜5、利用可能 0〜20、品質維持期限 0〜50、入荷日 0〜期限、コマンド 0〜12 手、出荷日 0〜60、数量 1〜30。
  */
@@ -102,14 +102,18 @@ class InventoryPropertySpec : FunSpec({
         }
     }
 
-    test("A-16: 足りないときは何も引かない（拒否したコマンドは状態を変えない）") {
+    test("A-16: 足りないときだけ拒否し、拒否は不足の数量を返す。拒否したコマンドは状態を変えない") {
         checkAll(commands, Arb.int(0..60), Arb.int(1..30)) { cs, day, q ->
-            val (s, events) = runCommands(cs)
+            val (s, _) = runCommands(cs)
             val c = allocate(9, day.toLong(), q.toLong())
-            if (InventoryDecider.decide(s, c).isLeft()) {
+            val usable = Allocation.usableAvailable(s.lots, Day(day.toLong()))
+            val decided = InventoryDecider.decide(s, c)
+            if (usable < q) {
+                decided.leftOrNull() shouldBe InventoryError.InsufficientStock(c.orderId, c.shipDate, q - usable)
                 runCommands(listOf(c), s) shouldBe (s to emptyList())
+            } else {
+                decided.isRight() shouldBe true
             }
-            events.size shouldBe events.size
         }
     }
 

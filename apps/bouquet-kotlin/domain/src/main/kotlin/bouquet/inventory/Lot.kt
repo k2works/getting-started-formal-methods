@@ -23,7 +23,8 @@ data class Lot(
     val expiresOn: Day,
 ) {
     init {
-        require(available >= 0 && reserved >= 0 && available + reserved <= Quantity.MAX && arrivedOn.value <= expiresOn.value) {
+        // 足さずに比べる（`available + reserved` は、極端な値で桁あふれして、上限をすり抜ける）
+        require(available in 0..Quantity.MAX && reserved in 0..(Quantity.MAX - available) && arrivedOn.value <= expiresOn.value) {
             "ロットの数量は負にならず、総量は上限以下で、入荷日は品質維持期限以前でなければなりません"
         }
     }

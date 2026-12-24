@@ -1,0 +1,10 @@
+CommandHandlerSpec > 在庫があれば、受注を受け付け、受注と在庫のストリームに、1 回で追記する FAILED
+CommandHandlerSpec > 在庫が足りなければ、拒否し、何も追記しない FAILED
+CommandHandlerSpec > 構成のない商品は、拒否する FAILED
+CommandHandlerSpec > INV-14: 同じ commandId の再送は、二重に処理しない FAILED
+CommandHandlerSpec > 届け日変更：足りるなら、旧引当を解放して引き当て直し、届け日が変わる FAILED
+CommandHandlerSpec > 届け日変更：変更後の出荷日に足りなければ、拒否し、何も追記しない（TLA+ C-02） FAILED
+CommandHandlerSpec > A-35: 届け日の変更は 3 回まで。4 回目は、上限で拒否する（C-05 の対策） FAILED
+CommandHandlerSpec > 受付されていない受注の変更は、Decider の拒否（NotPlaced）をそのまま返す FAILED
+[application] Tests: succeeded 3, failed 8
+（CommandHandler の 3 つのコマンドを TODO() にした状態。EventStoreSpec の 3 件は、ストアだけで通る）

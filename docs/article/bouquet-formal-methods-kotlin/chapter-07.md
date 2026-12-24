@@ -44,7 +44,7 @@ test("C-05 の入口: Decider は、届け日変更の回数を数えない。�
 }
 ```
 
-これは、**C-05 が実装でも起きうる入口**です。Scala 版は、上限を application の `CommandHandler`（殻）に置きました（A-35：上限 3 回）。Kotlin 版は、まだ application を作っていないので、**上限は第 9 章で扱います**。
+これは、**C-05 が実装でも起きうる入口**です。Scala 版は、上限を application の `CommandHandler`（殻）に置きました（A-35：上限 3 回）。Kotlin 版も、上限を `application` の `CommandHandler` に置きます（**第 9 章で作ります**）。
 
 ## プログラミング
 
