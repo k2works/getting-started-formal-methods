@@ -22,7 +22,7 @@ Souther には、証明がありません。この章は、**証明が書けな�
 
 ```bash
 cd getting-started-formal-methods
-souther examples $(find apps/bouquet-souther -name '*.sou' | sort) --strict
+souther examples apps/bouquet-souther/src/main/souther/bouquet/{ship,product,order,stock,purchase}.sou --strict
 ```
 
 期待する結果の最後の 2 行は、次のとおりです（第 5 章の発注を含めた全体です）。
@@ -47,7 +47,7 @@ souther examples $(find apps/bouquet-souther -name '*.sou' | sort) --strict
 
 Stainless は「全部の入力で成り立つ」と**証明**しました。Souther は、書いた例を毎回実行し、**ルールから導いた分割と境界のうち、どの例も踏んでいないものを列挙**します。これは別の種類の保証です。どちらが強い、という話ではありません。Souther の側には、証明が言えることを言わない代わりに、次の 2 つがあります。
 
-- 証明が**終わらない**ことはありません。この連載の全モデル（21 個の behavior）の測定は、筆者の環境で 8 秒ほどでした
+- 証明が**終わらない**ことはありません。この章までの全モデル（発注を含む 21 個の behavior）の測定は、筆者の環境で 8 秒ほどでした
 - 代わりに、**コンパイラがモデルを読めない**ことがあります。そのとき報告は、`adequacy: undetermined`（決められない）と言います
 
 この章の見どころは、2 つ目です。

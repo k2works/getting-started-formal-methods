@@ -21,7 +21,7 @@ Souther では、同じ変異に対して、**境界の行がないこと自体�
 
 ```bash
 cd getting-started-formal-methods
-souther examples $(find apps/bouquet-souther -name '*.sou' | sort) --strict
+souther examples apps/bouquet-souther/src/main/souther/bouquet/{ship,product,order,stock,purchase}.sou --strict
 ```
 
 期待する結果の、発注の部分と最後の 2 行は、次のとおりです。
@@ -156,8 +156,10 @@ adequacy: not satisfied
 
 ### 3. `--generate` で、足りない行を出す
 
+（この節の出力は、境界の行を書く**前**の `purchase.sou`（例が 3 行だけの形）で取りました。完成形のリポジトリで実行すると、`purchase` の足りない行は、もう出ません。）
+
 ```bash
-souther examples $(find apps/bouquet-souther -name '*.sou' | sort) --generate
+souther examples apps/bouquet-souther/src/main/souther/bouquet/{ship,product,order,stock,purchase}.sou --generate
 ```
 
 ```text

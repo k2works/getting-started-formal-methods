@@ -32,7 +32,7 @@ Shipped --> Shipped : shipOrder は AlreadyShipped
 
 ```bash
 cd getting-started-formal-methods
-souther examples $(find apps/bouquet-souther -name '*.sou' | sort) --strict
+souther examples apps/bouquet-souther/src/main/souther/bouquet/{ship,product,order}.sou --strict
 ```
 
 期待する結果の最後の 2 行は、次のとおりです。
