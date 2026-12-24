@@ -35,9 +35,12 @@ benchmark {
     targets { register("main") }
     configurations {
         named("main") {
-            // 試行の回数・時間は、計測計画（C-A）で決める。ここは動作確認用の短い既定値
-            warmups = 3
-            iterations = 5
+            // 計測計画（comparison_scoring_formula.md）：fork 3、ウォームアップ 5 回 × 1 秒、計測 10 回 × 1 秒
+            // `-Ponly=W2Benchmark` のように、測るベンチを絞れる
+            (findProperty("only") as String?)?.let { include(it) }
+            advanced("jvmForks", 3)
+            warmups = 5
+            iterations = 10
             iterationTime = 1
             iterationTimeUnit = "s"
             mode = "avgt"

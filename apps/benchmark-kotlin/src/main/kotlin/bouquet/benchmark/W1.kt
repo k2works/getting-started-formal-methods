@@ -19,7 +19,7 @@ object W1 {
     class Output(val lots: List<Lot>, val picks: List<Pick>)
 
     /** 共通入力の置き場（apps/benchmark-data）。Gradle のテスト・ベンチは、各モジュールのディレクトリで動く */
-    private fun dataDir(): File {
+    fun dataDir(): File {
         var dir: File? = File("").absoluteFile
         while (dir != null) {
             val candidate = File(dir, "benchmark-data")

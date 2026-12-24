@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord, parseSoutherReport, verifySoutherReport, checkSoutherRecord, parseCompareLog, verifyCompareLog, checkCompareRecord, W1_SIZES } from './series.js';
+import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord, parseSoutherReport, verifySoutherReport, checkSoutherRecord, parseCompareLog, verifyCompareLog, checkCompareRecord, W1_SIZES, W2_SIZES, W4_SIZES } from './series.js';
 
 test('resolveSeries: 指定がなければ Scala 版（bouquet）', () => {
   assert.equal(resolveSeries([], {}).name, 'bouquet');
@@ -228,6 +228,9 @@ const COMPARE_LOG = [
   ...W1_SIZES.scala.map((n) => `[W1 hash match] scala n=${n}`),
   ...W1_SIZES.kotlin.map((n) => `[W1 hash match] kotlin n=${n}`),
   ...W1_SIZES.rust.map((n) => `[W1 hash match] rust n=${n}`),
+  ...W1_SIZES['scala-noensuring'].map((n) => `[W1 hash match] scala-noensuring n=${n}`),
+  ...['scala', 'kotlin', 'rust'].flatMap((l) => W2_SIZES[l].map((n) => `[W2 hash match] ${l} n=${n}`)),
+  ...['scala', 'kotlin', 'rust'].flatMap((l) => W4_SIZES[l].map((n) => `[W4 hash match] ${l} n=${n}`)),
 ].join('\n');
 
 test('compare: ログから、言語ごとに出力ハッシュが一致した規模を読む', () => {
@@ -235,6 +238,10 @@ test('compare: ログから、言語ごとに出力ハッシュが一致した�
   assert.deepEqual(r.w1.scala, [10, 1000, 10000]);
   assert.deepEqual(r.w1.kotlin, [10, 1000, 10000, 100000]);
   assert.deepEqual(r.w1.rust, [10, 1000, 10000, 100000]);
+  assert.deepEqual(r.w1['scala-noensuring'], [10, 1000, 10000, 100000]);
+  assert.deepEqual(r.w2.rust, [1000, 30000, 300000]);
+  assert.deepEqual(r.w4.scala, ['100_10000']);
+  assert.deepEqual(r.w4.kotlin, ['100_10000', '1000_10000']);
 });
 
 test('compare: 三言語の行がそろっていなければ、読む時点で失敗する', () => {
@@ -244,7 +251,7 @@ test('compare: 三言語の行がそろっていなければ、読む時点で�
 test('compare: 規模が足りないと、記録の検査で指摘する（一致の確認が抜けた）', () => {
   const r = parseCompareLog(COMPARE_LOG);
   assert.deepEqual(checkCompareRecord(r), []);
-  const lacking = { w1: { ...r.w1, rust: [10, 1000] } };
+  const lacking = { ...r, w1: { ...r.w1, rust: [10, 1000] } };
   assert.match(checkCompareRecord(lacking).join('\n'), /rust.*10000.*100000/s);
 });
 

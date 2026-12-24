@@ -22,3 +22,40 @@ class W1Benchmark {
     @Benchmark
     fun allocate(): W1.Output = W1.run(input)
 }
+
+@State(Scope.Benchmark)
+class W2Benchmark {
+    /** 注文の件数（コマンドは 3 倍） */
+    @Param("1000", "30000", "300000")
+    var n: Int = 0
+
+    private lateinit var rows: List<W2.Row>
+
+    @Setup
+    fun setUp() {
+        rows = W2.load(n)
+    }
+
+    /** ドメインの `OrderDecider.decide`・`evolve` を、3n 個のコマンドぶん呼ぶ */
+    @Benchmark
+    fun orders(): List<W2.Result> = W2.run(rows)
+}
+
+@State(Scope.Benchmark)
+class W4Benchmark {
+    /** ロットの件数_イベントの件数 */
+    @Param("100_10000", "1000_10000")
+    var size: String = ""
+
+    private lateinit var input: W4.Input
+
+    @Setup
+    fun setUp() {
+        val (l, m) = size.split("_").map { it.toInt() }
+        input = W4.load(l, m)
+    }
+
+    /** ドメインの `InventoryDecider.replay` で、StockAllocated を再生する */
+    @Benchmark
+    fun replay(): bouquet.inventory.Stock = W4.run(input)
+}

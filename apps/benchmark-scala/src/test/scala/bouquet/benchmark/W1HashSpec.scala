@@ -35,9 +35,39 @@ class W1HashSpec extends AnyFunSuite:
       println(s"[W1 hash match] scala n=$n")
   }
 
+  test("参考値：require・ensuring を外した実装も、期待ハッシュと一致する（スタック 1 GB）") {
+    val expected = W1.expectedOutputHashes()
+    for n <- Seq(10, 1000, 10000, 100000) do
+      val t0   = System.nanoTime()
+      val hash = withStack(1L << 30)(W1.outputHash(W1.runNoEnsuring(W1.load(n))))
+      log(s"[W1 hash noensuring] n=$n ${(System.nanoTime() - t0) / 1000000} ms")
+      assert(hash == expected(n), s"n = $n")
+      println(s"[W1 hash match] scala-noensuring n=$n")
+  }
+
   test("標準のスタックでの限界（記録用。結果は標準出力に出す）") {
     for n <- Seq(10, 1000, 10000) do
       val input = W1.load(n)
       val ok    = try { W1.run(input); true } catch case _: StackOverflowError => false
       log(s"[W1 default-stack] n=$n ${if ok then "ok" else "StackOverflowError"}")
+  }
+
+class W2HashSpec extends AnyFunSuite:
+  test("W2 の出力ハッシュは、期待ハッシュと一致する") {
+    val expected = W2.expectedHashes()
+    for n <- Seq(1000, 30000, 300000) do
+      assert(W2.hash(W2.run(W2.load(n))) == expected(n), s"n = $n")
+      println(s"[W2 hash match] scala n=$n")
+  }
+
+class W4HashSpec extends AnyFunSuite:
+  test("W4 の出力ハッシュは、期待ハッシュと一致する（スタック 1 GB。replay はイベント列の再帰）") {
+    val expected = W4.expectedHashes()
+    // 1000 ロット × 10000 イベントは 7 分以上かかり打ち切ったので、Scala は 100 ロットだけ（W4_SIZES、記事の第 5 章）
+    for (l, m) <- Seq((100, 10000)) do
+      var result = ""
+      val t      = Thread(null, () => result = W4.hash(W4.run(W4.load(l, m))), "w4", 1L << 30)
+      t.start(); t.join()
+      assert(result == expected(s"${l}_$m"), s"l = $l, m = $m")
+      println(s"[W4 hash match] scala n=${l}_$m")
   }

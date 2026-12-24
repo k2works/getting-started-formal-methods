@@ -189,35 +189,65 @@ export const W1_SIZES = {
   scala: [10, 1000, 10000],
   kotlin: [10, 1000, 10000, 100000],
   rust: [10, 1000, 10000, 100000],
+  // ベンチ側に置く、`ensuring`・`require` を外した同じアルゴリズムの実装（参考値。採点には使わない）
+  'scala-noensuring': [10, 1000, 10000, 100000],
+};
+
+/** W2（受注）の出力ハッシュが一致するはずの注文の件数。三言語とも同じ。 */
+export const W2_SIZES = {
+  scala: [1000, 30000, 300000],
+  kotlin: [1000, 30000, 300000],
+  rust: [1000, 30000, 300000],
 };
 
 /**
- * 三言語のテスト出力をつないだログから、`[W1 hash match] <言語> n=<規模>` の行を読む。
+ * W4（在庫のイベント再生）の「ロット数_イベント数」。Scala は 1000 ロットの再生が 7 分以上かかり
+ * 打ち切ったので、100 ロットだけ（記事に書く）。
+ */
+export const W4_SIZES = {
+  scala: ['100_10000'],
+  kotlin: ['100_10000', '1000_10000'],
+  rust: ['100_10000', '1000_10000'],
+};
+
+const WORKLOADS = { w1: W1_SIZES, w2: W2_SIZES, w4: W4_SIZES };
+
+/**
+ * 三言語のテスト出力をつないだログから、`[W1 hash match] <言語> n=<規模>`（W2・W4 も同じ形）の行を読む。
  * 各言語のテストは、期待ハッシュと一致したあとにこの行を出す。
  */
 export function parseCompareLog(log) {
-  const w1 = {};
-  for (const lang of Object.keys(W1_SIZES)) {
-    const sizes = [...log.matchAll(new RegExp(`\\[W1 hash match\\] ${lang} n=(\\d+)`, 'g'))].map((m) => Number(m[1]));
-    if (sizes.length === 0) throw new Error(`ログに ${lang} の W1 の一致の行（[W1 hash match] ${lang} n=…）がありません`);
-    w1[lang] = [...new Set(sizes)].sort((a, b) => a - b);
+  const record = {};
+  for (const [wl, table] of Object.entries(WORKLOADS)) {
+    record[wl] = {};
+    for (const lang of Object.keys(table)) {
+      const sizes = [...log.matchAll(new RegExp(`\\[${wl.toUpperCase()} hash match\\] ${lang} n=(\\w+)`, 'g'))].map((m) =>
+        /^\d+$/.test(m[1]) ? Number(m[1]) : m[1],
+      );
+      if (sizes.length === 0) throw new Error(`ログに ${lang} の ${wl.toUpperCase()} の一致の行（[${wl.toUpperCase()} hash match] ${lang} n=…）がありません`);
+      record[wl][lang] = [...new Set(sizes)].sort((a, b) => (typeof a === 'number' ? a - b : a.localeCompare(b, 'en', { numeric: true })));
+    }
   }
-  return { w1 };
+  return record;
 }
 
 export function verifyCompareLog(record, log) {
   const actual = parseCompareLog(log);
-  return Object.keys(W1_SIZES)
-    .filter((lang) => JSON.stringify(record.w1[lang]) !== JSON.stringify(actual.w1[lang]))
-    .map((lang) => `${lang} の W1 の一致が記録と違います。記録: ${JSON.stringify(record.w1[lang])}、実測: ${JSON.stringify(actual.w1[lang])}`);
+  return Object.entries(WORKLOADS).flatMap(([wl, table]) =>
+    Object.keys(table)
+      .filter((lang) => JSON.stringify(record[wl]?.[lang]) !== JSON.stringify(actual[wl][lang]))
+      .map((lang) => `${lang} の ${wl.toUpperCase()} の一致が記録と違います。記録: ${JSON.stringify(record[wl]?.[lang])}、実測: ${JSON.stringify(actual[wl][lang])}`),
+  );
 }
 
 export function checkCompareRecord(record) {
   const problems = [];
-  for (const [lang, want] of Object.entries(W1_SIZES)) {
-    const got = record.w1[lang] ?? [];
-    const missing = want.filter((n) => !got.includes(n));
-    if (missing.length > 0) problems.push(`${lang} の W1 で、出力ハッシュの一致を確かめていない規模があります: ${missing.join('、')}`);
+  for (const [wl, table] of Object.entries(WORKLOADS)) {
+    for (const [lang, want] of Object.entries(table)) {
+      const got = record[wl]?.[lang] ?? [];
+      const missing = want.filter((n) => !got.includes(n));
+      if (missing.length > 0) problems.push(`${lang} の ${wl.toUpperCase()} で、出力ハッシュの一致を確かめていない規模があります: ${missing.join('、')}`);
+    }
   }
   return problems;
 }

@@ -16,4 +16,20 @@ class W1HashSpec : StringSpec({
             println("[W1 hash match] kotlin n=$n")
         }
     }
+
+    "W2 の出力ハッシュは、期待ハッシュと一致する" {
+        val expected = W2.expectedHashes()
+        for (n in listOf(1000, 30000, 300000)) {
+            W2.hash(W2.run(W2.load(n))) shouldBe expected.getValue(n)
+            println("[W2 hash match] kotlin n=$n")
+        }
+    }
+
+    "W4 の出力ハッシュは、期待ハッシュと一致する" {
+        val expected = W4.expectedHashes()
+        for ((l, m) in listOf(100 to 10000, 1000 to 10000)) {
+            W4.hash(W4.run(W4.load(l, m))) shouldBe expected.getValue("${l}_$m")
+            println("[W4 hash match] kotlin n=${l}_$m")
+        }
+    }
 })

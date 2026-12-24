@@ -137,3 +137,5 @@ apps/benchmark-*/.bsp/
 apps/benchmark-*/.bloop/
 apps/benchmark-rust/Cargo.lock
 apps/benchmark-*/.stainless-cache/
+apps/benchmark-data/w2_*.json
+apps/benchmark-data/w4_*.json

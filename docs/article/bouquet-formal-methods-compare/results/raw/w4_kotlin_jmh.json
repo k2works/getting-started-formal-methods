@@ -1,0 +1,196 @@
+[
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "bouquet.benchmark.W4Benchmark.replay",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 3,
+        "jvm" : "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "jvmArgs" : [
+            "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+            "-Djavax.net.ssl.trustStoreType=JKS",
+            "-Dhttps.proxyHost=127.0.0.1",
+            "-Dhttps.proxyPort=36311",
+            "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+            "-Djdk.http.auth.tunneling.disabledSchemes=",
+            "-Djdk.http.auth.proxying.disabledSchemes=",
+            "-Dfile.encoding=UTF-8",
+            "-Duser.country",
+            "-Duser.language=en",
+            "-Duser.variant",
+            "-XX:+UnlockDiagnosticVMOptions",
+            "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+        ],
+        "jdkVersion" : "21.0.13.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.13.1+2-1-24.04.1-Ubuntu",
+        "warmupIterations" : 5,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "size" : "100_10000"
+        },
+        "primaryMetric" : {
+            "score" : 6684.436194899596,
+            "scoreError" : 914.5958049598528,
+            "scoreConfidence" : [
+                5769.840389939743,
+                7599.031999859449
+            ],
+            "scorePercentiles" : {
+                "0.0" : 4898.610151219512,
+                "50.0" : 6733.522474224946,
+                "90.0" : 8980.32660948276,
+                "95.0" : 9122.921989924787,
+                "99.0" : 9241.889201834862,
+                "99.9" : 9241.889201834862,
+                "99.99" : 9241.889201834862,
+                "99.999" : 9241.889201834862,
+                "99.9999" : 9241.889201834862,
+                "100.0" : 9241.889201834862
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    5868.327754385965,
+                    6853.88852739726,
+                    8692.764094827586,
+                    7178.489164285715,
+                    7154.367425531915,
+                    7625.783318181818,
+                    9012.278,
+                    5790.4686358381505,
+                    4966.087277227723,
+                    9241.889201834862
+                ],
+                [
+                    7151.541685714285,
+                    5867.768470930233,
+                    6977.843576388889,
+                    5066.203025252526,
+                    4920.1042401960785,
+                    6388.023541401274,
+                    6613.156421052631,
+                    4898.610151219512,
+                    5313.759724867725,
+                    5614.931921787709
+                ],
+                [
+                    5505.757252747253,
+                    7310.465233576642,
+                    5071.165984848485,
+                    5535.962143646409,
+                    5433.655724324324,
+                    7774.710589147287,
+                    7050.00164084507,
+                    8597.795427350427,
+                    9025.58518018018,
+                    8031.700512
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    },
+    {
+        "jmhVersion" : "1.37",
+        "benchmark" : "bouquet.benchmark.W4Benchmark.replay",
+        "mode" : "avgt",
+        "threads" : 1,
+        "forks" : 3,
+        "jvm" : "/usr/lib/jvm/java-21-openjdk-amd64/bin/java",
+        "jvmArgs" : [
+            "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts",
+            "-Djavax.net.ssl.trustStoreType=JKS",
+            "-Dhttps.proxyHost=127.0.0.1",
+            "-Dhttps.proxyPort=36311",
+            "-Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local",
+            "-Djdk.http.auth.tunneling.disabledSchemes=",
+            "-Djdk.http.auth.proxying.disabledSchemes=",
+            "-Dfile.encoding=UTF-8",
+            "-Duser.country",
+            "-Duser.language=en",
+            "-Duser.variant",
+            "-XX:+UnlockDiagnosticVMOptions",
+            "-XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock"
+        ],
+        "jdkVersion" : "21.0.13.1",
+        "vmName" : "OpenJDK 64-Bit Server VM",
+        "vmVersion" : "21.0.13.1+2-1-24.04.1-Ubuntu",
+        "warmupIterations" : 5,
+        "warmupTime" : "1 s",
+        "warmupBatchSize" : 1,
+        "measurementIterations" : 10,
+        "measurementTime" : "1 s",
+        "measurementBatchSize" : 1,
+        "params" : {
+            "size" : "1000_10000"
+        },
+        "primaryMetric" : {
+            "score" : 85532.418194302,
+            "scoreError" : 8052.286926079524,
+            "scoreConfidence" : [
+                77480.13126822247,
+                93584.70512038152
+            ],
+            "scorePercentiles" : {
+                "0.0" : 61453.493411764706,
+                "50.0" : 87569.09308333334,
+                "90.0" : 100753.97199,
+                "95.0" : 100999.50503,
+                "99.0" : 101135.9322,
+                "99.9" : 101135.9322,
+                "99.99" : 101135.9322,
+                "99.999" : 101135.9322,
+                "99.9999" : 101135.9322,
+                "100.0" : 101135.9322
+            },
+            "scoreUnit" : "us/op",
+            "rawData" : [
+                [
+                    100307.1723,
+                    100887.8828,
+                    101135.9322,
+                    90448.48525,
+                    84321.66075,
+                    73702.98635714286,
+                    72886.47078571428,
+                    67843.06433333333,
+                    78257.87223076924,
+                    94374.746
+                ],
+                [
+                    63559.4123125,
+                    68783.32753333333,
+                    92697.42772727273,
+                    100803.6164,
+                    86498.168,
+                    97737.74118181819,
+                    95046.60863636364,
+                    88640.01816666666,
+                    86437.67716666666,
+                    82263.80253846153
+                ],
+                [
+                    61453.493411764706,
+                    75205.832,
+                    72284.86078571429,
+                    96416.48463636363,
+                    77095.76292307692,
+                    94478.84518181818,
+                    96255.78881818181,
+                    90974.9955,
+                    96283.20336363636,
+                    78889.20653846154
+                ]
+            ]
+        },
+        "secondaryMetrics" : {
+        }
+    }
+]
+
+

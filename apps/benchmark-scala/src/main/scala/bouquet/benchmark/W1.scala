@@ -16,7 +16,7 @@ object W1:
   final class Output(val lots: SList[Lot], val picks: SList[Pick])
 
   /** 共通入力の置き場（apps/benchmark-data）。sbt は apps/bouquet で動くので、親をたどって探す */
-  private def dataDir(): File =
+  def dataDir(): File =
     Iterator.iterate(File("").getAbsoluteFile)(_.getParentFile).takeWhile(_ != null)
       .map(File(_, "benchmark-data")).find(_.isDirectory)
       .getOrElse(sys.error("apps/benchmark-data が見つかりません（node ops/scripts/benchmark/generate.js で作る）"))
@@ -29,6 +29,11 @@ object W1:
       Lot(LotId(numbers(i)), ItemId(numbers(i + 1)), numbers(i + 2), numbers(i + 3), Day(numbers(i + 4)), Day(numbers(i + 5)))
     }
     Input(Day(numbers(1)), numbers(2), lots.foldRight(Nil[Lot](): SList[Lot])((l, acc) => Cons(l, acc)))
+
+  /** 参考値：`require`・`ensuring` を外した同じアルゴリズム（[[W1NoEnsuring]]） */
+  def runNoEnsuring(input: Input): Output =
+    val (lots, picks) = W1NoEnsuring.allocate(input.lots, input.day, input.need)
+    Output(lots, picks)
 
   def run(input: Input): Output =
     val (lots, picks) = Allocation.allocate(input.lots, input.day, input.need)

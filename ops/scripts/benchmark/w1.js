@@ -5,7 +5,7 @@ export const SEED_BASE = 20261224;
 export const DAY = 100;
 
 /** mulberry32：シードから決まる乱数（言語に依存しない、32 ビット整数だけの式） */
-function prng(seed) {
+export function prng(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
