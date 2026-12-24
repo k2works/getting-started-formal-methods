@@ -1,0 +1,8 @@
+[package]
+name = "bouquet-concurrency"
+version = "0.1.0"
+edition = "2021"
+
+[dev-dependencies]
+# すべてのスレッドの切り替え順を試す（SPIN の Rust 版）
+loom = "0.7"

@@ -1,0 +1,4 @@
+running 1 test
+deadlock; threads = [(Id(0), Blocked(Location(None))), (Id(1), Blocked(Location(None)))]
+thread caused non-unwinding panic. aborting.
+  process didn't exit successfully: target/debug/deps/bouquet_concurrency-xxxx --ignored reverse` (signal: 6, SIGABRT: process abort signal)

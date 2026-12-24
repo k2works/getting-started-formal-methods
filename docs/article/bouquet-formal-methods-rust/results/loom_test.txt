@@ -1,0 +1,7 @@
+running 5 tests
+test race::reverse_lock_order_deadlocks ... ignored, loom の deadlock 報告でプロセスが異常終了する。cargo test -- --ignored reverse で単独実行する
+test race::two_threads_without_a_lock_allocate_the_same_lot_twice - should panic ... ok
+test race::two_threads_taking_the_locks_in_the_same_order_never_deadlock ... ok
+test race::a_lock_taken_twice_does_not_protect_the_decision - should panic ... ok
+test race::two_threads_with_a_lock_allocate_the_lot_once ... ok
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
