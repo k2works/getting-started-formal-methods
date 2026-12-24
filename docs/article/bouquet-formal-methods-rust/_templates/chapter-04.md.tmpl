@@ -1,0 +1,266 @@
+# 第 4 章 在庫とロット：総量は変わらない、使えないロットには触らない
+
+約束事 INV-01・06・07 を守ります。在庫は、ロット（同じ入荷で入った単品の数量のまとまり）の並びです。引当（利用可能から引当済へ移す）をしても、ロットの総量は変わらず、出荷日に使えないロットには触りません。この章は、**ループを証明する**章です。第 3 章の履歴の再帰と違い、ここでは `Vec<Lot>` を書き換えながら進みます。
+
+## この章の地図
+
+```plantuml
+@startuml
+title 第 4 章で作るもの
+
+[Lot\n利用可能・引当済・入荷日・期限] as L
+[reserve_pick\nrelease_pick\nconsume_pick] as P
+[allocate\n先頭から need 個] as A
+[decide\nReceiveLot / Allocate / Release / Consume] as D
+[evolve\nreplay_allocations] as E
+
+L --> P
+L --> A
+P --> E
+A --> D
+D --> E
+@enduml
+```
+
+| 概念 | コード |
+| :-- | :-- |
+| INV-01 数量は負にならない、入荷日は期限を超えない | `Lot`（`u64`）と `lot_ok` |
+| INV-06 出荷日に使えないロットには触らない | `allocate`・`reserve_pick` の事後条件 |
+| INV-07 引当しても総量は変わらない | 同じ事後条件と、補題 `total_update` |
+| 仮定 A-R3 ロットの数量は上限以下 | `LOT_MAX` = 1,000,000,000 |
+
+前提：第 3 章を読んでいること。Verus の `ensures`・`spec fn`・補題が分かれば足ります。
+
+## 準備
+
+```bash
+cd getting-started-formal-methods/apps/bouquet-rust
+cargo test
+cargo kani
+verus --crate-type=lib domain/src/lib.rs
+```
+
+要約です。
+
+```text
+test result: ok. {{記録:tests.succeeded}} passed; {{記録:tests.failed}} failed; ...
+Complete - {{記録:kani.verified}} successfully verified harnesses, {{記録:kani.failed}} failures, {{記録:kani.total}} total.
+verification results:: {{記録:verusCrate.verified}} verified, {{記録:verusCrate.errors}} errors
+```
+
+## 予想する
+
+1. `Vec<Lot>` の中のロットを 1 つ書き換えたとき、ロット全体の総量は、どう変わりますか。Verus は、これを自分で知っていますか
+2. ロットの並びを、期限の早い順にしないと、引当の安全性（総量が変わらない）は崩れますか
+3. 引当で「使えるか」の判定を、うっかり外したとします。`cargo test`・Kani・Verus のうち、見つけられないものはありますか
+4. 引当で、引当済に足す行を、うっかり落としたとします。同じ 3 つは、どうなりますか
+
+## 考え方
+
+### ロットと 3 つの総量
+
+`Lot` は、`available`（利用可能）と `reserved`（引当済）を、どちらも `u64` で持ちます。負の値は、型で書けません（INV-01 の前半）。入荷日が期限を超えないこと（INV-01 の後半）と、数量の上限は、`lot_ok` で言います。
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#lot}}
+```
+
+上限 `LOT_MAX` は、第 2 章の A-R1 と同じ理由の仮定（A-R3）です。ロットの数量の合計が `u64` に収まる範囲に区切って、桁あふれを避けます。
+
+3 つの総量を、実行されない関数（`spec fn`）で書きます。
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#usable-on}}
+```
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#total-of}}
+```
+
+`total` は、ロットの総量（利用可能 + 引当済）の合計です。INV-07 は、この値が引当の前後で変わらないことです。
+
+### 1 つのロットを書き換える補題
+
+ループは、ロットを 1 つずつ書き換えます。書き換えたあとの総量を、Verus は**自分では知りません**。`Seq` の `update` と、再帰で定義した `total` の関係は、補題で教えます。
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#update-lemmas}}
+```
+
+補題の中身は、第 3 章と同じく**長さによる帰納**です。先頭を書き換える場合と、2 つ目以降を書き換える場合に分けます。
+
+## プログラミング
+
+### 1. 例示テスト（Red → Green）
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#allocate-tests}}
+```
+
+### 2. 1 つのロットから引き当てる
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#reserve-pick}}
+```
+
+ループの不変条件（`invariant`）は、3 つです。「ここまで、ロットは書き換えていない」「`stock_ok` が成り立つ」「`i` は範囲内」。書き換えるのは、見つけた 1 回だけで、書き換えたらすぐに `return` します。書き換えの直前に、補題 `total_update` を呼び、総量が変わらないことを Verus に教えます。
+
+### 3. 先頭から順に引き当てる
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#allocate}}
+```
+
+この関数のループの不変条件が、この章でいちばん大事です。
+
+- **まだ見ていないロットは、そのまま**：`forall j >= i, lots[j] == old[j]`
+- **残りは、まだ賄える**：`remaining <= usable_available(old.skip(i))`
+- **総量は変わらない**：`total(lots) == total(old)`
+- **引き当てた数の合計**：`sum_picks(picks) == need - remaining`
+- **使えないロットは、変わらない**：`!usable_on(old[j]) ==> lots[j] == old[j]`
+
+最後に `i == n` になったとき、「残りは、まだ賄える」の右辺は、空の列の合計（0）になります。だから `remaining == 0` で、引き当てた数の合計は `need` に等しくなります。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/inventory_verus.txt}}
+```
+
+### 4. 解放と消費
+
+解放（`release_pick`）は、引当済を利用可能へ戻します。消費（`consume_pick`）は、引当済から取り除いて、在庫から出ていきます。
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#release-pick}}
+```
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#consume-pick}}
+```
+
+解放は総量を変えません。消費は、消費した分だけ総量が減ります。どちらも、足りなければ**ある範囲で**動く全域関数です（Scala 版の ADR 0004 と同じ）。
+
+### 5. Decider と履歴
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#inventory-types}}
+```
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#inventory-decide}}
+```
+
+`decide` は、引当が通ったとき、引き当てた数の合計が要求と同じだと事後条件で言います。出荷日に使える数量は、`usable_total` が数えます。
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#usable-total}}
+```
+
+合計の型は `u128` です。ロット数 × `LOT_MAX` が、`u64` に収まる保証はないからです（第 2 章の掛け算の補題を、ここでも使います）。
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#inventory-evolve}}
+```
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#inventory-replay}}
+```
+
+`replay_allocations` が、INV-07 の履歴全体版です。**引当と解放のイベントだけの履歴**なら、何件あっても総量は変わらない、と事後条件で言います。
+
+### 6. 性質テストと Kani
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#allocate-property}}
+```
+
+```rust
+{{コード:apps/bouquet-rust/domain/src/inventory/stock.rs#allocate-proof}}
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/inventory_test.txt}}
+{{出力:docs/article/bouquet-formal-methods-rust/results/inventory_kani.txt}}
+```
+
+Kani のハーネスは、**2 ロットまで**です。ロット数を 3 以上にすると、時間が急に増えるので、2 に区切りました。Verus は、ロット数に上限がありません。
+
+### 予想の答え合わせ
+
+| 予想 | 答え |
+| :-- | :-- |
+| 1 | 「古い分を引いて、新しい分を足した」値になる。Verus は自分では知らず、補題 `total_update` で教える |
+| 2 | 崩れない。証明は、ロットの並びを前提にしていない（Scala 版の ADR 0004 と同じ） |
+| 3 | **Kani は見つけられない**。このハーネスが言っているのは、総量と引き当てた数の合計だけで、使えないロットに触らないことは言っていない（下で確かめます） |
+| 4 | 3 つとも見つける |
+
+### 壊してみる
+
+**使えるかの判定を外す。**
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/alloc_usable_mut_test.txt}}
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/alloc_usable_mut_kani.txt}}
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/alloc_usable_mut_verus.txt}}
+```
+
+`cargo test` と Verus は見つけます。**Kani は通ります**。ハーネスが、INV-06（使えないロットは触らない）を、表明していないからです。有界検査は、「書いた表明」の範囲でしか調べません。
+
+**引当済に足す行を落とす（総量が変わる）。**
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/alloc_total_mut_test.txt}}
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/alloc_total_mut_kani.txt}}
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/alloc_total_mut_verus.txt}}
+```
+
+こちらは 3 つとも見つけます。Verus は、ループの不変条件（総量が変わらない）が、1 周ごとに保てないと指摘します。
+
+## 規則で言うと
+
+| 項目 | 保証すること | 保証しないこと |
+| :-- | :-- | :-- |
+| 型（`u64`） | 数量は負にならない（INV-01 の前半） | 入荷日と期限の前後（`lot_ok` の条件。`decide` の `ReceiveLot` が確かめる） |
+| Verus（`allocate`） | ロット数に上限なく、総量は変わらず、引き当てた数の合計は要求と同じで、使えないロットは変わらない | ロットの並び（FEFO。この版は、並べ替えを実装していない） |
+| Verus（`replay_allocations`） | 引当・解放のイベント列は、何件でも総量を変えない | 消費を含む履歴（消費は総量を減らす） |
+| Kani | 2 ロットまで、総量と引き当てた数の合計 | 3 ロット以上、**表明に書かなかった性質** |
+| proptest | 調べた入力で、総量と使えないロットの不変 | 調べなかった入力 |
+
+**このモデルが成り立たない場面**：ロットの並び（期限の早い順）を実装していないので、廃棄が増える運用の評価はできません。Scala 版は挿入で並べていますが、安全性の証明は並びを前提にしていないので、Rust 版では並べ替えを後回しにしました（計画の仮定として記録します）。
+
+## 練習問題
+
+1. 補題 `total_update` の呼び出しを、`reserve_pick` から消してみてください。Verus は何と言いますか
+2. `allocate` のループの不変条件 `remaining <= usable_available(old.skip(i))` を消すと、どこが落ちますか
+3. Kani のハーネスに、使えないロットが変わらないことの表明を足してください。足したあと、「使えるかの判定を外す」誤実装は見つかりますか
+4. ロットを 3 つにして、Kani の時間を測ってください。`unwind` はいくつが要りますか
+
+<details>
+<summary>ヒント</summary>
+
+1. 総量が変わらないという事後条件が、成り立たないと指摘されます。試して確かめてください
+2. 最後に `remaining == 0` を言えなくなり、「引き当てた数の合計が要求と同じ」という事後条件が落ちるはずです
+3. 変更前のロットの列を、別の `Vec` に写しておいて、`!usable` のロットだけ比べます
+4. この連載では測っていません。手元で確かめてください
+
+</details>
+
+## まとめ
+
+- ロットの並びを `Vec<Lot>` で書き、引当・解放・消費を、ループで書き換えました
+- Verus は、ロット数に上限なく、総量の保存と、使えないロットへの不干渉を証明しました。ループを証明するには、「書き換えたら総量がどう変わるか」を言う補題が要ります
+- Kani は、2 ロットまでで、**書いた表明だけ**を調べます。使えないロットの不干渉は、表明に書かなかったので、誤実装を見逃しました
+- 在庫推移（INV-12）と、期限の早い順（FEFO）の並べ替えは、この版では実装していません
+
+次の第 5 章では、発注と購入単位を扱います。

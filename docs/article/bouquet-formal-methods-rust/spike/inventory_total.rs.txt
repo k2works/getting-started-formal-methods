@@ -1,0 +1,61 @@
+use vstd::prelude::*;
+verus! {
+
+#[derive(Clone, Copy)]
+pub struct Lot { pub id: u64, pub available: u64, pub reserved: u64 }
+
+pub open spec fn total(lots: Seq<Lot>) -> int
+    decreases lots.len(),
+{
+    if lots.len() == 0 { 0 } else { lots[0].available + lots[0].reserved + total(lots.skip(1)) }
+}
+
+pub open spec fn sum(l: Lot) -> int { l.available + l.reserved }
+
+proof fn total_update(s: Seq<Lot>, i: int, x: Lot)
+    requires 0 <= i < s.len(),
+    ensures total(s.update(i, x)) == total(s) - sum(s[i]) + sum(x),
+    decreases s.len(),
+{
+    if i > 0 {
+        total_update(s.skip(1), i - 1, x);
+        assert(s.update(i, x).skip(1) =~= s.skip(1).update(i - 1, x));
+    } else {
+        assert(s.update(0, x).skip(1) =~= s.skip(1));
+    }
+}
+
+/// 先頭から順に need 個まで引き当てる。戻り値は引き当てた数。
+pub fn allocate(lots: &mut Vec<Lot>, need: u64) -> (taken: u64)
+    requires
+        forall|i: int| 0 <= i < old(lots)@.len() ==> old(lots)@[i].available + old(lots)@[i].reserved <= 1_000_000_000u64,
+    ensures
+        final(lots)@.len() == old(lots)@.len(),
+        taken <= need,
+        total(final(lots)@) == total(old(lots)@),
+{
+    let mut remaining = need;
+    let mut i: usize = 0;
+    let n = lots.len();
+    while i < n
+        invariant
+            n == lots@.len(),
+            i <= n,
+            remaining <= need,
+            total(lots@) == total(old(lots)@),
+            forall|j: int| 0 <= j < lots@.len() ==> lots@[j].available + lots@[j].reserved <= 1_000_000_000u64,
+        decreases n - i,
+    {
+        let l = lots[i];
+        let take = if remaining < l.available { remaining } else { l.available };
+        let new_lot = Lot { id: l.id, available: l.available - take, reserved: l.reserved + take };
+        proof {
+            total_update(lots@, i as int, new_lot);
+        }
+        lots.set(i, new_lot);
+        remaining = remaining - take;
+        i += 1;
+    }
+    need - remaining
+}
+} // verus!

@@ -1,0 +1,2 @@
+ロット 1 個: Verification Time: 2.547338s Complete - 1 successfully verified harnesses, 0 failures, 1 total.  （壁時計 4 秒）
+ロット 3 個: Verification Time: 168.60323s Complete - 1 successfully verified harnesses, 0 failures, 1 total.  （壁時計 170 秒）
