@@ -1,0 +1,3 @@
+error: postcondition not satisfied
+verification results:: 151 verified, 1 errors
+error: aborting due to 1 previous error

@@ -1,0 +1,4 @@
+test purchase::order::tests::the_latest_order_date_does_not_overflow ... FAILED
+thread 'the_latest_order_date_does_not_overflow' panicked at domain/src/purchase/order.rs:56:20:
+attempt to add with overflow
+test result: FAILED. 6 passed; 1 failed

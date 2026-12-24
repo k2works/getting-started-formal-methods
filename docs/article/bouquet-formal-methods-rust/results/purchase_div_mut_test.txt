@@ -1,0 +1,5 @@
+test purchase::order::tests::a_multiple_of_the_unit_is_accepted ... FAILED
+test purchase::order::tests::accepted_exactly_when_both_invariants_hold ... FAILED
+test purchase::order::tests::arrival_on_the_earliest_day_is_accepted ... FAILED
+test purchase::order::tests::arrival_one_day_too_early_is_rejected ... FAILED
+test result: FAILED. 3 passed; 4 failed; 0 ignored; 0 measured; 42 filtered out; finished in 0.00s

@@ -6,3 +6,4 @@ use vstd::prelude::*;
 pub mod inventory;
 pub mod order;
 pub mod product;
+pub mod purchase;

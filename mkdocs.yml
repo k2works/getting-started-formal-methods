@@ -152,6 +152,7 @@ nav:
           - 第 2 章 値オブジェクトと Result: article/bouquet-formal-methods-rust/chapter-02.md
           - 第 3 章 Decider と状態遷移: article/bouquet-formal-methods-rust/chapter-03.md
           - 第 4 章 在庫とロット: article/bouquet-formal-methods-rust/chapter-04.md
+          - 第 5 章 発注と購入単位: article/bouquet-formal-methods-rust/chapter-05.md
           - Bolt R0 終了報告: article/bouquet-formal-methods-rust/bolt_r0_report.md
           - Bolt R-A 計画: article/bouquet-formal-methods-rust/bolt_ra_plan.md
           - Bolt R-A 終了報告: article/bouquet-formal-methods-rust/bolt_ra_report.md
