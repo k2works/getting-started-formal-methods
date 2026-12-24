@@ -72,6 +72,8 @@ exclude_docs: |
   article/bouquet-formal-methods-rust/results
   article/bouquet-formal-methods-souther/_templates
   article/bouquet-formal-methods-souther/results
+  article/bouquet-formal-methods-compare/_templates
+  article/bouquet-formal-methods-compare/results
 
 nav:
   - Home: index.md

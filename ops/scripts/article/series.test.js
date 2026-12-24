@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord, parseSoutherReport, verifySoutherReport, checkSoutherRecord } from './series.js';
+import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord, parseSoutherReport, verifySoutherReport, checkSoutherRecord, parseCompareLog, verifyCompareLog, checkCompareRecord, W1_SIZES } from './series.js';
 
 test('resolveSeries: 指定がなければ Scala 版（bouquet）', () => {
   assert.equal(resolveSeries([], {}).name, 'bouquet');
@@ -220,4 +220,43 @@ test('checkSoutherRecord: adequacy が満たされず、例が保留・失敗し
   assert.ok(problems.some((p) => /adequacy/.test(p)));
   assert.ok(problems.some((p) => /保留/.test(p)));
   assert.ok(problems.some((p) => /成り立たない/.test(p)));
+});
+
+// ---------- 三言語比較編（W1 の出力ハッシュ一致） ----------
+
+const COMPARE_LOG = [
+  ...W1_SIZES.scala.map((n) => `[W1 hash match] scala n=${n}`),
+  ...W1_SIZES.kotlin.map((n) => `[W1 hash match] kotlin n=${n}`),
+  ...W1_SIZES.rust.map((n) => `[W1 hash match] rust n=${n}`),
+].join('\n');
+
+test('compare: ログから、言語ごとに出力ハッシュが一致した規模を読む', () => {
+  const r = parseCompareLog(COMPARE_LOG);
+  assert.deepEqual(r.w1.scala, [10, 1000, 10000]);
+  assert.deepEqual(r.w1.kotlin, [10, 1000, 10000, 100000]);
+  assert.deepEqual(r.w1.rust, [10, 1000, 10000, 100000]);
+});
+
+test('compare: 三言語の行がそろっていなければ、読む時点で失敗する', () => {
+  assert.throws(() => parseCompareLog('[W1 hash match] rust n=10'), /scala/);
+});
+
+test('compare: 規模が足りないと、記録の検査で指摘する（一致の確認が抜けた）', () => {
+  const r = parseCompareLog(COMPARE_LOG);
+  assert.deepEqual(checkCompareRecord(r), []);
+  const lacking = { w1: { ...r.w1, rust: [10, 1000] } };
+  assert.match(checkCompareRecord(lacking).join('\n'), /rust.*10000.*100000/s);
+});
+
+test('compare: ログが記録とずれていれば指摘する', () => {
+  const r = parseCompareLog(COMPARE_LOG);
+  assert.deepEqual(verifyCompareLog(r, COMPARE_LOG), []);
+  const other = COMPARE_LOG.replace('[W1 hash match] rust n=100000', '');
+  assert.match(verifyCompareLog(r, other).join('\n'), /rust/);
+});
+
+test('SERIES: compare は三言語のベンチと生成器を実装の範囲に持つ', () => {
+  const s = SERIES.compare;
+  const dirs = s.sourceDirs.map((d) => d.dir).join(' ');
+  for (const name of ['benchmark-scala', 'benchmark-kotlin', 'benchmark-rust', 'benchmark']) assert.ok(dirs.includes(name), name);
 });

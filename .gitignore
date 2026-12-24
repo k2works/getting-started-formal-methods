@@ -125,3 +125,15 @@ apps/bouquet/.bloop/
 apps/bouquet/project/lib/
 apps/bouquet/stainless/
 apps/bouquet/.stainless-cache/
+apps/benchmark-data/w1_*.json
+# 三言語比較編のベンチ（apps/benchmark-*）のビルド生成物
+apps/benchmark-*/build/
+apps/benchmark-*/.gradle/
+apps/benchmark-*/.kotlin/
+apps/benchmark-*/target/
+apps/benchmark-*/project/target/
+apps/benchmark-*/project/project/
+apps/benchmark-*/.bsp/
+apps/benchmark-*/.bloop/
+apps/benchmark-rust/Cargo.lock
+apps/benchmark-*/.stainless-cache/

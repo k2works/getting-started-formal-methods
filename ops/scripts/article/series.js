@@ -179,6 +179,49 @@ export function checkSoutherRecord(record) {
   return problems;
 }
 
+// ---------- 三言語比較編（W1 の出力ハッシュ一致） ----------
+
+/**
+ * 言語ごとに、W1 の出力ハッシュが共通入力の期待ハッシュと一致するはずの規模。
+ * Scala は、再帰が深く 100000 が実用外（10 分以上かかる）なので 10000 まで（C0 報告書）。
+ */
+export const W1_SIZES = {
+  scala: [10, 1000, 10000],
+  kotlin: [10, 1000, 10000, 100000],
+  rust: [10, 1000, 10000, 100000],
+};
+
+/**
+ * 三言語のテスト出力をつないだログから、`[W1 hash match] <言語> n=<規模>` の行を読む。
+ * 各言語のテストは、期待ハッシュと一致したあとにこの行を出す。
+ */
+export function parseCompareLog(log) {
+  const w1 = {};
+  for (const lang of Object.keys(W1_SIZES)) {
+    const sizes = [...log.matchAll(new RegExp(`\\[W1 hash match\\] ${lang} n=(\\d+)`, 'g'))].map((m) => Number(m[1]));
+    if (sizes.length === 0) throw new Error(`ログに ${lang} の W1 の一致の行（[W1 hash match] ${lang} n=…）がありません`);
+    w1[lang] = [...new Set(sizes)].sort((a, b) => a - b);
+  }
+  return { w1 };
+}
+
+export function verifyCompareLog(record, log) {
+  const actual = parseCompareLog(log);
+  return Object.keys(W1_SIZES)
+    .filter((lang) => JSON.stringify(record.w1[lang]) !== JSON.stringify(actual.w1[lang]))
+    .map((lang) => `${lang} の W1 の一致が記録と違います。記録: ${JSON.stringify(record.w1[lang])}、実測: ${JSON.stringify(actual.w1[lang])}`);
+}
+
+export function checkCompareRecord(record) {
+  const problems = [];
+  for (const [lang, want] of Object.entries(W1_SIZES)) {
+    const got = record.w1[lang] ?? [];
+    const missing = want.filter((n) => !got.includes(n));
+    if (missing.length > 0) problems.push(`${lang} の W1 で、出力ハッシュの一致を確かめていない規模があります: ${missing.join('、')}`);
+  }
+  return problems;
+}
+
 // ---------- 設定 ----------
 
 export const SERIES = {
@@ -245,6 +288,26 @@ export const SERIES = {
     parseLog: parseSoutherReport,
     verifyLog: verifySoutherReport,
     checkRecord: checkSoutherRecord,
+    checkSavedTests,
+  },
+  compare: {
+    name: 'compare',
+    articleDir: path.join('docs', 'article', 'bouquet-formal-methods-compare'),
+    recordFile: path.join('docs', 'article', 'bouquet-formal-methods-compare', 'results', 'bouquet-compare.json'),
+    sourceDirs: [
+      { dir: path.join('apps', 'benchmark-scala', 'src'), exts: ['.scala'] },
+      { dir: path.join('apps', 'benchmark-kotlin', 'src'), exts: ['.kt'] },
+      { dir: path.join('apps', 'benchmark-rust', 'src'), exts: ['.rs'] },
+      { dir: path.join('apps', 'benchmark-rust', 'tests'), exts: ['.rs'] },
+      { dir: path.join('apps', 'benchmark-rust', 'benches'), exts: ['.rs'] },
+      { dir: path.join('ops', 'scripts', 'benchmark'), exts: ['.js'] },
+    ],
+    reportFile: null,
+    linkChecked: ['chapter-00.md', 'index.md'],
+    logOption: '--compare-log=',
+    parseLog: parseCompareLog,
+    verifyLog: verifyCompareLog,
+    checkRecord: checkCompareRecord,
     checkSavedTests,
   },
 };
