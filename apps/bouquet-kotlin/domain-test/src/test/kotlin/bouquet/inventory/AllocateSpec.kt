@@ -78,6 +78,12 @@ class AllocateSpec : FunSpec({
     }
     // article:end lot-cap-test
 
+    test("INV-01（A-K4）: 極端に大きい値の足し算で桁あふれしても、総量の上限をすり抜けない") {
+        shouldThrow<IllegalArgumentException> { lot(1, Long.MAX_VALUE, 100, reserved = Long.MAX_VALUE) }
+        shouldThrow<IllegalArgumentException> { lot(1, Long.MAX_VALUE, 100, reserved = 2) }
+        shouldThrow<IllegalArgumentException> { lot(1, 2, 100, reserved = Long.MAX_VALUE) }
+    }
+
     test("入荷：同じ LotId を 2 回入荷すると DuplicateLot") {
         val s = stock(lot(1, 5, 120))
         InventoryDecider.decide(s, ReceiveLot(lot(1, 9, 150))) shouldBe DuplicateLot(LotId(1)).left()

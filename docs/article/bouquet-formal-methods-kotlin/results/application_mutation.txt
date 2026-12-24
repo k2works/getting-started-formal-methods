@@ -1,0 +1,13 @@
+$ （再試行の条件を `left > 0` から `false` に変えた）
+RetrySpec > 競合したら、最初から読み直して再試行し、成功する FAILED
+RetrySpec > 競合が続けば、上限（maxRetries + 1 回の試行）で、Conflict を返す FAILED
+[application] Tests: succeeded 14, failed 2
+> Task :application:test FAILED
+BUILD FAILED in 1m 15s
+
+$ （上限の検査を `changes >= maxDeliveryChanges` から `false` に変えた）
+CommandHandlerSpec > A-35: 届け日の変更は 3 回まで。4 回目は、上限で拒否する（C-05 の対策） FAILED
+[application] Tests: succeeded 15, failed 1
+> Task :application:test FAILED
+BUILD FAILED in 1m 10s
+（どちらも、元に戻すと、application の 16 件が成功する）

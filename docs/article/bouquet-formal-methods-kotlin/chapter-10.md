@@ -50,10 +50,10 @@ cd apps/bouquet-kotlin
 
 | ツール | 結果 |
 | :-- | :-- |
-| Kotest（`domain-test`） | 99 件成功、0 件失敗 |
+| Kotest（`domain-test`） | 100 件成功、0 件失敗 |
 | bmc4j（`domain-proofs`） | 17 件のうち、verified 17、refuted 0、unknown 0 |
 | Lincheck（`concurrency`） | 6 件成功、0 件失敗 |
-| `application` | 13 件成功、0 件失敗（Lincheck を含む） |
+| `application` | 16 件成功、0 件失敗（Lincheck を含む） |
 
 | 要求 ID | 対象・前提 | 水準 | 保証されないこと（未検証範囲） |
 | :-- | :-- | :-- | :-- |
@@ -89,6 +89,7 @@ cd apps/bouquet-kotlin
 - 「いつかは」の約束（L-01・L-02）。この実装では言えない
 - TLA+・SPIN のモデルと、Kotlin の実装の一致（対応表と写したテストだけ）
 - 探索の範囲の外（3 スレッド以上、2 操作以上）
+- `application` の既知の制限（解放が Decider を通らない、複数単品が未テスト、出荷・読み取りモデルが未実装。第 9 章）
 
 ## Scala 版との差
 

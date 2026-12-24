@@ -204,6 +204,37 @@ test("期待バージョンを検査するストアなら、同じシナリオ�
 
 第 8 章の教訓は、ここでも効きます。この「通る」は、逐次のテスト（`CommandHandlerSpec`）と対です。
 
+### 5. 再試行と上限は、壊して確かめた
+
+レビューで、最初のテストは、再試行の条件を壊しても通ると指摘されました。再試行は、追記の試行回数を数えるストア（最初の数回を競合にする）で確かめます（`RetrySpec`）。
+
+```text
+$ （再試行の条件を `left > 0` から `false` に変えた）
+RetrySpec > 競合したら、最初から読み直して再試行し、成功する FAILED
+RetrySpec > 競合が続けば、上限（maxRetries + 1 回の試行）で、Conflict を返す FAILED
+[application] Tests: succeeded 14, failed 2
+> Task :application:test FAILED
+BUILD FAILED in 1m 15s
+
+$ （上限の検査を `changes >= maxDeliveryChanges` から `false` に変えた）
+CommandHandlerSpec > A-35: 届け日の変更は 3 回まで。4 回目は、上限で拒否する（C-05 の対策） FAILED
+[application] Tests: succeeded 15, failed 1
+> Task :application:test FAILED
+BUILD FAILED in 1m 10s
+（どちらも、元に戻すと、application の 16 件が成功する）
+```
+
+再試行を外すと、再試行のテスト 2 件が落ち、上限（A-35）の検査を外すと、上限のテストが落ちます。
+
+### 既知の制限
+
+この章の `application` は、Scala 版より小さく、次の制限があります（報告書にも書きました）。
+
+- 届け日変更の解放は、`InventoryDecider` を通さず、殻が `StockReleased` を直接作ります。「業務ルールは Decider にだけある」に、例外があります。直すなら、解放も Decider の判断を通します（設計の変更なので、判断が要ります）
+- 解放する単品は、受付のときの構成ではなく、**いまの商品構成（`catalog`）**から決めます。構成を変えて作り直すと、解放が漏れます。構成は変わらない、という前提です
+- テストの商品は、単品 1 つだけです。複数の単品にまたがる受注は、試していません
+- 出荷（`ship`）、読み取りモデル、現在日の検査は、写していません
+
 ## 予想の答え合わせ
 
 | 問い | 答え |

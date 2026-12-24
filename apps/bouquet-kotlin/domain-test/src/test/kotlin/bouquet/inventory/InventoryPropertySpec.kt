@@ -102,14 +102,18 @@ class InventoryPropertySpec : FunSpec({
         }
     }
 
-    test("A-16: 足りないときは何も引かない（拒否したコマンドは状態を変えない）") {
+    test("A-16: 足りないときだけ拒否し、拒否は不足の数量を返す。拒否したコマンドは状態を変えない") {
         checkAll(commands, Arb.int(0..60), Arb.int(1..30)) { cs, day, q ->
-            val (s, events) = runCommands(cs)
+            val (s, _) = runCommands(cs)
             val c = allocate(9, day.toLong(), q.toLong())
-            if (InventoryDecider.decide(s, c).isLeft()) {
+            val usable = Allocation.usableAvailable(s.lots, Day(day.toLong()))
+            val decided = InventoryDecider.decide(s, c)
+            if (usable < q) {
+                decided.leftOrNull() shouldBe InventoryError.InsufficientStock(c.orderId, c.shipDate, q - usable)
                 runCommands(listOf(c), s) shouldBe (s to emptyList())
+            } else {
+                decided.isRight() shouldBe true
             }
-            events.size shouldBe events.size
         }
     }
 
