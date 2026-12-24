@@ -48,7 +48,7 @@ verus --crate-type=lib application/src/store.rs
 ```
 
 ```text
-test result: ok. 66 passed; 0 failed; ...
+test result: ok. 74 passed; 0 failed; ...
 Complete - 7 successfully verified harnesses, 0 failures, 7 total.
 verification results:: 5 verified, 0 errors
 ```

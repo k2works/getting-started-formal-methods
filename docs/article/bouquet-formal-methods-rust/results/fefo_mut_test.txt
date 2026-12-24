@@ -1,0 +1,4 @@
+test inventory::fefo::tests::the_lot_that_expires_first_is_used_first ... FAILED
+test inventory::fefo::tests::the_next_lot_is_used_when_the_first_is_empty ... FAILED
+test inventory::fefo::tests::fefo_never_leaves_an_earlier_lot_while_using_a_later_one ... FAILED
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 56 filtered out; finished in 0.00s

@@ -47,9 +47,9 @@ verus --crate-type=lib domain/src/lib.rs
 要約は次のとおりです。時間の表示は、実行のたびに変わります。
 
 ```text
-test result: ok. 66 passed; 0 failed; ...
+test result: ok. 74 passed; 0 failed; ...
 Complete - 7 successfully verified harnesses, 0 failures, 7 total.
-verification results:: 152 verified, 0 errors
+verification results:: 176 verified, 0 errors
 ```
 
 ## 予想する

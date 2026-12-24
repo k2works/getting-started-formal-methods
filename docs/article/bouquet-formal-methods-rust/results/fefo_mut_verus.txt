@@ -1,0 +1,3 @@
+error: invariant not satisfied at end of loop body
+verification results:: 175 verified, 1 errors
+error: aborting due to 1 previous error
