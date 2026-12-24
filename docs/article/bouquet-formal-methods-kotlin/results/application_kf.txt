@@ -1,0 +1,21 @@
+# Red（実装前：ship は TODO()、読み取りモデルは TODO()、現在日の検査なし）
+[application] Tests: succeeded 18, failed 8
+ShipSpec > 出荷：受注が出荷済になり、引当済は消費される（在庫から出ていく） FAILED
+ShipSpec > INV-09: 出荷済の受注は、もう一度出荷できない（コマンドを変えた再送でも） FAILED
+ShipSpec > 受付されていない受注は、出荷できない FAILED
+ShipSpec > INV-08: 出荷済の受注の届け日は、殻を通しても変更できない FAILED
+ShipSpec > 複数の単品：出荷は、すべての単品の引当を消費する FAILED
+ShipSpec > A-30: 変更後の出荷日が現在日より前なら、拒否する。現在日と同じ日は通る FAILED
+ReadModelSpec > ビューは、ストアのイベントから、受注と在庫を復元する FAILED
+ReadModelSpec > INV-13: どんな操作の列のあとでも、ストアのイベントから復元した受注は、replay した受注と一致する FAILED
+
+# Green（実装後）
+[application] Tests: succeeded 26, failed 0
+
+# 壊して確認
+## 現在日の検査を外す
+[application] Tests: succeeded 25, failed 1   （A-30 のテストが落ちる）
+## 出荷で消費を飛ばす
+[application] Tests: succeeded 23, failed 3   （出荷・INV-09・複数単品の出荷が落ちる）
+## 現在日の検査を「以下」に変える（境界）
+[application] Tests: succeeded 25, failed 1   （A-30 のテストが落ちる）

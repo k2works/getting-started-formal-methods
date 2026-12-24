@@ -3,6 +3,7 @@ package bouquet.application
 import arrow.core.Either
 import bouquet.inventory.InventoryError
 import bouquet.inventory.InventoryEvent
+import bouquet.order.Day
 import bouquet.order.OrderError
 import bouquet.order.OrderEvent
 import bouquet.order.OrderId
@@ -40,6 +41,8 @@ sealed interface AppError {
     data class UnknownProduct(val product: ProductId) : AppError
     /** 届け日変更の回数が上限に達した（A-35）。 */
     data class ChangeLimitReached(val orderId: OrderId, val limit: Int) : AppError
+    /** 変更後の出荷日が、現在日より前（A-30）。 */
+    data class ShipDateInPast(val orderId: OrderId, val shipDate: Day, val today: Day) : AppError
     data class Conflict(val error: AppendError.VersionConflict) : AppError
     data class Duplicate(val commandId: CommandId) : AppError
 }
