@@ -70,11 +70,16 @@ jobs:
           cargo install --locked cargo-make
           VERUS_Z3_PATH="$PWD/z3" cargo make build
 
+      # キャッシュには ~/verus だけが入る。Verus が要求するツールチェーン（rust-toolchain.toml）は毎回入れる
+      - name: Install the Verus toolchain
+        run: cd ~/verus && rustup toolchain install
+
       - name: Run tests, Kani and Verus
         working-directory: apps/bouquet-rust
         env:
           LC_ALL: C.UTF-8
         run: |
+          set -o pipefail
           export VERUS_Z3_PATH="$HOME/verus/source/z3"
           { cargo test 2>&1; cargo kani 2>&1; "$HOME/verus/source/target-verus/release/verus" verus/ship_date.rs 2>&1; } | tee /tmp/rust-run.log
 
