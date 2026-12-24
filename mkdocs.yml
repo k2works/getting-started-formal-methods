@@ -138,6 +138,7 @@ nav:
           - Bolt K0 計画: article/bouquet-formal-methods-kotlin/bolt_k0_plan.md
           - Bolt K0 結果: article/bouquet-formal-methods-kotlin/bolt_k0_report.md
           - Bolt K-A 計画: article/bouquet-formal-methods-kotlin/bolt_ka_plan.md
+          - Bolt K-A 終了報告: article/bouquet-formal-methods-kotlin/bolt_ka_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
