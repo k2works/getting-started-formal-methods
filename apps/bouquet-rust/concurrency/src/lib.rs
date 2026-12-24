@@ -157,3 +157,71 @@ mod race {
     }
     // article:end reverse_test
 }
+
+/// 第 9 章：同じ版から読んだ 2 つの書き手が、同じストリームへ追記する（楽観的排他）。
+#[cfg(test)]
+mod store_race {
+    use bouquet_application::append_if_version;
+    use loom::sync::atomic::{AtomicUsize, Ordering};
+    use loom::sync::{Arc, Mutex};
+    use loom::thread;
+
+    // article:begin versioned
+    /// 版を照合して追記する。照合と追記は、1 回のロックの中（`append_if_version` は Verus が証明した関数）
+    fn versioned_append(log: &Mutex<Vec<u32>>, expected: usize, event: u32) -> bool {
+        let mut events = log.lock().unwrap();
+        append_if_version(&mut events, expected, &mut vec![event]).is_ok()
+    }
+    // article:end versioned
+
+    // article:begin versioned_test
+    /// 2 つの書き手が、どちらも「版 0」を読んでから追記する。成功するのは 1 つだけ
+    #[test]
+    fn two_writers_from_the_same_version_succeed_only_once() {
+        loom::model(|| {
+            let log = Arc::new(Mutex::new(Vec::<u32>::new()));
+            let wins = Arc::new(AtomicUsize::new(0));
+            let handles: Vec<_> = (0..2u32)
+                .map(|id| {
+                    let (l, w) = (log.clone(), wins.clone());
+                    thread::spawn(move || {
+                        if versioned_append(&l, 0, id) {
+                            w.fetch_add(1, Ordering::SeqCst);
+                        }
+                    })
+                })
+                .collect();
+            for h in handles {
+                h.join().unwrap();
+            }
+            assert_eq!(wins.load(Ordering::SeqCst), 1, "成功は 1 つだけ");
+            assert_eq!(log.lock().unwrap().len(), 1, "イベントは 1 つだけ");
+        });
+    }
+    // article:end versioned_test
+
+    // article:begin blind_test
+    /// 版を照合しない追記（Red）。同じ版から読んだ 2 つの書き手が、どちらも成功してしまう
+    #[test]
+    #[should_panic(expected = "double append")]
+    fn two_writers_without_a_version_check_both_succeed() {
+        loom::model(|| {
+            let log = Arc::new(Mutex::new(Vec::<u32>::new()));
+            let wins = Arc::new(AtomicUsize::new(0));
+            let handles: Vec<_> = (0..2u32)
+                .map(|id| {
+                    let (l, w) = (log.clone(), wins.clone());
+                    thread::spawn(move || {
+                        l.lock().unwrap().push(id);
+                        w.fetch_add(1, Ordering::SeqCst);
+                    })
+                })
+                .collect();
+            for h in handles {
+                h.join().unwrap();
+            }
+            assert!(wins.load(Ordering::SeqCst) <= 1, "double append");
+        });
+    }
+    // article:end blind_test
+}

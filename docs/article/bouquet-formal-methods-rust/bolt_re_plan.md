@@ -1,7 +1,7 @@
 ---
 type: Plan
 title: "Bolt R-E 計画（Rust 版・第 9〜10 章・付録 A・B）"
-description: "application（イベントストア・楽観的排他・変更回数の上限）、検証報告書、付録を Rust に移す計画。承認待ち"
+description: "application（イベントストア・楽観的排他・変更回数の上限）、検証報告書、付録を Rust に移す計画。実装済み（PR 承認待ち）"
 tags: [article, bouquet-formal-methods-rust, plan]
 status: draft
 generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T05:10:00Z }

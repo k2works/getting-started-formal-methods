@@ -6,3 +6,5 @@ edition = "2021"
 [dev-dependencies]
 # すべてのスレッドの切り替え順を試す（SPIN の Rust 版）
 loom = "0.7"
+# 第 9 章：application の版の照合（`append_if_version`）を、loom の下で動かす
+bouquet-application = { path = "../application" }

@@ -43,7 +43,7 @@ verus --crate-type=lib domain/src/lib.rs
 要約です。
 
 ```text
-test result: ok. 57 passed; 0 failed; ...
+test result: ok. 66 passed; 0 failed; ...
 Complete - 7 successfully verified harnesses, 0 failures, 7 total.
 verification results:: 152 verified, 0 errors
 ```
@@ -692,7 +692,7 @@ error: aborting due to 1 previous error
 | Kani | コマンド 3 件まで、あらゆる値で、出荷は 1 回以下 | 4 件以上 |
 | proptest | 最大 30 件の、ランダムなコマンド列で、出荷は 1 回以下 | 調べなかった列 |
 
-**このモデルが成り立たない場面**：履歴が `applicable` でない（途中が欠けた、順序が壊れた）場合、補題は何も言いません。履歴を保存する側が、`applicable` を満たすことを守る責務は、第 9 章（Event Sourcing）で扱う予定です。
+**このモデルが成り立たない場面**：履歴が `applicable` でない（途中が欠けた、順序が壊れた）場合、補題は何も言いません。履歴を保存する側が、`applicable` を満たすことを守る責務は、第 9 章のイベントストア（版の照合）が一部を担います（保存するのは、`decide` が返したイベントだけ）が、**保存済みの履歴が壊れていないか**を読み込みで検査する仕組みは、この連載の Rust 版では書いていません。
 
 ## 練習問題
 

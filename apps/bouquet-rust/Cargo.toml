@@ -1,3 +1,3 @@
 [workspace]
-members = ["domain", "concurrency"]
+members = ["domain", "application", "concurrency"]
 resolver = "2"

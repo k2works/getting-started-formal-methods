@@ -35,7 +35,7 @@ verus --crate-type=lib domain/src/lib.rs
 ```
 
 ```text
-test result: ok. 57 passed; 0 failed; ...
+test result: ok. 66 passed; 0 failed; ...
 Complete - 7 successfully verified harnesses, 0 failures, 7 total.
 verification results:: 152 verified, 0 errors
 ```
@@ -346,7 +346,7 @@ product/values.rs:247:9: replace proofs::quantity_new_succeeds_exactly_inside_th
 | Kani | 日付とリードタイムは全域で、受理 ⇔ 入荷予定日の条件。剰余は、数量 1000 以下・購入単位 100 以下で、`is_multiple` ⇔ 剰余が 0 | 数量 1000 超、購入単位 100 超（区切った範囲の外） |
 | proptest | 狭い範囲で、受理 ⇔ 両方の条件 | 日付の端（`i64::MAX` の近く） |
 
-**このモデルが成り立たない場面**：発注の重複（同じ ID の再送）、入荷の登録と状態遷移は、この章では書いていません（Scala 版の `decide`・`evolve` 相当）。第 9 章（Event Sourcing）の予定です。
+**このモデルが成り立たない場面**：発注の重複（同じ ID の再送）、入荷の登録と状態遷移は、この章では書いていません（Scala 版の `decide`・`evolve` 相当）。この連載の Rust 版では、扱いません（第 9 章の application は、受注の 1 ストリームだけです）。
 
 ## 練習問題
 

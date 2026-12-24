@@ -1,0 +1,207 @@
+# 第 9 章 イベントストアと楽観的排他：「判断全体を割り込ませない」を実装で守る
+
+第 8 章で、二重引当を防ぐには「判断全体を 1 回で守る」必要があると確かめました。ロックで守る方法もありますが、イベントを保存する仕組み（Event Sourcing）では、もう一つの方法があります。**書くときに、判断のもとにした版（バージョン）がいまも同じかを確かめる**方法です。これを**楽観的排他**と呼びます。
+
+この章では、application 層を、Rust で作ります。
+
+- **INV-14**：同じ commandId のコマンドは、二重に処理されない
+- **A-35**：届け日の変更は、1 件につき 3 回まで（k2works が 2026-12-23 に決めた）
+- **A-30**：変更後の出荷日が、現在日より前なら拒む
+
+> この章の application は、**受注の 1 ストリームに絞った写し**です。Scala 版は、受注と単品ごとの在庫を別のストリームにして、1 回の判断で変わる分を 1 回の追記にまとめます（ADR 0009）。Rust 版には、まだ在庫のストリームがありません。複数のストリームをまたぐ原子性は、この連載の Rust 版では調べていません。
+
+## この章の地図
+
+```plantuml
+@startuml
+title 読む → 判断する → 追記する（版が違えば、読み直す）
+
+participant "CommandHandler" as H
+participant "InMemoryEventStore" as S
+participant "decide（domain）" as D
+
+H -> S : load(受注) → (版, イベント列)
+H -> D : decide(状態, コマンド)
+D --> H : 新しいイベント
+H -> S : append(commandId, 受注, 期待する版, イベント)
+S --> H : 成功 / 版の競合 / 処理済
+note right of H : 競合なら、最初から読み直す（上限 3 回）
+@enduml
+```
+
+| 概念 | コード |
+| :-- | :-- |
+| 版の照合（楽観的排他） | `append_if_version`（Verus が証明） |
+| イベントストア | `InMemoryEventStore`（検査と追記を 1 つの `Mutex` の中で行う） |
+| 再送の防止（INV-14） | `processed`・`DuplicateCommand` |
+| 変更回数の上限（A-35）・現在日（A-30） | `CommandHandler::change_delivery_date`（`decide` の外） |
+
+前提：第 3 章（`decide`・`evolve`）と第 8 章（loom）を読んでいること。
+
+## 準備
+
+```bash
+cd getting-started-formal-methods/apps/bouquet-rust
+cargo test
+cargo kani
+verus --crate-type=lib application/src/store.rs
+```
+
+```text
+test result: ok. {{記録:tests.succeeded}} passed; {{記録:tests.failed}} failed; ...
+Complete - {{記録:kani.verified}} successfully verified harnesses, {{記録:kani.failed}} failures, {{記録:kani.total}} total.
+verification results:: {{記録:verusApplication.verified}} verified, {{記録:verusApplication.errors}} errors
+```
+
+## 予想する
+
+答えはこの章の最後の「予想の答え合わせ」にあります。
+
+1. 「期待する版が合うときだけ追記する」を、Verus で証明できますか。どんな形の約束になりますか
+2. 2 つの書き手が、同じ版から追記したら、何が起きますか。版の照合をなくすと、loom は何を見つけますか
+3. 変更回数の上限を、`decide` ではなく `CommandHandler` に置くのは、なぜですか
+4. 同じ commandId が再送されたら、どうなりますか
+5. 版の競合が何度も続いたら、どうなりますか
+
+## 考え方
+
+### 判断の結果を、イベントとして残す
+
+`decide` は、コマンドから新しいイベントを返します。保存するのは、**状態ではなく、イベント**です。状態は、イベントを順に `evolve` に流して復元します（第 3 章の `replay`）。ストリーム（この章では受注 1 件分）の**版**は、イベントの数です。
+
+### 楽観的排他
+
+判断は、「版 n まで読んだ」状態をもとにします。書くときに、ストリームの版がまだ n なら、判断のもとは古くなっていません。追記できます。n でなければ、別の書き手が先に書いたので、**何も書かず**に、読み直してやり直します。
+
+ロックは、判断の間ずっと他の書き手を止めますが、楽観的排他は止めません。**書く一瞬だけ**、版を照合します。
+
+### 上限は、`decide` の外に置く
+
+届け日の変更が何回目かは、イベントの履歴を数えないと分かりません。`decide` は、現在の状態とコマンドだけを見る関数（第 3 章）で、履歴の回数を持ちません。上限は、履歴を読む `CommandHandler` が検査します（Scala 版と同じです）。
+
+## プログラミング
+
+### 1. 版の照合を証明する
+
+```rust
+{{コード:apps/bouquet-rust/application/src/store.rs#append-if-version}}
+```
+
+事後条件は 3 行です。
+
+- 成功するのは、**いまの版が期待する版と等しいとき、かつそのときだけ**（`<==>`）
+- 成功したら、イベント列は、元の列に新しいイベントを足したもの
+- 失敗したら、イベント列は**変わらない**（何も書かない）
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/application_verus.txt}}
+```
+
+イベントの型 `T` に依らない（ジェネリック）ので、証明は、どんなイベントにも効きます。
+
+**証明が本当に効くか**を確かめます。照合の条件を、わざと `true` に変えます。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/append_mut_verus.txt}}
+```
+
+Verus が、事後条件を満たさないと言います（変更は元に戻しました）。テストでは、1 本だけが落ちました。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/append_mut_test.txt}}
+```
+
+### 2. イベントストア
+
+```rust
+{{コード:apps/bouquet-rust/application/src/store.rs#in-memory-store}}
+```
+
+検査（`commands` の確認、版の照合）と追記を、**1 つの `Mutex` の中で 1 回に**行います。照合と追記の間に、ほかの書き手が入れません。commandId は、追記に成功したときだけ記録します。
+
+### 3. CommandHandler と、競合の再試行
+
+```rust
+{{コード:apps/bouquet-rust/application/src/handler.rs#retrying}}
+```
+
+処理済の commandId は、判断し直しません（INV-14）。版が合わなかったときだけ、最初から読み直して、上限（3 回）まで再試行します。
+
+別の書き手が、読んだ直後に割り込む場面を、テストで作ります。
+
+```rust
+{{コード:apps/bouquet-rust/application/src/handler.rs#retry-test}}
+```
+
+1 回目の追記は版が合わず、2 回目の試行で通ります。受付 1 つ、別の書き手の変更 1 つ、自分の変更 1 つで、版は 3 です。
+
+### 4. 変更回数の上限（Red → Green）
+
+```rust
+{{コード:apps/bouquet-rust/application/src/handler.rs#change-delivery-date}}
+```
+
+```rust
+{{コード:apps/bouquet-rust/application/src/handler.rs#limit-test}}
+```
+
+3 回目までは通り、4 回目は `ChangeLimitReached` で拒まれ、何も書かれません。上限の検査を外すと（`if false && …`）、テストは落ちます。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/limit_mut_test.txt}}
+```
+
+### 5. 同時の書き手を、loom で調べる
+
+第 8 章の loom で、**同じ版（0）から読んだ 2 つの書き手**が追記する場面を調べます。
+
+```rust
+{{コード:apps/bouquet-rust/concurrency/src/lib.rs#versioned}}
+```
+
+```rust
+{{コード:apps/bouquet-rust/concurrency/src/lib.rs#versioned_test}}
+```
+
+どの切り替え順でも、成功するのは 1 つだけです。照合なしの追記（Red）は、2 つとも成功し、loom が見つけます。
+
+```rust
+{{コード:apps/bouquet-rust/concurrency/src/lib.rs#blind_test}}
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-rust/results/loom_store_test.txt}}
+```
+
+> loom が調べるのは、`append_if_version`（Verus が証明した関数）を **loom の `Mutex`** で包んだ形です。`InMemoryEventStore` が使う `std::sync::Mutex` ではありません。**Verus の証明は 1 回の追記の中**を、**loom は 2 つの書き手の組み合わせ**を調べ、役割が違います。
+
+### 予想の答え合わせ
+
+1. **できます**。「成功 ⇔ いまの版 = 期待する版」「成功なら足したもの」「失敗なら変わらない」の 3 行で書けます
+2. 同じ版からの 2 つの追記は、**1 つだけが成功**し、もう 1 つは版の競合になります。照合をなくすと、loom は「2 つとも成功する順序」を見つけます
+3. 回数は、**履歴を数えないと分からない**からです。`decide` は現在の状態だけを見ます
+4. `Duplicate` で拒まれ、何も書かれません（INV-14）。判断の前の確認と、追記の側の確認の両方があるので、すれ違っても二重になりません
+5. 3 回まで読み直して、それでも競合なら、`Conflict` を返します。呼び出し側が判断します
+
+## 規則で言うと
+
+| 約束 | 守る手段 | 保証すること | 保証しないこと |
+| :-- | :-- | :-- | :-- |
+| 版の照合（INV-10 に対応する、書き込みの側の守り） | `append_if_version`（Verus） | 版が合うときだけ追記する。失敗なら変えない | `std::sync::Mutex` の下の `InMemoryEventStore` 全体。複数のストリーム |
+| 同時の書き手 | loom | 同じ版から読んだ 2 つの書き手の、成功は 1 つ | 3 つ以上の書き手。本番のコードそのもの |
+| INV-14 再送 | `processed` と `DuplicateCommand` | 処理済の commandId は、追記されない（テスト） | TLC による再送のモデル（Scala 版の `Resend_*` は、Rust 版では動かしていない） |
+| A-35 上限 3 回 | `CommandHandler`（テスト） | 4 回目の変更は拒まれる | 上限が TLC のモデルと同じ値であること（モデルは 3 と 1 の構成がある） |
+
+## 練習問題
+
+1. `append_if_version` の事後条件から、「失敗なら変わらない」の行を消すと、Verus は何と言いますか。実装は変えずに、確かめてください
+2. `retrying` の `max_retries` を 0 にすると、`a_conflict_is_retried_from_a_fresh_read` は、どう変わりますか。予想してから実行してください
+3. `InMemoryEventStore::append` で、commandId の記録を、追記が**成功する前**に行うように書き換えると、何が壊れますか。テストを 1 本書いて、確かめてください
+4. 在庫のストリームを足すと、版の照合は、どう変わりますか。Scala 版の `Append` の型（複数のストリーム）と比べて、答えてください
+
+## まとめ
+
+- 楽観的排他は、書く一瞬だけ版を照合します。判断のもとが古ければ、何も書かず、読み直します
+- 版の照合は、Verus で証明できます（ジェネリックなので、どんなイベントにも効きます）。2 つの書き手の組み合わせは、loom で調べます
+- 変更回数の上限は、履歴を数える `CommandHandler` が持ちます。`decide` は、現在の状態だけを見ます
+- この章の写しは、受注の 1 ストリームだけです。在庫をまたぐ原子性は、調べていません

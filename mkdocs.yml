@@ -164,6 +164,10 @@ nav:
           - 第 6 章 Kani で「全部試す」: article/bouquet-formal-methods-rust/chapter-06.md
           - 第 7 章 「いつかは起きる」を調べる: article/bouquet-formal-methods-rust/chapter-07.md
           - 第 8 章 SPIN と loom で競合を調べる: article/bouquet-formal-methods-rust/chapter-08.md
+          - 第 9 章 イベントストアと楽観的排他: article/bouquet-formal-methods-rust/chapter-09.md
+          - 第 10 章 検証報告書を書く: article/bouquet-formal-methods-rust/chapter-10.md
+          - 付録 A 環境構築の落とし穴: article/bouquet-formal-methods-rust/appendix-a.md
+          - 付録 B AI-DLC の記録: article/bouquet-formal-methods-rust/appendix-b.md
           - Bolt R0 終了報告: article/bouquet-formal-methods-rust/bolt_r0_report.md
           - Bolt R-A 計画: article/bouquet-formal-methods-rust/bolt_ra_plan.md
           - Bolt R-A 終了報告: article/bouquet-formal-methods-rust/bolt_ra_report.md
