@@ -1,0 +1,115 @@
+import path from 'node:path';
+import { parseSbtLog, verifyLog, checkSavedTests } from './lib.js';
+
+/**
+ * 連載ごとの設定。記事検査・生成の gulp タスクは、`--series=<名前>`（または環境変数 ARTICLE_SERIES）で選んだ設定を使う。
+ * 新しい言語版を足すときは、ここに設定を 1 つ足す（タスクは変えない）。
+ *
+ * 設定の項目:
+ * - articleDir: 記事（テンプレート `_templates/*.md.tmpl` と生成物、`results/`）の置き場所
+ * - recordFile: CI の実行結果の記録。記事の数値はここからだけ差し込む
+ * - sourceDirs: 記事が差し込む実装の置き場所と拡張子（変わると記録は古くなる）
+ * - reportFile: 検証報告書（なければ null で、報告書の検査を飛ばす）
+ * - linkChecked: リンク先の実在を検査する生成物
+ * - logOption: `article:record`・`article:verify-log` が受け取る、ビルドログの引数名
+ * - parseLog / verifyLog / checkRecord: ログの読み方、記録とログの突き合わせ、記録そのものの検査（ビルドツール・検証ツールごとに違う）
+ * - savedTestsPattern: 保存したテストの出力の名前（件数と行の数を検査する）
+ */
+
+const chapters = (n) => Array.from({ length: n }, (_, i) => `chapter-${String(i).padStart(2, '0')}.md`);
+
+// ---------- Scala 版（sbt + Stainless） ----------
+
+const scalaCheckRecord = (record) => {
+  const problems = [];
+  if (record.stainless.invalid !== 0 || record.stainless.unknown !== 0) {
+    problems.push(`Stainless に invalid または unknown があります: ${JSON.stringify(record.stainless)}`);
+  }
+  if (record.tests.failed !== 0) problems.push(`失敗したテストが ${record.tests.failed} 件あります`);
+  if (record.application && record.application.failed !== 0) {
+    problems.push(`application の失敗したテストが ${record.application.failed} 件あります`);
+  }
+  return problems;
+};
+
+// ---------- Kotlin 版（Gradle + Kotest + bmc4j） ----------
+
+/**
+ * Gradle のログから、Kotest のテスト件数と、bmc4j の証明の件数を読む。
+ * テスト件数は、`[domain-test] Tests: succeeded N, failed M`（build.gradle.kts が出す行）。
+ * 証明の件数は、bmc4j が出す `bmc4j: N proofs -> A verified, B refuted, C unknown`。
+ */
+export function parseGradleLog(log) {
+  const t = log.match(/\[domain-test\]\s*Tests: succeeded (\d+), failed (\d+)/);
+  if (!t) throw new Error('ログにテストの要約（[domain-test] Tests: succeeded …）がありません');
+  const p = log.match(/bmc4j: (\d+) proofs -> (\d+) verified, (\d+) refuted, (\d+) unknown/);
+  if (!p) throw new Error('ログに bmc4j の要約（bmc4j: N proofs -> …）がありません');
+  const [total, verified, refuted, unknown] = p.slice(1).map(Number);
+  return { tests: { succeeded: Number(t[1]), failed: Number(t[2]) }, proofs: { total, verified, refuted, unknown } };
+}
+
+export function verifyGradleLog(record, log) {
+  const actual = parseGradleLog(log);
+  const problems = [];
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!same(record.tests, actual.tests)) {
+    problems.push(`テストの件数が記録と違います。記録: ${JSON.stringify(record.tests)}、実測: ${JSON.stringify(actual.tests)}`);
+  }
+  if (!same(record.proofs, actual.proofs)) {
+    problems.push(`証明の件数が記録と違います。記録: ${JSON.stringify(record.proofs)}、実測: ${JSON.stringify(actual.proofs)}`);
+  }
+  return problems;
+}
+
+export function checkGradleRecord(record) {
+  const problems = [];
+  if (record.tests.failed !== 0) problems.push(`失敗したテストが ${record.tests.failed} 件あります`);
+  if (record.proofs.refuted !== 0) problems.push(`反駁された証明が ${record.proofs.refuted} 件あります`);
+  if (record.proofs.unknown !== 0) problems.push(`結果が unknown の証明が ${record.proofs.unknown} 件あります`);
+  return problems;
+}
+
+// ---------- 設定 ----------
+
+export const SERIES = {
+  bouquet: {
+    name: 'bouquet',
+    articleDir: path.join('docs', 'article', 'bouquet-formal-methods'),
+    recordFile: path.join('docs', 'article', 'bouquet-formal-methods', 'results', 'bouquet.json'),
+    sourceDirs: [
+      { dir: path.join('apps', 'bouquet', 'domain', 'src'), exts: ['.scala'] },
+      { dir: path.join('apps', 'bouquet', 'domain-test', 'src'), exts: ['.scala'] },
+      { dir: path.join('apps', 'bouquet', 'application', 'src'), exts: ['.scala'] },
+      { dir: path.join('apps', 'bouquet', 'verification'), exts: ['.tla', '.cfg', '.pml'] },
+    ],
+    reportFile: path.join('docs', 'development', 'bouquet', 'verification_report.md'),
+    linkChecked: [...chapters(11), 'appendix-a.md', 'appendix-b.md', 'index.md'],
+    logOption: '--sbt-log=',
+    parseLog: parseSbtLog,
+    verifyLog,
+    checkRecord: scalaCheckRecord,
+    checkSavedTests,
+  },
+  kotlin: {
+    name: 'kotlin',
+    articleDir: path.join('docs', 'article', 'bouquet-formal-methods-kotlin'),
+    recordFile: path.join('docs', 'article', 'bouquet-formal-methods-kotlin', 'results', 'bouquet-kotlin.json'),
+    sourceDirs: [{ dir: path.join('apps', 'bouquet-kotlin'), exts: ['.kt', '.kts'] }],
+    reportFile: null,
+    linkChecked: [...chapters(2), 'index.md'],
+    logOption: '--gradle-log=',
+    parseLog: parseGradleLog,
+    verifyLog: verifyGradleLog,
+    checkRecord: checkGradleRecord,
+    checkSavedTests,
+  },
+};
+
+/** `--series=<名前>`（引数が優先）か環境変数 ARTICLE_SERIES で連載を選ぶ。指定がなければ Scala 版 */
+export function resolveSeries(argv, env) {
+  const arg = argv.find((a) => a.startsWith('--series='));
+  const name = arg ? arg.slice('--series='.length) : env.ARTICLE_SERIES || 'bouquet';
+  const series = SERIES[name];
+  if (!series) throw new Error(`連載 "${name}" はありません。選べる名前: ${Object.keys(SERIES).join('、')}`);
+  return series;
+}
