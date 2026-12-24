@@ -19,7 +19,7 @@ generated: { by: claude-code/claude-sonnet-5-5, at: 2026-12-24T01:40:00Z }
 | 検査が緑で、壊すと赤 | `article:check --series=rust` 緑。node のテスト 49 件緑（Rust 用に 5 件追加。先に Red を確認してから実装） |
 | 答え合わせが実行できる | 新しく複製した作業コピー（`/tmp` 内）で `cargo test`・`cargo kani`・固定版 Verus を実行し、`article:verify-log` が記録と一致 |
 | サイトのビルドが警告なし | **未確認**。ローカルの mkdocs ビルドは、PlantUML の変換で終わらなかった。PR のチェック（既存の mkdocs ワークフロー）で確かめる |
-| CI で記事検査が回る | `.github/workflows/bouquet-rust.yml` を追加。**まだ実行結果を見ていない**（PR 21 で初めて回る） |
+| CI で記事検査が回る | `.github/workflows/bouquet-rust.yml` を追加。PR 21 で `rust`（Verus のビルド・Kani・テスト・記録との突き合わせ・記事検査）が緑。Scala 版の 2 ジョブも緑 |
 | 写経できる | 筆者が別の作業コピーでたどった。k2works の確認は未 |
 
 ## 仮説と結果
