@@ -1,0 +1,8 @@
+（誤実装 1 を、`require` のメッセージに文字列テンプレート "適用できないイベントです: $event" を使っていた版で調べたときの、bmc4j の出力の抜粋。コマンド列の証明が反駁ではなく UNKNOWN になった）
+org.bmc4j.engine.BmcUndecidedError: JBMC could not decide bouquet.order.OrderProofs.INV-09 3 手までのコマンド列で OrderShipped は 1 回以下 (UNKNOWN)
+  ? the refutation ran through a nondet stub of 1 method whose class IS on the classpath:
+      org.cprover.CProverString.toString(long)
+    The engine nondet-stubbed a method whose class IS present (not sliced away) — either
+    a transient link failure, or an interface/abstract call it could not devirtualize
+    to its present concrete override — so the "counterexample" rests on that havoc and
+    is NOT a real refutation.

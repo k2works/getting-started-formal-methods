@@ -66,6 +66,8 @@ exclude_docs: |
   wiki
   article/bouquet-formal-methods/_templates
   article/bouquet-formal-methods/results
+  article/bouquet-formal-methods-kotlin/_templates
+  article/bouquet-formal-methods-kotlin/results
   article/bouquet-formal-methods-rust/_templates
   article/bouquet-formal-methods-rust/results
 
@@ -130,6 +132,19 @@ nav:
           - Bolt D 終了報告: article/bouquet-formal-methods/bolt_d_report.md
           - Bolt E 計画: article/bouquet-formal-methods/bolt_e_plan.md
           - Bolt E 終了報告: article/bouquet-formal-methods/bolt_e_report.md
+      - 花束問題で学ぶ形式手法（Kotlin 編）:
+          - 概要: article/bouquet-formal-methods-kotlin/index.md
+          - 序 花束問題と保証の地図: article/bouquet-formal-methods-kotlin/chapter-00.md
+          - 第 1 章 環境と最初の検査: article/bouquet-formal-methods-kotlin/chapter-01.md
+          - 第 2 章 値オブジェクトと Either: article/bouquet-formal-methods-kotlin/chapter-02.md
+          - 第 3 章 Decider と状態遷移: article/bouquet-formal-methods-kotlin/chapter-03.md
+          - 計画（outline）: article/bouquet-formal-methods-kotlin/outline.md
+          - Bolt K0 計画: article/bouquet-formal-methods-kotlin/bolt_k0_plan.md
+          - Bolt K0 結果: article/bouquet-formal-methods-kotlin/bolt_k0_report.md
+          - Bolt K-A 計画: article/bouquet-formal-methods-kotlin/bolt_ka_plan.md
+          - Bolt K-A 終了報告: article/bouquet-formal-methods-kotlin/bolt_ka_report.md
+          - Bolt K-B 計画: article/bouquet-formal-methods-kotlin/bolt_kb_plan.md
+          - Bolt K-B 終了報告: article/bouquet-formal-methods-kotlin/bolt_kb_report.md
       - 花束問題で学ぶ形式手法（Rust 版）:
           - 概要: article/bouquet-formal-methods-rust/index.md
           - 序 花束問題と保証の地図: article/bouquet-formal-methods-rust/chapter-00.md

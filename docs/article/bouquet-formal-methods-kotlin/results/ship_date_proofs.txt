@@ -1,0 +1,5 @@
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j < OK      ShipDateProofs.DeliveryDate は前日が作れない日を作らせない() (0.9s)
+  bmc4j < OK      ShipDateProofs.Day は Long の最小値を作らせない() (0.9s)
+  bmc4j < OK      ShipDateProofs.INV-02 出荷日は届け日の前日() (0.9s)
+bmc4j: 3 proofs -> 3 verified, 0 refuted, 0 unknown (1.6s)

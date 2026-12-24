@@ -1,0 +1,2 @@
+[domain-test] Tests: succeeded 24, failed 26
+（OrderDecider の本体を TODO() にした状態。受注の 27 件のうち、OrderDecider を使わない 1 件だけが通る）

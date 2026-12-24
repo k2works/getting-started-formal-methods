@@ -1,0 +1,18 @@
+誤実装 1: 出荷済の受注に Ship を通す（AlreadyShipped を返さず OrderShipped を返す）
+[domain-test] Tests: succeeded 41, failed 9
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j < REFUTED OrderProofs.INV-09 出荷できるのは受注済だけ() (10.1s)
+  bmc4j < REFUTED OrderProofs.INV-09 3 手までのコマンド列で OrderShipped は 1 回以下() (17.2s)
+  bmc4j < REFUTED OrderProofs.decide が返すイベントは、適用できる() (12.2s)
+[domain-proofs] Tests: succeeded 8, failed 3
+bmc4j: 11 proofs -> 8 verified, 3 refuted, 0 unknown (49.1s)
+
+--- 反例（抜粋）---
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.order.OrderProofs.INV-09 出荷できるのは受注済だけ
+    counterexample: OrderProofs_2ekind = 2L, delivery = -9205357638345293823L
+      // OrderProofs_2ekind: could not express integer value as a literal — inspect the counterexample above
+      // delivery: could not express integer value as a literal — inspect the counterexample above
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.order.OrderProofs.INV-09 3 手までのコマンド列で OrderShipped は 1 回以下
+    counterexample: OrderProofs_2ekind = 0L, shipped = 0, step = 0
+      // OrderProofs_2ekind: could not express integer value as a literal — inspect the counterexample above
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.order.OrderProofs.decide が返すイベントは、適用できる

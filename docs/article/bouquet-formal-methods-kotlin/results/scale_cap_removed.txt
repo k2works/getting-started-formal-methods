@@ -1,0 +1,9 @@
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.product.CompositionProofs.INV-03 scale keeps the size the items and the total
+  ✗ java.lang.IllegalArgumentException at CompositionProofs.kt  (CompositionProofs.kt:0)
+    counterexample: CompositionProofs_2en = 2L, bouquets = 37L
+    replay:
+      // CompositionProofs_2en: could not express integer value as a literal — inspect the counterexample above
+      // bouquets: could not express integer value as a literal — inspect the counterexample above
+      // then run the body of CompositionProofs.INV-03 scale keeps the size the items and the total with these value(s)
+    replay test written to: build/bmc4j/replays/CompositionProofs_INV_03_scale_keeps_the_size_the_items_and_the_totalReplay.kt
+----

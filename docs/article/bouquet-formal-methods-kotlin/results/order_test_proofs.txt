@@ -1,0 +1,16 @@
+[domain-test] Tests: succeeded 50, failed 0
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j < OK      ShipDateProofs.INV-02 出荷日は届け日の前日() (1.4s)
+  bmc4j < OK      ShipDateProofs.DeliveryDate は前日が作れない日を作らせない() (0.0s)
+  bmc4j < OK      ShipDateProofs.Day は Long の最小値を作らせない() (0.0s)
+  bmc4j < OK      OrderProofs.INV-09 出荷できるのは受注済だけ() (9.2s)
+  bmc4j < OK      QuantityProofs.INV-03 from accepts exactly the values in range() (10.7s)
+  bmc4j < OK      OrderProofs.INV-11 届け日変更が通るのは足りるときだけ() (11.5s)
+  bmc4j < OK      OrderProofs.INV-09 3 手までのコマンド列で OrderShipped は 1 回以下() (16.9s)
+  bmc4j < OK      OrderProofs.INV-08 出荷済には届け日変更が通らない() (9.7s)
+  bmc4j < OK      OrderProofs.INV-02 受付が通ると出荷日は届け日の前日() (11.3s)
+  bmc4j < OK      OrderProofs.decide が返すイベントは、適用できる() (17.4s)
+  bmc4j < OK      CompositionProofs.INV-03 scale keeps the size the items and the total() (43.0s)
+[domain-proofs] Tests: succeeded 11, failed 0
+bmc4j: 11 proofs -> 11 verified, 0 refuted, 0 unknown (43.6s)
+BUILD SUCCESSFUL in 1m 23s

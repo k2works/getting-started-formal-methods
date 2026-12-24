@@ -1,0 +1,17 @@
+誤実装 3: 出荷済の受注にも届け日変更を通す
+[domain-test] Tests: succeeded 45, failed 5
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j < REFUTED OrderProofs.INV-11 届け日変更が通るのは足りるときだけ() (11.5s)
+  bmc4j < REFUTED OrderProofs.INV-09 3 手までのコマンド列で OrderShipped は 1 回以下() (18.7s)
+  bmc4j < REFUTED OrderProofs.decide が返すイベントは、適用できる() (14.5s)
+  bmc4j < REFUTED OrderProofs.INV-08 出荷済には届け日変更が通らない() (9.5s)
+[domain-proofs] Tests: succeeded 7, failed 4
+bmc4j: 11 proofs -> 7 verified, 4 refuted, 0 unknown (50.0s)
+
+--- 反例（抜粋）---
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.order.OrderProofs.INV-11 届け日変更が通るのは足りるときだけ
+    counterexample: OrderProofs_2ekind = 2L, delivery = 9184968294719549248L
+      // OrderProofs_2ekind: could not express integer value as a literal — inspect the counterexample above
+      // delivery: could not express integer value as a literal — inspect the counterexample above
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.order.OrderProofs.INV-09 3 手までのコマンド列で OrderShipped は 1 回以下
+    counterexample: OrderProofs_2ekind = 0L, shipped = 0, step = 0

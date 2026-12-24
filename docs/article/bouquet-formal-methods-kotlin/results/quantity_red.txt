@@ -1,0 +1,8 @@
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.product.QuantityProofs.INV-03 from accepts exactly the positive values
+  ✗ kotlin.NotImplementedError at QuantityProofs.kt  (QuantityProofs.kt:0)
+    counterexample: n = 0L
+    replay:
+      // n: could not express integer value as a literal — inspect the counterexample above
+      // then run the body of QuantityProofs.INV-03 from accepts exactly the positive values with these value(s)
+    replay test written to: build/bmc4j/replays/QuantityProofs_INV_03_from_accepts_exactly_the_positive_valuesReplay.kt
+----
