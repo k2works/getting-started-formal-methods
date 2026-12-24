@@ -1,0 +1,11 @@
+bouquet.ship                                             measurement: complete
+  shipDateOf               injected      rows 2    pending 2
+    signature   not applicable (this behavior's output is not a sum)
+    partition   not applicable (the rules of this behavior divide no position)
+      · divided no way: delivery
+    border      not applicable (the rules of this behavior draw no line)
+    branch      not applicable (this behavior has no body)
+    replacement not applicable (this behavior has no body)
+
+1 behavior: 0 implemented, 0 unimplemented, 1 injected; 2 rows waiting for a `let`.
+adequacy: satisfied

@@ -131,6 +131,54 @@ export function checkCargoRecord(record) {
   return problems;
 }
 
+// ---------- Souther 版（souther examples + 十分性の測定） ----------
+
+/**
+ * `souther examples --format json` の出力（記録に使うレポート）から、版・十分性・behavior と例の件数を読む。
+ * コマンドの前に JAVA_TOOL_OPTIONS の通知などが付いていても、最初の `{` から読む。
+ */
+export function parseSoutherReport(text) {
+  const start = text.indexOf('{');
+  let report;
+  try {
+    report = JSON.parse(start === -1 ? text : text.slice(start));
+  } catch {
+    throw new Error('レポートが JSON ではありません。`souther examples --format json` の出力を渡してください');
+  }
+  const behaviors = report.modules.flatMap((m) => m.behaviors ?? []);
+  const count = (b) => (Array.isArray(b.rowsThatDoNotHold) ? b.rowsThatDoNotHold.length : Number(b.rowsThatDoNotHold ?? 0));
+  const sum = (f) => behaviors.reduce((n, b) => n + f(b), 0);
+  return {
+    souther: { version: report.compilerVersion, schemaVersion: report.schemaVersion },
+    adequacy: report.adequacy,
+    behaviors: { total: behaviors.length, implemented: behaviors.filter((b) => b.implementation === 'implemented').length },
+    rows: { total: sum((b) => b.rows), pending: sum((b) => b.pending), failing: sum(count) },
+  };
+}
+
+export function verifySoutherReport(record, text) {
+  const actual = parseSoutherReport(text);
+  const problems = [];
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!same(record.souther, actual.souther)) {
+    problems.push(`Souther の版が記録と違います。記録: ${JSON.stringify(record.souther)}、実測: ${JSON.stringify(actual.souther)}（${actual.souther.version}）`);
+  }
+  for (const [key, name] of [['adequacy', 'adequacy'], ['behaviors', 'behavior の件数'], ['rows', 'rows（例の件数）']]) {
+    if (!same(record[key], actual[key])) {
+      problems.push(`${name}が記録と違います。記録: ${JSON.stringify(record[key])}、実測: ${JSON.stringify(actual[key])}`);
+    }
+  }
+  return problems;
+}
+
+export function checkSoutherRecord(record) {
+  const problems = [];
+  if (record.adequacy !== 'satisfied') problems.push(`adequacy が satisfied ではありません（${record.adequacy}）`);
+  if (record.rows.pending !== 0) problems.push(`実装を待つ（保留の）例が ${record.rows.pending} 件あります`);
+  if (record.rows.failing !== 0) problems.push(`成り立たない例が ${record.rows.failing} 件あります`);
+  return problems;
+}
+
 // ---------- 設定 ----------
 
 export const SERIES = {
@@ -180,6 +228,19 @@ export const SERIES = {
     parseLog: parseCargoLog,
     verifyLog: verifyCargoLog,
     checkRecord: checkCargoRecord,
+    checkSavedTests,
+  },
+  souther: {
+    name: 'souther',
+    articleDir: path.join('docs', 'article', 'bouquet-formal-methods-souther'),
+    recordFile: path.join('docs', 'article', 'bouquet-formal-methods-souther', 'results', 'bouquet-souther.json'),
+    sourceDirs: [{ dir: path.join('apps', 'bouquet-souther'), exts: ['.sou'] }],
+    reportFile: null,
+    linkChecked: [...chapters(8), 'appendix-a.md', 'appendix-b.md', 'index.md'],
+    logOption: '--souther-report=',
+    parseLog: parseSoutherReport,
+    verifyLog: verifySoutherReport,
+    checkRecord: checkSoutherRecord,
     checkSavedTests,
   },
 };

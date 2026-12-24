@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord } from './series.js';
+import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord, parseSoutherReport, verifySoutherReport, checkSoutherRecord } from './series.js';
 
 test('resolveSeries: 指定がなければ Scala 版（bouquet）', () => {
   assert.equal(resolveSeries([], {}).name, 'bouquet');
@@ -145,4 +145,78 @@ test('parseGradleLog: concurrency モジュールの件数があれば、読む�
 test('checkGradleRecord: 失敗した並行のテストを指摘する', () => {
   const record = { tests: { succeeded: 1, failed: 0 }, proofs: { total: 1, verified: 1, refuted: 0, unknown: 0 }, concurrency: { succeeded: 5, failed: 1 } };
   assert.equal(checkGradleRecord(record).length, 1);
+});
+
+// ---------- Souther 版（souther examples --format json） ----------
+
+const SOUTHER_REPORT = JSON.stringify({
+  schemaVersion: 28,
+  compilerVersion: '0.5.1',
+  status: 'complete',
+  adequacy: 'satisfied',
+  keptOpenBy: [],
+  modules: [
+    {
+      module: 'bouquet.ship',
+      behaviors: [{ name: 'shipDateOf', implementation: 'implemented', rows: 3, pending: 0, rowsThatDoNotHold: [] }],
+    },
+    {
+      module: 'bouquet.order',
+      behaviors: [
+        { name: 'ship', implementation: 'implemented', rows: 2, pending: 0, rowsThatDoNotHold: [] },
+        { name: 'afterReserve', implementation: 'implemented', rows: 1, pending: 0, rowsThatDoNotHold: [] },
+      ],
+    },
+  ],
+});
+
+test('SERIES: Souther 版は .sou を見て、--souther-report= でレポートを受け取る', () => {
+  const s = resolveSeries(['--series=souther'], {});
+  assert.equal(s.name, 'souther');
+  assert.deepEqual(s.sourceDirs.map((d) => d.exts), [['.sou']]);
+  assert.equal(s.logOption, '--souther-report=');
+});
+
+test('parseSoutherReport: 版・adequacy・behavior と例の件数を読む', () => {
+  assert.deepEqual(parseSoutherReport(SOUTHER_REPORT), {
+    souther: { version: '0.5.1', schemaVersion: 28 },
+    adequacy: 'satisfied',
+    behaviors: { total: 3, implemented: 3 },
+    rows: { total: 6, pending: 0, failing: 0 },
+  });
+});
+
+test('parseSoutherReport: 先頭の余計な行（JAVA_TOOL_OPTIONS の通知など）は読み飛ばす', () => {
+  const noisy = `Picked up JAVA_TOOL_OPTIONS: -Xss1m\n${SOUTHER_REPORT}`;
+  assert.equal(parseSoutherReport(noisy).behaviors.total, 3);
+});
+
+test('parseSoutherReport: JSON でなければ、エラーにする', () => {
+  assert.throws(() => parseSoutherReport('bouquet.ship  measurement: complete'), /souther examples --format json/);
+});
+
+test('verifySoutherReport: 記録と同じなら問題なし、違えば項目を添えて報告する', () => {
+  const record = parseSoutherReport(SOUTHER_REPORT);
+  assert.deepEqual(verifySoutherReport(record, SOUTHER_REPORT), []);
+  const changed = SOUTHER_REPORT.replace('"rows":3', '"rows":4');
+  const problems = verifySoutherReport(record, changed);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /rows/);
+});
+
+test('verifySoutherReport: Souther の版が変わっていたら、版を添えて報告する', () => {
+  const record = parseSoutherReport(SOUTHER_REPORT);
+  const newer = SOUTHER_REPORT.replace('"compilerVersion":"0.5.1"', '"compilerVersion":"0.6.0"');
+  assert.ok(verifySoutherReport(record, newer).some((p) => /0\.6\.0/.test(p)));
+});
+
+test('checkSoutherRecord: adequacy が満たされず、例が保留・失敗していれば報告する', () => {
+  const ok = parseSoutherReport(SOUTHER_REPORT);
+  assert.deepEqual(checkSoutherRecord(ok), []);
+  const bad = { ...ok, adequacy: 'not_satisfied', rows: { total: 6, pending: 2, failing: 1 } };
+  const problems = checkSoutherRecord(bad);
+  assert.equal(problems.length, 3);
+  assert.ok(problems.some((p) => /adequacy/.test(p)));
+  assert.ok(problems.some((p) => /保留/.test(p)));
+  assert.ok(problems.some((p) => /成り立たない/.test(p)));
 });

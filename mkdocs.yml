@@ -70,6 +70,8 @@ exclude_docs: |
   article/bouquet-formal-methods-kotlin/results
   article/bouquet-formal-methods-rust/_templates
   article/bouquet-formal-methods-rust/results
+  article/bouquet-formal-methods-souther/_templates
+  article/bouquet-formal-methods-souther/results
 
 nav:
   - Home: index.md
@@ -175,6 +177,15 @@ nav:
           - Bolt R0 終了報告: article/bouquet-formal-methods-rust/bolt_r0_report.md
           - Bolt R-A 計画: article/bouquet-formal-methods-rust/bolt_ra_plan.md
           - Bolt R-A 終了報告: article/bouquet-formal-methods-rust/bolt_ra_report.md
+      - 花束問題で学ぶ形式手法（Souther 編）:
+          - 概要: article/bouquet-formal-methods-souther/index.md
+          - 序 花束問題と保証の地図: article/bouquet-formal-methods-souther/chapter-00.md
+          - 第 1 章 環境と最初のモデル: article/bouquet-formal-methods-souther/chapter-01.md
+          - 計画（outline）: article/bouquet-formal-methods-souther/outline.md
+          - Bolt S0 計画: article/bouquet-formal-methods-souther/bolt_s0_plan.md
+          - Bolt S0 結果: article/bouquet-formal-methods-souther/bolt_s0_report.md
+          - Bolt S-A 計画: article/bouquet-formal-methods-souther/bolt_sa_plan.md
+          - Bolt S-A 終了報告: article/bouquet-formal-methods-souther/bolt_sa_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
