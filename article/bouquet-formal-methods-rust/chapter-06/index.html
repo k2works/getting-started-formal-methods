@@ -3909,6 +3909,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        前提が厳しすぎると、何も調べないまま通る
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#kani-rust" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3920,7 +3931,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#_10" class="md-nav__link">
+  <a href="#_11" class="md-nav__link">
     <span class="md-ellipsis">
       
         予想の答え合わせ
@@ -3947,7 +3958,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_11" class="md-nav__link">
+  <a href="#_12" class="md-nav__link">
     <span class="md-ellipsis">
       
         規則で言うと
@@ -3958,7 +3969,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_12" class="md-nav__link">
+  <a href="#_13" class="md-nav__link">
     <span class="md-ellipsis">
       
         練習問題
@@ -3969,7 +3980,7 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#_13" class="md-nav__link">
+  <a href="#_14" class="md-nav__link">
     <span class="md-ellipsis">
       
         まとめ
@@ -7062,6 +7073,9 @@ Failed Checks: unwinding assertion loop 1
 Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 </code></pre></div>
 <p>有界検査は、区切りの<strong>中</strong>を、全部調べます。しかし、<strong>書いた表明</strong>しか調べません。区切りと同じくらい、表明の漏れが、見落としの原因です。</p>
+<h3 id="_10">前提が厳しすぎると、何も調べないまま通る<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h3>
+<p><code>kani::assume</code> で入力を絞りすぎると、<strong>条件を満たす入力が 1 つもなく</strong>、表明が空振りしても検証は成功します。これを見つけるのが <code>kani::cover!</code> です。「この条件に到達する入力がある」ことを確かめます。</p>
+<p>この連載では、引当のハーネス（2 ロット）と購入単位のハーネスに、<code>cover!</code> を足しました（引き当てた場合、2 ロットにまたがる場合、倍数の場合、倍数でない場合）。実行結果は、<code>2 of 2 cover properties satisfied</code>（どちらのハーネスも）です。cover が <code>UNSATISFIABLE</code> になったら、前提が厳しすぎます。</p>
 <h3 id="kani-rust">Kani が見つけた Rust の端<a class="headerlink" href="#kani-rust" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -7090,7 +7104,7 @@ Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 </tbody>
 </table>
 <p>どれも、<strong>端の 1 点</strong>です。ランダムな入力は、端を引きません。Kani は、端を含めて全部を調べるので、見つけます。</p>
-<h3 id="_10">予想の答え合わせ<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h3>
+<h3 id="_11">予想の答え合わせ<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
 <tr>
@@ -7160,7 +7174,7 @@ Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 <li><strong>範囲を区切れない性質は Verus</strong>：履歴の長さ・ロット数に上限がない性質は、Verus の帰納で証明します</li>
 <li><strong>両方で書く</strong>：同じ性質を両方で言うと、片方の見落とし（書き忘れ、区切り）を、もう片方が拾います（この連載の第 3・4・5 章）</li>
 </ul>
-<h2 id="_11">規則で言うと<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
+<h2 id="_12">規則で言うと<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -7188,7 +7202,7 @@ Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 </tbody>
 </table>
 <p><strong>このモデルが成り立たない場面</strong>：ハーネスの <code>kani::any()</code> が、実際の入力の分布を、すべて覆っているとは限りません。外部のデータ（保存された履歴）は、<code>assume</code> で絞らずに、<code>applicable</code> を満たすかを実行時に検査する、という分担が要ります（この連載の Rust 版では、読み込みの検査を書いていません。第 9 章の <code>InMemoryEventStore</code> は、<code>decide</code> が返したイベントだけを保存します）。</p>
-<h2 id="_12">練習問題<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h2>
+<h2 id="_13">練習問題<a class="headerlink" href="#_13" title="Permanent link">&para;</a></h2>
 <ol>
 <li>第 5 章の <code>multiple_check</code> の範囲を、<code>quantity &lt;= 1000 &amp;&amp; unit &lt;= 100</code> から <code>quantity &lt;= 100000</code> に広げると、時間はどうなりますか</li>
 <li>第 4 章のハーネスに、使えないロットの不干渉の表明を足して、「使えるかの判定を外す」誤実装が見つかることを確かめてください</li>
@@ -7205,7 +7219,7 @@ Complete - 1 successfully verified harnesses, 0 failures, 1 total.
 
 </details>
 
-<h2 id="_13">まとめ<a class="headerlink" href="#_13" title="Permanent link">&para;</a></h2>
+<h2 id="_14">まとめ<a class="headerlink" href="#_14" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Kani は、<code>kani::any()</code> を記号にして、区切った範囲の中を全部調べます。区切りは、<code>unwind</code>・データの大きさ・値の範囲の 3 つです</li>
 <li>区切りを大きくすると、時間は増え続けました。剰余は、範囲を区切らないと終わりませんでした</li>
