@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord } from './series.js';
+import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord } from './series.js';
 
 test('resolveSeries: 指定がなければ Scala 版（bouquet）', () => {
   assert.equal(resolveSeries([], {}).name, 'bouquet');
@@ -70,4 +70,53 @@ test('checkGradleRecord: 失敗したテスト・反駁された証明・不明�
   assert.deepEqual(checkGradleRecord(ok), []);
   const bad = { tests: { succeeded: 1, failed: 2 }, proofs: { total: 3, verified: 0, refuted: 2, unknown: 1 } };
   assert.equal(checkGradleRecord(bad).length, 3);
+});
+
+// ---------- Rust 版（cargo + Kani + Verus） ----------
+
+const CARGO_LOG = [
+  'running 3 tests',
+  'test order::shipping::tests::december_25_ships_december_24 ... ok',
+  'test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s',
+  'running 0 tests',
+  'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s',
+  'Complete - 1 successfully verified harnesses, 0 failures, 1 total.',
+  'verification results:: 2 verified, 0 errors',
+].join('\n');
+
+test('SERIES: Rust 版は .rs を見て、--cargo-log= でログを受け取る', () => {
+  const rust = resolveSeries(['--series=rust'], {});
+  assert.equal(rust.name, 'rust');
+  assert.equal(rust.logOption, '--cargo-log=');
+  assert.ok(rust.sourceDirs.some((d) => d.exts.includes('.rs')));
+  assert.equal(rust.reportFile, null);
+});
+
+test('parseCargoLog: cargo test の件数（全ターゲットの合計）、Kani のハーネス、Verus の検証を読む', () => {
+  assert.deepEqual(parseCargoLog(CARGO_LOG), {
+    tests: { succeeded: 3, failed: 0 },
+    kani: { verified: 1, failed: 0, total: 1 },
+    verus: { verified: 2, errors: 0 },
+  });
+});
+
+test('parseCargoLog: 3 つのどれかの要約がなければ、名前を添えてエラーにする', () => {
+  assert.throws(() => parseCargoLog(CARGO_LOG.replace(/.*test result.*\n?/g, '')), /cargo test/);
+  assert.throws(() => parseCargoLog(CARGO_LOG.replace(/Complete.*\n/, '')), /Kani/);
+  assert.throws(() => parseCargoLog(CARGO_LOG.replace(/verification results.*/, '')), /Verus/);
+});
+
+test('verifyCargoLog: 記録と同じなら問題なし、違えば件数を添えて報告する', () => {
+  const record = parseCargoLog(CARGO_LOG);
+  assert.deepEqual(verifyCargoLog(record, CARGO_LOG), []);
+  const problems = verifyCargoLog(record, CARGO_LOG.replace('2 verified', '3 verified'));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /Verus.*2.*3/s);
+});
+
+test('checkCargoRecord: 失敗したテスト・Kani の失敗・Verus のエラーがあれば報告する', () => {
+  const ok = parseCargoLog(CARGO_LOG);
+  assert.deepEqual(checkCargoRecord(ok), []);
+  const bad = { tests: { succeeded: 1, failed: 2 }, kani: { verified: 0, failed: 1, total: 1 }, verus: { verified: 0, errors: 1 } };
+  assert.equal(checkCargoRecord(bad).length, 3);
 });

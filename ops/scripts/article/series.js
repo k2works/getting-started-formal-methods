@@ -69,6 +69,50 @@ export function checkGradleRecord(record) {
   return problems;
 }
 
+// ---------- Rust 版（cargo + Kani + Verus） ----------
+
+/**
+ * cargo test・cargo kani・verus の出力を 1 つにつないだログから、件数を読む。
+ * テスト: `test result: ok. N passed; M failed`（ターゲットごとに出るので合計する）
+ * Kani: `Complete - N successfully verified harnesses, M failures, T total.`
+ * Verus: `verification results:: N verified, M errors`
+ */
+export function parseCargoLog(log) {
+  const results = [...log.matchAll(/test result: \w+\. (\d+) passed; (\d+) failed/g)];
+  if (results.length === 0) throw new Error('ログに cargo test の要約（test result: …）がありません');
+  const sum = (i) => results.reduce((n, m) => n + Number(m[i]), 0);
+  const k = log.match(/Complete - (\d+) successfully verified harnesses, (\d+) failures, (\d+) total/);
+  if (!k) throw new Error('ログに Kani の要約（Complete - N successfully verified harnesses …）がありません');
+  const v = log.match(/verification results:: (\d+) verified, (\d+) errors/);
+  if (!v) throw new Error('ログに Verus の要約（verification results:: …）がありません');
+  return {
+    tests: { succeeded: sum(1), failed: sum(2) },
+    kani: { verified: Number(k[1]), failed: Number(k[2]), total: Number(k[3]) },
+    verus: { verified: Number(v[1]), errors: Number(v[2]) },
+  };
+}
+
+export function verifyCargoLog(record, log) {
+  const actual = parseCargoLog(log);
+  const problems = [];
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const names = { tests: 'テスト', kani: 'Kani', verus: 'Verus' };
+  for (const key of Object.keys(names)) {
+    if (!same(record[key], actual[key])) {
+      problems.push(`${names[key]}の件数が記録と違います。記録: ${JSON.stringify(record[key])}、実測: ${JSON.stringify(actual[key])}`);
+    }
+  }
+  return problems;
+}
+
+export function checkCargoRecord(record) {
+  const problems = [];
+  if (record.tests.failed !== 0) problems.push(`失敗したテストが ${record.tests.failed} 件あります`);
+  if (record.kani.failed !== 0) problems.push(`失敗した Kani のハーネスが ${record.kani.failed} 件あります`);
+  if (record.verus.errors !== 0) problems.push(`Verus のエラーが ${record.verus.errors} 件あります`);
+  return problems;
+}
+
 // ---------- 設定 ----------
 
 export const SERIES = {
@@ -101,6 +145,19 @@ export const SERIES = {
     parseLog: parseGradleLog,
     verifyLog: verifyGradleLog,
     checkRecord: checkGradleRecord,
+    checkSavedTests,
+  },
+  rust: {
+    name: 'rust',
+    articleDir: path.join('docs', 'article', 'bouquet-formal-methods-rust'),
+    recordFile: path.join('docs', 'article', 'bouquet-formal-methods-rust', 'results', 'bouquet-rust.json'),
+    sourceDirs: [{ dir: path.join('apps', 'bouquet-rust'), exts: ['.rs', '.toml'] }],
+    reportFile: null,
+    linkChecked: [...chapters(2), 'index.md'],
+    logOption: '--cargo-log=',
+    parseLog: parseCargoLog,
+    verifyLog: verifyCargoLog,
+    checkRecord: checkCargoRecord,
     checkSavedTests,
   },
 };
