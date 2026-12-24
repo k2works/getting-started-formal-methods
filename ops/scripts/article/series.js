@@ -45,7 +45,11 @@ export function parseGradleLog(log) {
   const p = log.match(/bmc4j: (\d+) proofs -> (\d+) verified, (\d+) refuted, (\d+) unknown/);
   if (!p) throw new Error('ログに bmc4j の要約（bmc4j: N proofs -> …）がありません');
   const [total, verified, refuted, unknown] = p.slice(1).map(Number);
-  return { tests: { succeeded: Number(t[1]), failed: Number(t[2]) }, proofs: { total, verified, refuted, unknown } };
+  const result = { tests: { succeeded: Number(t[1]), failed: Number(t[2]) }, proofs: { total, verified, refuted, unknown } };
+  // concurrency モジュール（Lincheck）のテスト件数。ログにあるときだけ読む
+  const c = log.match(/\[concurrency\]\s*Tests: succeeded (\d+), failed (\d+)/);
+  if (c) result.concurrency = { succeeded: Number(c[1]), failed: Number(c[2]) };
+  return result;
 }
 
 export function verifyGradleLog(record, log) {
@@ -54,6 +58,9 @@ export function verifyGradleLog(record, log) {
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   if (!same(record.tests, actual.tests)) {
     problems.push(`テストの件数が記録と違います。記録: ${JSON.stringify(record.tests)}、実測: ${JSON.stringify(actual.tests)}`);
+  }
+  if (!same(record.concurrency, actual.concurrency)) {
+    problems.push(`並行のテストの件数が記録と違います。記録: ${JSON.stringify(record.concurrency)}、実測: ${JSON.stringify(actual.concurrency)}`);
   }
   if (!same(record.proofs, actual.proofs)) {
     problems.push(`証明の件数が記録と違います。記録: ${JSON.stringify(record.proofs)}、実測: ${JSON.stringify(actual.proofs)}`);
@@ -64,6 +71,7 @@ export function verifyGradleLog(record, log) {
 export function checkGradleRecord(record) {
   const problems = [];
   if (record.tests.failed !== 0) problems.push(`失敗したテストが ${record.tests.failed} 件あります`);
+  if (record.concurrency && record.concurrency.failed !== 0) problems.push(`失敗した並行のテストが ${record.concurrency.failed} 件あります`);
   if (record.proofs.refuted !== 0) problems.push(`反駁された証明が ${record.proofs.refuted} 件あります`);
   if (record.proofs.unknown !== 0) problems.push(`結果が unknown の証明が ${record.proofs.unknown} 件あります`);
   return problems;
@@ -142,7 +150,7 @@ export const SERIES = {
     recordFile: path.join('docs', 'article', 'bouquet-formal-methods-kotlin', 'results', 'bouquet-kotlin.json'),
     sourceDirs: [{ dir: path.join('apps', 'bouquet-kotlin'), exts: ['.kt', '.kts'] }],
     reportFile: null,
-    linkChecked: [...chapters(6), 'index.md'],
+    linkChecked: [...chapters(9), 'index.md'],
     logOption: '--gradle-log=',
     parseLog: parseGradleLog,
     verifyLog: verifyGradleLog,

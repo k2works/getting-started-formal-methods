@@ -1,0 +1,24 @@
+= The execution has hung =
+| ---------------------------------- |
+|     Thread 1     |    Thread 2     |
+| ---------------------------------- |
+| second(): <hung> | first(): <hung> |
+| ---------------------------------- |
+
+
+The following interleaving leads to the error:
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|                                                  Thread 1                                                   |                                                Thread 2                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|                                                                                                             | first(): <hung>                                                                                        |
+|                                                                                                             |   store.allocateAThenB(Allocate#1, Allocate#2) at UnorderedLocksTest.first(DoubleAllocationSpec.kt:73) |
+|                                                                                                             |     MONITORENTER at TwoItemStore.allocateAThenB(StockStore.kt:62)                                      |
+|                                                                                                             |     switch                                                                                             |
+| second(): <hung>                                                                                            |                                                                                                        |
+|   store.allocateOtherOrder(Allocate#3, Allocate#4) at UnorderedLocksTest.second(DoubleAllocationSpec.kt:75) |                                                                                                        |
+|     MONITORENTER at TwoItemStore.allocateOtherOrder(StockStore.kt:69)                                       |                                                                                                        |
+|     MONITORENTER at TwoItemStore.allocateOtherOrder(StockStore.kt:69)                                       |                                                                                                        |
+|     switch (reason: lock is already acquired)                                                               |                                                                                                        |
+|                                                                                                             |     MONITORENTER at TwoItemStore.allocateAThenB(StockStore.kt:63)                                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+All unfinished threads are in deadlock

@@ -57,7 +57,7 @@ cd getting-started-formal-methods/apps/bouquet-kotlin
 期待する結果は、次のとおりです（件数は記録ファイルの値です）。
 
 ```text
-[domain-test] Tests: succeeded 96, failed 0
+[domain-test] Tests: succeeded 99, failed 0
 bmc4j: 17 proofs -> 17 verified, 0 refuted, 0 unknown
 ```
 
