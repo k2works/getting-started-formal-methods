@@ -1,0 +1,4 @@
+running 2 tests
+test store_race::two_writers_without_a_version_check_both_succeed - should panic ... ok
+test store_race::two_writers_from_the_same_version_succeed_only_once ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.01s

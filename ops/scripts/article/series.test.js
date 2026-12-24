@@ -83,6 +83,7 @@ const CARGO_LOG = [
   'Complete - 1 successfully verified harnesses, 0 failures, 1 total.',
   'verification results:: 2 verified, 0 errors',
   'verification results:: 62 verified, 0 errors',
+  'verification results:: 5 verified, 0 errors',
 ].join('\n');
 
 test('SERIES: Rust 版は .rs を見て、--cargo-log= でログを受け取る', () => {
@@ -99,12 +100,13 @@ test('parseCargoLog: cargo test の件数（全ターゲットの合計）、Kan
     kani: { verified: 1, failed: 0, total: 1 },
     verus: { verified: 2, errors: 0 },
     verusCrate: { verified: 62, errors: 0 },
+    verusApplication: { verified: 5, errors: 0 },
   });
 });
 
-test('parseCargoLog: Verus の要約は 2 つ要る（1 つ目は第 1 章の例、2 つ目は domain クレート）', () => {
-  const one = CARGO_LOG.replace(/\nverification results:: 62.*/, '');
-  assert.throws(() => parseCargoLog(one), /Verus.*2/);
+test('parseCargoLog: Verus の要約は 3 つ要る（第 1 章の例、domain クレート、application）', () => {
+  const two = CARGO_LOG.replace(/\nverification results:: 5 verified.*/, '');
+  assert.throws(() => parseCargoLog(two), /Verus.*3/);
 });
 
 test('parseCargoLog: 3 つのどれかの要約がなければ、名前を添えてエラーにする', () => {
@@ -129,8 +131,9 @@ test('checkCargoRecord: 失敗したテスト・Kani の失敗・Verus のエラ
     kani: { verified: 0, failed: 1, total: 1 },
     verus: { verified: 0, errors: 1 },
     verusCrate: { verified: 0, errors: 1 },
+    verusApplication: { verified: 0, errors: 1 },
   };
-  assert.equal(checkCargoRecord(bad).length, 4);
+  assert.equal(checkCargoRecord(bad).length, 5);
 });
 
 test('parseGradleLog: concurrency モジュールの件数があれば、読む。なければ含めない', () => {

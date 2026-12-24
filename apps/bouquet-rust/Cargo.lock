@@ -67,9 +67,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "bouquet-application"
+version = "0.1.0"
+dependencies = [
+ "bouquet-domain",
+ "proptest",
+ "verus_builtin",
+ "verus_builtin_macros",
+ "vstd",
+]
+
+[[package]]
 name = "bouquet-concurrency"
 version = "0.1.0"
 dependencies = [
+ "bouquet-application",
  "loom",
 ]
 

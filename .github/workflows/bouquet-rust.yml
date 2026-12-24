@@ -84,8 +84,8 @@ jobs:
           set -o pipefail
           export VERUS_Z3_PATH="$HOME/verus/source/z3"
           VERUS="$HOME/verus/source/target-verus/release/verus"
-          # Verus の要約は 2 つ（1 つ目: 第 1 章の例、2 つ目: domain クレート）。順序は series.js の parseCargoLog と合わせる
-          { cargo test 2>&1; cargo kani 2>&1; "$VERUS" verus/ship_date.rs 2>&1; "$VERUS" --crate-type=lib domain/src/lib.rs 2>&1; } | tee /tmp/rust-run.log
+          # Verus の要約は 3 つ（1 つ目: 第 1 章の例、2 つ目: domain クレート、3 つ目: application の store.rs）。順序は series.js の parseCargoLog と合わせる
+          { cargo test 2>&1; cargo kani 2>&1; "$VERUS" verus/ship_date.rs 2>&1; "$VERUS" --crate-type=lib domain/src/lib.rs 2>&1; "$VERUS" --crate-type=lib application/src/store.rs 2>&1; } | tee /tmp/rust-run.log
 
       # 第 8 章：loom の行き詰まりの報告は、プロセスを異常終了させる。`#[ignore]` のテストを単独で動かし、deadlock の行を確かめる
       - name: Check the loom deadlock report

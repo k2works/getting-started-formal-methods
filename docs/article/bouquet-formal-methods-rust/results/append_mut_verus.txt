@@ -1,0 +1,4 @@
+error: postcondition not satisfied
+   |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+verification results:: 4 verified, 1 errors
+error: aborting due to 1 previous error
