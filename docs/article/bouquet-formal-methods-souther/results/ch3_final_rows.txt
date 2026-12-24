@@ -1,0 +1,9 @@
+bouquet.order                                            measurement: complete
+  placeOrder               implemented   rows 3    pending 0
+  shipOrder                implemented   rows 9    pending 0
+  changeDeliveryDate       implemented   rows 10   pending 0
+  evolve                   implemented   rows 8    pending 0
+  replay                   implemented   rows 5    pending 0
+...
+9 behaviors: 9 implemented, 0 unimplemented, 0 injected; 0 rows waiting for a `let`.
+adequacy: satisfied

@@ -1,0 +1,10 @@
+-- INVARIANT  E2010 ------------------------order.sou:101:25
+
+101|                 order = Order {
+                             ^
+
+37|     invariant Date.addDays(1, shipDate) == deliveryDate.value
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+The value being built is one this clause rejects.
+
+Constructing `Order` here violates its invariant: the value being built is one the invariant rejects. Fix the value.

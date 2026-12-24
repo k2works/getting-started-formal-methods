@@ -1,0 +1,86 @@
+module bouquet.product exposing (
+    ItemId,
+    Quantity,
+    CompositionLine,
+    LineRemoved,
+    scaleLine,
+    scaleLines,
+    removeOne
+)
+
+// article:begin product-values
+// INV-03: 数量は正である。構築のたびに検査される
+data ItemId = Int
+    invariant value >= 1
+
+data Quantity = Int
+    invariant value >= 1
+// article:end product-values
+
+data CompositionLine =
+    { item: ItemId
+    , quantity: Quantity
+    }
+
+// article:begin product-scale
+behavior scaleLine : (line: CompositionLine, bouquets: Quantity) -> CompositionLine
+    constructs CompositionLine, Quantity
+
+let scaleLine (line, bouquets) =
+    CompositionLine { item = line.item, quantity = Quantity(line.quantity.value * bouquets.value) }
+// article:end product-scale
+
+behavior scaleLines : (lines: List<CompositionLine>, bouquets: Quantity) -> List<CompositionLine>
+
+let scaleLines (lines, bouquets) = List.map((l) -> scaleLine(l, bouquets), lines)
+
+example scaleLine
+    | "three roses for two bouquets"
+        : (CompositionLine { item = ItemId(1), quantity = Quantity(3) }, Quantity(2))
+        -> CompositionLine { item = ItemId(1), quantity = Quantity(6) }
+    | "one bouquet leaves the line as it is"
+        : (CompositionLine { item = ItemId(2), quantity = Quantity(1) }, Quantity(1))
+        -> CompositionLine { item = ItemId(2), quantity = Quantity(1) }
+
+example scaleLines
+    | "an empty composition stays empty" : ([], Quantity(2)) -> []
+    | "every line is scaled"
+        : (
+            [
+                CompositionLine { item = ItemId(1), quantity = Quantity(3) },
+                CompositionLine { item = ItemId(2), quantity = Quantity(1) }
+            ],
+            Quantity(2)
+        )
+        -> [
+            CompositionLine { item = ItemId(1), quantity = Quantity(6) },
+            CompositionLine { item = ItemId(2), quantity = Quantity(2) }
+        ]
+
+// article:begin product-remove
+// 1 本減らす。最後の 1 本を減らすと数量が 0 になるので、その入力は業務上の結果（行が消える）にする
+data LineRemoved =
+    { item: ItemId
+    }
+
+behavior removeOne : (line: CompositionLine) -> CompositionLine | LineRemoved
+    constructs CompositionLine, Quantity, LineRemoved
+
+let removeOne (line) = {
+    guard line.quantity.value > 1 else LineRemoved { item = line.item }
+    CompositionLine { item = line.item, quantity = Quantity(line.quantity.value - 1) }
+}
+// article:end product-remove
+
+// article:begin product-remove-examples
+example removeOne
+    | "three become two"
+        : (CompositionLine { item = ItemId(1), quantity = Quantity(3) })
+        -> CompositionLine { item = ItemId(1), quantity = Quantity(2) }
+    | "two become one (the line the guard keeps)"
+        : (CompositionLine { item = ItemId(1), quantity = Quantity(2) })
+        -> CompositionLine { item = ItemId(1), quantity = Quantity(1) }
+    | "the last one removes the line"
+        : (CompositionLine { item = ItemId(1), quantity = Quantity(1) })
+        -> LineRemoved { item = ItemId(1) }
+// article:end product-remove-examples

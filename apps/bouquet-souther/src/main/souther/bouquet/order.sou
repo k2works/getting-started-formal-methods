@@ -1,0 +1,716 @@
+module bouquet.order exposing (
+    OrderId,
+    Order,
+    OrderState,
+    Initial,
+    Placed,
+    Shipped,
+    OrderEvent,
+    OrderPlaced,
+    OrderShipped,
+    DeliveryDateChanged,
+    AlreadyPlaced,
+    NotPlaced,
+    AlreadyShipped,
+    OrderIdMismatch,
+    InsufficientStock,
+    placeOrder,
+    shipOrder,
+    changeDeliveryDate,
+    evolve,
+    replay
+)
+
+import bouquet.ship ( DeliveryDate, shipDateOf )
+import bouquet.product ( Quantity )
+
+data OrderId = Int
+    invariant value >= 1
+
+// article:begin order-type
+data Order =
+    { id: OrderId
+    , quantity: Quantity
+    , deliveryDate: DeliveryDate
+    , shipDate: Date
+    }
+    invariant Date.addDays(1, shipDate) == deliveryDate.value
+// article:end order-type
+
+// article:begin order-state
+data Initial
+data Placed =
+    { order: Order
+    }
+data Shipped =
+    { order: Order
+    }
+data OrderState = Initial | Placed | Shipped
+// article:end order-state
+
+// article:begin order-events
+data OrderPlaced =
+    { order: Order
+    }
+data OrderShipped =
+    { orderId: OrderId
+    }
+data DeliveryDateChanged =
+    { orderId: OrderId
+    , newDate: DeliveryDate
+    }
+data OrderEvent = OrderPlaced | OrderShipped | DeliveryDateChanged
+// article:end order-events
+
+// article:begin order-errors
+data AlreadyPlaced =
+    { orderId: OrderId
+    }
+data NotPlaced =
+    { orderId: OrderId
+    }
+data AlreadyShipped =
+    { orderId: OrderId
+    }
+data OrderIdMismatch =
+    { expected: OrderId
+    , actual: OrderId
+    }
+data InsufficientStock =
+    { orderId: OrderId
+    }
+// article:end order-errors
+
+// article:begin order-is-order
+let isOrder (order: Order, id: OrderId) = order.id == id
+// article:end order-is-order
+
+// article:begin order-place
+behavior placeOrder : (
+    state: OrderState,
+    id: OrderId,
+    quantity: Quantity,
+    deliveryDate: DeliveryDate
+) -> OrderPlaced | AlreadyPlaced
+    constructs OrderPlaced, AlreadyPlaced, Order
+
+let placeOrder (state, id, quantity, deliveryDate) =
+    match state with
+        | Initial
+            -> OrderPlaced {
+                order = Order {
+                    id = id,
+                    quantity = quantity,
+                    deliveryDate = deliveryDate,
+                    shipDate = shipDateOf(deliveryDate)
+                }
+            }
+        | Placed { order } -> AlreadyPlaced { orderId = id }
+        | Shipped { order } -> AlreadyPlaced { orderId = id }
+// article:end order-place
+
+// article:begin order-ship
+behavior shipOrder : (
+    state: OrderState,
+    id: OrderId
+) -> OrderShipped | NotPlaced | AlreadyShipped | OrderIdMismatch
+    constructs OrderShipped, NotPlaced, AlreadyShipped, OrderIdMismatch
+
+let shipOrder (state, id) =
+    match state with
+        | Initial -> NotPlaced { orderId = id }
+        | Placed { order }
+            -> {
+                guard isOrder(order, id) else OrderIdMismatch { expected = order.id, actual = id }
+                OrderShipped { orderId = id }
+            }
+        | Shipped { order }
+            -> {
+                guard isOrder(order, id) else OrderIdMismatch { expected = order.id, actual = id }
+                AlreadyShipped { orderId = id }
+            }
+// article:end order-ship
+
+// article:begin order-change
+behavior changeDeliveryDate : (
+    state: OrderState,
+    id: OrderId,
+    newDate: DeliveryDate,
+    stockEnough: Bool
+) -> DeliveryDateChanged | NotPlaced | AlreadyShipped | OrderIdMismatch | InsufficientStock
+    constructs DeliveryDateChanged, NotPlaced, AlreadyShipped, OrderIdMismatch, InsufficientStock
+
+let changeDeliveryDate (state, id, newDate, stockEnough) =
+    match state with
+        | Initial -> NotPlaced { orderId = id }
+        | Placed { order }
+            -> {
+                guard isOrder(order, id) else OrderIdMismatch { expected = order.id, actual = id }
+                guard stockEnough else InsufficientStock { orderId = id }
+                DeliveryDateChanged { orderId = id, newDate = newDate }
+            }
+        | Shipped { order }
+            -> {
+                guard isOrder(order, id) else OrderIdMismatch { expected = order.id, actual = id }
+                AlreadyShipped { orderId = id }
+            }
+// article:end order-change
+
+// article:begin order-evolve
+behavior evolve : (state: OrderState, event: OrderEvent) -> OrderState
+    constructs Placed, Shipped, Order
+
+let evolve (state, event) =
+    match state with
+        | Initial
+            -> match event with
+                | OrderPlaced { order } -> Placed { order = order }
+                | OrderShipped { orderId } -> state
+                | DeliveryDateChanged { orderId, newDate } -> state
+        | Placed { order }
+            -> match event with
+                | OrderPlaced { order = o } -> state
+                | OrderShipped { orderId } -> Shipped { order = order }
+                | DeliveryDateChanged { orderId, newDate }
+                    -> Placed {
+                        order = Order {
+                            id = order.id,
+                            quantity = order.quantity,
+                            deliveryDate = newDate,
+                            shipDate = shipDateOf(newDate)
+                        }
+                    }
+        | Shipped { order } -> state
+// article:end order-evolve
+
+// article:begin order-replay
+behavior replay : (state: OrderState, events: List<OrderEvent>) -> OrderState
+
+let replay (state, events) = List.fold((s, e) -> evolve(s, e), state, events)
+// article:end order-replay
+
+example placeOrder
+    | "an initial state places the order, shipping the day before"
+        : (Initial, OrderId(1), Quantity(3), DeliveryDate(Date("2026-12-25")))
+        -> OrderPlaced {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-25")),
+                shipDate = Date("2026-12-24")
+            }
+        }
+    | "a placed order is not placed twice"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1),
+            Quantity(3),
+            DeliveryDate(Date("2026-12-25"))
+        )
+        -> AlreadyPlaced { orderId = OrderId(1) }
+    | "a shipped order is not placed again"
+        : (
+            Shipped {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1),
+            Quantity(3),
+            DeliveryDate(Date("2026-12-25"))
+        )
+        -> AlreadyPlaced { orderId = OrderId(1) }
+
+example shipOrder
+    | "nothing to ship before placing" : (Initial, OrderId(1)) -> NotPlaced { orderId = OrderId(1) }
+    | "a placed order ships"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1)
+        )
+        -> OrderShipped { orderId = OrderId(1) }
+    | "a placed order of another id is refused"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(2)
+        )
+        -> OrderIdMismatch { expected = OrderId(1), actual = OrderId(2) }
+    | "a shipped order does not ship twice"
+        : (
+            Shipped {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1)
+        )
+        -> AlreadyShipped { orderId = OrderId(1) }
+    | "a shipped order of another id is refused"
+        : (
+            Shipped {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(2)
+        )
+        -> OrderIdMismatch { expected = OrderId(1), actual = OrderId(2) }
+    | "the order is 2, asked for 2"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(2),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(2)
+        )
+        -> OrderShipped { orderId = OrderId(2) }
+    | "one above: the order is 2, asked for 1"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(2),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1)
+        )
+        -> OrderIdMismatch { expected = OrderId(2), actual = OrderId(1) }
+    | "far below: the order is 1, asked for 3"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(3)
+        )
+        -> OrderIdMismatch { expected = OrderId(1), actual = OrderId(3) }
+    | "far above: the order is 3, asked for 1"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(3),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1)
+        )
+        -> OrderIdMismatch { expected = OrderId(3), actual = OrderId(1) }
+
+example changeDeliveryDate
+    | "nothing to change before placing"
+        : (Initial, OrderId(1), DeliveryDate(Date("2026-12-28")), true)
+        -> NotPlaced { orderId = OrderId(1) }
+    | "a placed order moves its delivery date"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1),
+            DeliveryDate(Date("2026-12-28")),
+            true
+        )
+        -> DeliveryDateChanged { orderId = OrderId(1), newDate = DeliveryDate(Date("2026-12-28")) }
+    | "no stock on the new ship date"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1),
+            DeliveryDate(Date("2026-12-28")),
+            false
+        )
+        -> InsufficientStock { orderId = OrderId(1) }
+    | "a placed order of another id is refused"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(2),
+            DeliveryDate(Date("2026-12-28")),
+            true
+        )
+        -> OrderIdMismatch { expected = OrderId(1), actual = OrderId(2) }
+    | "a shipped order cannot move"
+        : (
+            Shipped {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1),
+            DeliveryDate(Date("2026-12-28")),
+            true
+        )
+        -> AlreadyShipped { orderId = OrderId(1) }
+    | "a shipped order of another id is refused"
+        : (
+            Shipped {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(2),
+            DeliveryDate(Date("2026-12-28")),
+            true
+        )
+        -> OrderIdMismatch { expected = OrderId(1), actual = OrderId(2) }
+    | "the order is 2, asked for 2"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(2),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(2),
+            DeliveryDate(Date("2026-12-28")),
+            true
+        )
+        -> DeliveryDateChanged { orderId = OrderId(2), newDate = DeliveryDate(Date("2026-12-28")) }
+    | "one above: the order is 2, asked for 1"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(2),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1),
+            DeliveryDate(Date("2026-12-28")),
+            true
+        )
+        -> OrderIdMismatch { expected = OrderId(2), actual = OrderId(1) }
+    | "far below: the order is 1, asked for 3"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(3),
+            DeliveryDate(Date("2026-12-28")),
+            true
+        )
+        -> OrderIdMismatch { expected = OrderId(1), actual = OrderId(3) }
+    | "far above: the order is 3, asked for 1"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(3),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderId(1),
+            DeliveryDate(Date("2026-12-28")),
+            true
+        )
+        -> OrderIdMismatch { expected = OrderId(3), actual = OrderId(1) }
+
+example evolve
+    | "placing an initial order"
+        : (
+            Initial,
+            OrderPlaced {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            }
+        )
+        -> Placed {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-25")),
+                shipDate = Date("2026-12-24")
+            }
+        }
+    | "shipping a placed order"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderShipped { orderId = OrderId(1) }
+        )
+        -> Shipped {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-25")),
+                shipDate = Date("2026-12-24")
+            }
+        }
+    | "changing the delivery date of a placed order"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            DeliveryDateChanged { orderId = OrderId(1), newDate = DeliveryDate(Date("2026-12-28")) }
+        )
+        -> Placed {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-28")),
+                shipDate = Date("2026-12-27")
+            }
+        }
+    | "a shipped order does not move"
+        : (
+            Shipped {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            DeliveryDateChanged { orderId = OrderId(1), newDate = DeliveryDate(Date("2026-12-28")) }
+        )
+        -> Shipped {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-25")),
+                shipDate = Date("2026-12-24")
+            }
+        }
+    | "an initial order ignores a shipment"
+        : (Initial, OrderShipped { orderId = OrderId(1) })
+        -> Initial
+    | "an initial order ignores a date change"
+        : (
+            Initial,
+            DeliveryDateChanged { orderId = OrderId(1), newDate = DeliveryDate(Date("2026-12-28")) }
+        )
+        -> Initial
+    | "a shipped order ignores a placement"
+        : (
+            Shipped {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderPlaced {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            }
+        )
+        -> Shipped {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-25")),
+                shipDate = Date("2026-12-24")
+            }
+        }
+    | "a placed order ignores a second placement"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            OrderPlaced {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            }
+        )
+        -> Placed {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-25")),
+                shipDate = Date("2026-12-24")
+            }
+        }
+
+example replay
+    | "no events leave the state" : (Initial, []) -> Initial
+    | "place, move, ship"
+        : (
+            Initial,
+            [
+                OrderPlaced {
+                    order = Order {
+                        id = OrderId(1),
+                        quantity = Quantity(3),
+                        deliveryDate = DeliveryDate(Date("2026-12-25")),
+                        shipDate = Date("2026-12-24")
+                    }
+                },
+                DeliveryDateChanged {
+                    orderId = OrderId(1),
+                    newDate = DeliveryDate(Date("2026-12-28"))
+                },
+                OrderShipped { orderId = OrderId(1) }
+            ]
+        )
+        -> Shipped {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-28")),
+                shipDate = Date("2026-12-27")
+            }
+        }
+    | "a single placement"
+        : (
+            Initial,
+            [
+                OrderPlaced {
+                    order = Order {
+                        id = OrderId(1),
+                        quantity = Quantity(3),
+                        deliveryDate = DeliveryDate(Date("2026-12-25")),
+                        shipDate = Date("2026-12-24")
+                    }
+                }
+            ]
+        )
+        -> Placed {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-25")),
+                shipDate = Date("2026-12-24")
+            }
+        }
+    | "from a placed order"
+        : (
+            Placed {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            [OrderShipped { orderId = OrderId(1) }]
+        )
+        -> Shipped {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-25")),
+                shipDate = Date("2026-12-24")
+            }
+        }
+    | "from a shipped order"
+        : (
+            Shipped {
+                order = Order {
+                    id = OrderId(1),
+                    quantity = Quantity(3),
+                    deliveryDate = DeliveryDate(Date("2026-12-25")),
+                    shipDate = Date("2026-12-24")
+                }
+            },
+            []
+        )
+        -> Shipped {
+            order = Order {
+                id = OrderId(1),
+                quantity = Quantity(3),
+                deliveryDate = DeliveryDate(Date("2026-12-25")),
+                shipDate = Date("2026-12-24")
+            }
+        }

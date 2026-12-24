@@ -1,0 +1,7 @@
+-- NON-EXHAUSTIVE MATCH  E1201 --------------order.sou:120:5
+
+120|     match state with
+         ^^^^^
+
+This `match` on data `OrderState` does not cover every case.
+Hint: Add a case for: Shipped

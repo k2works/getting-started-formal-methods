@@ -1,0 +1,7 @@
+-- INSUFFICIENT CONSTRUCTION AUTHORITY  E1002 -product.sou:26:1
+
+26| behavior scaleLine : (line: CompositionLine, bouquets: Quantity) -> CompositionLine
+    ^
+
+Behavior `scaleLine` constructs `Quantity` but does not declare `constructs Quantity`.
+Hint: Add `constructs Quantity` to `scaleLine`, or stop constructing Quantity here.
