@@ -53,7 +53,7 @@ export VERUS_Z3_PATH=/path/to/z3
 cargo make build
 ```
 
-ビルドに 7〜8 分かかります（筆者の 4 コアの環境）。できた実行ファイルは `source/target-verus/release/verus` です。
+ビルドに 8〜10 分かかります（筆者の 4 コアの環境で、2 回測って 7.5 分と 9.9 分）。できた実行ファイルは `source/target-verus/release/verus` です。
 
 リポジトリを複製し、テスト・Kani・Verus を実行します。
 
