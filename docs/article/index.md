@@ -18,3 +18,4 @@
 | [実践データベース設計：基幹業務システム編](https://k2works.github.io/practical-database-design/article/) | データベース設計 | 販売管理・財務会計・生産管理の基幹業務システムを題材に、業務フローとデータモデルを体系的に学べます。 |
 | [Docker/Kubernetes 実践コンテナ解説](https://k2works.github.io/getting-started-docker-kubernetes/article/) | コンテナ・オーケストレーション | コンテナの基礎から複数コンテナ構成、Kubernetes、継続的デリバリー、ケーススタディまで実践的に学べます。 |
 | [花束問題で学ぶ形式手法プログラミング](bouquet-formal-methods/index.md) | 形式手法 | 花束 WEB ショップの受注・在庫・発注・出荷を題材に、Stainless による証明、ScalaCheck、TLA+、SPIN を使い分け、何が保証され何が保証されないかを要求 ID ごとに学べます。連載の本文はこのリポジトリにあります（執筆中。現在は序と第 1〜10 章・付録 A・B。全体レビューへの対応中）。 |
+| [花束問題で学ぶ形式手法プログラミング（Rust 版）](bouquet-formal-methods-rust/index.md) | 形式手法 | Scala 版と同じ題材を Rust で書き直し、Verus による証明、Kani による有界モデル検査、proptest を使い分けて、何が保証され何が保証されないかを学びます（執筆中。現在は序と第 1 章）。 |

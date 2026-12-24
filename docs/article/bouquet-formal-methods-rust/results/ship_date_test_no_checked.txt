@@ -1,0 +1,7 @@
+running 3 tests
+test order::shipping::tests::december_25_ships_december_24 ... ok
+test order::shipping::tests::the_earliest_day_has_no_ship_date ... FAILED
+test order::shipping::tests::ship_date_is_the_day_before ... ok
+thread 'order::shipping::tests::the_earliest_day_has_no_ship_date' (4992) panicked at domain/src/order/shipping.rs:23:23:
+attempt to subtract with overflow
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

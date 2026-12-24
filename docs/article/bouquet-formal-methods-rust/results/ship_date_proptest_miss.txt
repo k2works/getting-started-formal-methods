@@ -1,0 +1,2 @@
+$ for i in $(seq 1 50); do ./テスト実行ファイル ship_date_is_the_day_before; done   # checked_sub を外した実装。性質テストだけを 50 回実行
+proptest が i64::MIN を見つけた回数: 0 / 50

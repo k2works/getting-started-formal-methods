@@ -1,0 +1,23 @@
+Check 1: order::shipping::ship_date.panic.1
+	 - Status: FAILURE
+	 - Description: "attempt to subtract with overflow"
+	 - Location: domain/src/order/shipping.rs:23:23 in function order::shipping::ship_date
+Check 2: order::shipping::proofs::ship_date_is_the_day_before.unreachable.1
+	 - Status: SUCCESS
+	 - Description: "unreachable code"
+	 - Location: domain/src/order/shipping.rs:64:15 in function order::shipping::proofs::ship_date_is_the_day_before
+Check 3: order::shipping::proofs::ship_date_is_the_day_before.panic.1
+	 - Status: SUCCESS
+	 - Description: "attempt to add with overflow"
+	 - Location: domain/src/order/shipping.rs:65:32 in function order::shipping::proofs::ship_date_is_the_day_before
+Check 4: order::shipping::proofs::ship_date_is_the_day_before.panic.2
+	 - Status: SUCCESS
+	 - Description: "assertion failed: s.0.0 + 1 == d"
+	 - Location: domain/src/order/shipping.rs:65:24 in function order::shipping::proofs::ship_date_is_the_day_before
+Check 5: order::shipping::proofs::ship_date_is_the_day_before.panic.3
+	 - Status: UNREACHABLE
+	 - Description: "assertion failed: d == i64::MIN"
+	 - Location: domain/src/order/shipping.rs:66:21 in function order::shipping::proofs::ship_date_is_the_day_before
+SUMMARY:
+ ** 1 of 5 failed (1 unreachable)
+VERIFICATION:- FAILED
