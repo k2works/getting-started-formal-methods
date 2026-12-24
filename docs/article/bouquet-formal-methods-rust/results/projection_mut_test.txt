@@ -1,0 +1,4 @@
+test inventory::projection::tests::the_recurrence_holds_on_an_example ... FAILED
+test inventory::projection::tests::projected_stock_adds_incoming_and_subtracts_outgoing_and_expiry ... FAILED
+test inventory::projection::tests::the_recurrence_holds_for_any_plan ... FAILED
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 52 filtered out; finished in 0.00s

@@ -13,4 +13,4 @@ verus_builtin_macros = "0.0.0-2026-12-20-0236"
 proptest = "1"
 
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)', 'cfg(verus_keep_ghost)'] }

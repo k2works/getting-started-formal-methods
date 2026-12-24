@@ -26,7 +26,7 @@
 | [第 9 章 イベントストアと楽観的排他](chapter-09.md) | 版の照合を Verus で証明、同時の書き手を loom で調べる。変更回数の上限（A-35）は `CommandHandler` | 執筆中 |
 | [第 10 章 検証報告書を書く](chapter-10.md) | 全要求 ID の結果と、保証されないこと。未実装も書く | 執筆中 |
 | [付録 A 環境構築の落とし穴](appendix-a.md) | Verus・SPIN のソースビルド、Kani・loom の落とし穴 | 執筆中 |
-| [付録 B AI-DLC の記録](appendix-b.md) | Bolt R0〜R-E と、人が決めたこと | 執筆中 |
+| [付録 B AI-DLC の記録](appendix-b.md) | Bolt R0〜R-F と、人が決めたこと | 執筆中 |
 
 ## 記号表
 
