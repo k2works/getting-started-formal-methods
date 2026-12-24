@@ -1,0 +1,26 @@
+# 花束問題で学ぶ形式手法プログラミング（Rust 版）
+
+花束 WEB ショップの受注・在庫・発注・出荷を題材に、形式手法を手で動かして学ぶ連載の Rust 版です。Verus による証明、Kani による有界モデル検査、proptest による性質テストを使い分け、**何が保証され、何が保証されないか**を要求 ID ごとに言えるようになることを目指します。Scala 版（[花束問題で学ぶ形式手法プログラミング](../bouquet-formal-methods/index.md)）と題材・要求 ID を共有します。
+
+状態：序・第 1 章を執筆中です（Bolt R-A）。計画は[計画書](bolt_ra_plan.md)にあります。
+
+## 読み方
+
+- 読者は、Rust の基本（所有権・`enum`・`Result`）と cargo が読める人です。形式手法の知識は要りません
+- 記事のコードは、リポジトリの実装から機械で差し込み、件数は保存した実行結果と照合しています（`gulp article:check --series=rust`）。写経すると、同じ結果になるはずです
+- 実装は [apps/bouquet-rust](https://github.com/k2works/getting-started-formal-methods/tree/main/apps/bouquet-rust) にあります
+
+## 目次
+
+| 章 | 題材 | 状態 |
+| :-- | :-- | :-- |
+| [序 花束問題と保証の地図](chapter-00.md) | 題材、要求 ID、ツールの使い分け | 執筆中 |
+| [第 1 章 環境と最初の証明](chapter-01.md) | 出荷日は届け日の前日（INV-02）。`i64::MIN` の穴 | 執筆中 |
+
+## 記号表
+
+| 記号 | 意味 |
+| :-- | :-- |
+| INV-nn | 業務の不変条件（要求 ID）。常に成り立つべきこと |
+| L-nn | 活性（Liveness）の要求。いずれ起きるべきこと |
+| BR-nn | 要件定義の業務ルール |
