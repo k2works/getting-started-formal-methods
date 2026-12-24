@@ -200,6 +200,8 @@ nav:
           - Bolt S-C 終了報告: article/bouquet-formal-methods-souther/bolt_sc_report.md
           - Bolt S-D 計画: article/bouquet-formal-methods-souther/bolt_sd_plan.md
           - Bolt S-D 終了報告: article/bouquet-formal-methods-souther/bolt_sd_report.md
+          - Bolt S-E 計画: article/bouquet-formal-methods-souther/bolt_se_plan.md
+          - Bolt S-E 終了報告: article/bouquet-formal-methods-souther/bolt_se_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
