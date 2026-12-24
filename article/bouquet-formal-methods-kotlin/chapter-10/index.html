@@ -6961,7 +6961,7 @@
 </tr>
 <tr>
 <td style="text-align: left;"><code>application</code></td>
-<td style="text-align: left;">16 件成功、0 件失敗（Lincheck を含む）</td>
+<td style="text-align: left;">26 件成功、0 件失敗（Lincheck を含む）</td>
 </tr>
 </tbody>
 </table>
@@ -7021,13 +7021,13 @@
 <td style="text-align: left;">INV-08 出荷済は届け日を変更できない</td>
 <td style="text-align: left;">domain の <code>OrderDecider</code>。状態は受注済・出荷済の 2 つ</td>
 <td style="text-align: left;">有界で証明済、確認、モデルで保証（引用）</td>
-<td style="text-align: left;"><code>application</code> に出荷（<code>ship</code>）は未実装で、殻を通した確認はない。モデルと実装は、機械では結ばれていない（第 6 章の対応表）</td>
+<td style="text-align: left;">殻を通した出荷（<code>ship</code>）のあとで、届け日変更が拒否されることを確認（<code>application</code>）。モデルと実装は、機械では結ばれていない（第 6 章の対応表）</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-09 受注済だけが出荷でき、2 回出荷されない</td>
 <td style="text-align: left;">domain の <code>OrderDecider</code>。同上</td>
 <td style="text-align: left;">有界で証明済（3 手まで）、確認</td>
-<td style="text-align: left;">4 手以上は unknown（第 3 章）。<code>application</code> に出荷は未実装</td>
+<td style="text-align: left;">4 手以上は unknown（第 3 章）。殻を通した出荷（<code>ship</code>）も、再送で 2 回出荷されないことを確認し、消費も確認</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-10 二重引当なし</td>
@@ -7049,9 +7049,9 @@
 </tr>
 <tr>
 <td style="text-align: left;">INV-13 同じイベント列から同じ状態を復元</td>
-<td style="text-align: left;">在庫の <code>replay</code>。受注の <code>replay</code> と、<code>application</code> の <code>Projections</code> の復元は、性質テストが呼んでいない</td>
-<td style="text-align: left;">確認（在庫の <code>replay</code> だけ）</td>
-<td style="text-align: left;">受注の復元は<strong>未確認</strong>。読み取りモデル（<code>ReadModel</code>）は<strong>未実装</strong></td>
+<td style="text-align: left;">在庫の <code>replay</code>。受注の復元（<code>Projections</code>・<code>ReadModel</code>）は、でたらめな操作の列のあとで、受注の <code>replay</code> と一致することを性質テストで確認</td>
+<td style="text-align: left;">確認（在庫の <code>replay</code>、受注の復元）</td>
+<td style="text-align: left;">在庫の復元は、<code>Projections.stock</code> と一致の確認のみ（例示 1 件）。購読して追いかける形の読み取りモデルは写していない</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-14 再送で二重に処理されない</td>
@@ -7092,7 +7092,7 @@
 <li>「いつかは」の約束（L-01・L-02）。この実装では言えない</li>
 <li>TLA+・SPIN のモデルと、Kotlin の実装の一致（対応表と写したテストだけ）</li>
 <li>探索の範囲の外（3 スレッド以上、2 操作以上）</li>
-<li><code>application</code> の既知の制限（解放が Decider を通らない、複数単品が未テスト、出荷・読み取りモデルが未実装。第 9 章）</li>
+<li><code>application</code> の既知の制限（解放が Decider を通らない、複数単品は例示のみ、読み取りモデルは同期の <code>build</code> だけ。第 9 章）</li>
 </ul>
 <h2 id="scala">Scala 版との差<a class="headerlink" href="#scala" title="Permanent link">&para;</a></h2>
 <table>
