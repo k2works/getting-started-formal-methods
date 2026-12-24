@@ -1,0 +1,12 @@
+誤実装 2: 花材が足りるかの確認を外す（!command.stockEnough を false に置き換える）
+[domain-test] Tests: succeeded 48, failed 2
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j < REFUTED OrderProofs.INV-11 届け日変更が通るのは足りるときだけ() (11.9s)
+[domain-proofs] Tests: succeeded 10, failed 1
+bmc4j: 11 proofs -> 10 verified, 1 refuted, 0 unknown (47.9s)
+
+--- 反例（抜粋）---
+org.bmc4j.engine.BmcVerificationError: JBMC refuted bouquet.order.OrderProofs.INV-11 届け日変更が通るのは足りるときだけ
+    counterexample: OrderProofs_2ekind = 1L, delivery = 1L
+      // OrderProofs_2ekind: could not express integer value as a literal — inspect the counterexample above
+      // delivery: could not express integer value as a literal — inspect the counterexample above

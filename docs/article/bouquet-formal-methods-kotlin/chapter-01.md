@@ -57,8 +57,8 @@ cd getting-started-formal-methods/apps/bouquet-kotlin
 期待する結果は、次のとおりです（件数は記録ファイルの値です）。
 
 ```text
-[domain-test] Tests: succeeded 5, failed 0
-bmc4j: 3 proofs -> 3 verified, 0 refuted, 0 unknown
+[domain-test] Tests: succeeded 50, failed 0
+bmc4j: 11 proofs -> 11 verified, 0 refuted, 0 unknown
 ```
 
 > 2 つの落とし穴があります。(1) 依存の取得で Maven Central が `429` を返すことがあります。そのときは、付録 A のミラー設定を使ってください。(2) ロケールが `C` のままだと、日本語のテスト名が検査エンジンに渡るときに壊れ、証明が `UNKNOWN: ENGINE_CRASH` になります。`build.gradle.kts` が、テストの実行時に `LC_ALL=C.UTF-8` を設定します。ほかの方法で実行するときは、自分で設定してください。

@@ -1,0 +1,5 @@
+[domain-test] Tests: succeeded 23, failed 0
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+[domain-proofs] Tests: succeeded 5, failed 0
+bmc4j: 5 proofs -> 5 verified, 0 refuted, 0 unknown (1.8s)
+BUILD SUCCESSFUL in 34s

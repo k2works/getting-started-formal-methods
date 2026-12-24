@@ -96,7 +96,7 @@ export const SERIES = {
     recordFile: path.join('docs', 'article', 'bouquet-formal-methods-kotlin', 'results', 'bouquet-kotlin.json'),
     sourceDirs: [{ dir: path.join('apps', 'bouquet-kotlin'), exts: ['.kt', '.kts'] }],
     reportFile: null,
-    linkChecked: [...chapters(2), 'index.md'],
+    linkChecked: [...chapters(4), 'index.md'],
     logOption: '--gradle-log=',
     parseLog: parseGradleLog,
     verifyLog: verifyGradleLog,

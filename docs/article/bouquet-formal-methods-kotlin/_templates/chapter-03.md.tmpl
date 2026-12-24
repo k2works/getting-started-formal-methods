@@ -1,0 +1,281 @@
+# 第 3 章 Decider と状態遷移：出荷は多くて 1 回
+
+受注の状態は、受け付けて、出荷して、終わります。「出荷は多くて 1 回」（INV-09）を、**コマンドの列**について調べます。この章の主役は Decider です。**判断**（`decide`）と**適用**（`evolve`）を分け、状態遷移を純粋な関数にします。Scala 編は、Stainless でイベント列の全長について帰納で証明しました。Kotlin 編は、bmc4j で**手数を区切って**証明し、区切りの外を性質テストが受け持ちます。この違いを、数字で見ます。
+
+## この章の地図
+
+```plantuml
+@startuml
+title 第 3 章：受注の状態遷移
+
+[*] --> Initial
+Initial --> Placed : PlaceOrder\n（OrderPlaced）
+Placed --> Placed : ChangeDeliveryDate\n（DeliveryDateChanged）
+Placed --> Shipped : Ship\n（OrderShipped）
+Shipped --> [*]
+@enduml
+```
+
+| 概念 | コード |
+| :-- | :-- |
+| 要求 INV-02・INV-08・INV-09・INV-11 | `OrderProofs` の証明 |
+| 状態・コマンド・イベント・エラー | `OrderState`・`OrderCommand`・`OrderEvent`・`OrderError`（`sealed interface`） |
+| 判断 | `OrderDecider.decide`（`Either<OrderError, List<OrderEvent>>` を返す） |
+| 適用 | `OrderDecider.evolve`（事前条件 `require(canApply)`） |
+
+前提：第 2 章を読んでいること。
+
+## 準備
+
+第 1 章と同じです。この章の範囲だけを実行するには、次を使います。
+
+```bash
+cd apps/bouquet-kotlin
+./gradlew :domain-test:test --tests 'bouquet.order.*'
+./gradlew :domain-proofs:test --tests 'bouquet.order.OrderProofs'
+```
+
+## 予想する
+
+答えはこの章の最後の「予想の答え合わせ」にあります。
+
+1. すでに受け付けた受注に、同じ `PlaceOrder` をもう一度送ると、何が返りますか
+2. 受付 → 出荷 → 出荷 の順にコマンドを送ると、イベントは何が出ますか。最後の状態は何ですか
+3. `OrderDecider.evolve(Initial, OrderShipped(id))` を呼ぶと、何が起きますか。Scala 編では、この呼び出しを Stainless が事前条件の違反として止めました
+4. 出荷済の受注に `Ship` が通るように、`decide` を壊したとします。bmc4j の証明は、何件が反駁されるでしょう。Kotest は、何件が落ちるでしょう
+5. 「4 手までのコマンド列で、`OrderShipped` は 1 回以下」の証明は、「3 手まで」の証明と同じように通るでしょうか
+
+## 考え方
+
+### 判断と適用を分ける
+
+- **判断**（`decide`）：いまの状態とコマンドから、イベントの列を決める。拒否するなら、理由（`OrderError`）を `Left` で返す。状態は変えない
+- **適用**（`evolve`）：状態にイベントを 1 つ適用して、次の状態を返す。拒否はしない（拒否は `decide` の仕事）
+
+どちらも、時刻や乱数、データベースに触れない純粋な関数です。同じ入力なら、いつでも同じ結果になります。だから、証明しやすく、テストしやすくなります。
+
+### evolve の事前条件
+
+`evolve` は、「このイベントを、この状態に適用してよい」ときだけ呼べます。それを `canApply` で表し、`evolve` の先頭で `require(canApply(state, event))` とします。`decide` が返したイベント列は、必ず適用できなければなりません。これを、証明で確かめます。
+
+### 手数を区切る
+
+Scala 編は、`shippedAtMostOnce` を、**イベント列の長さについての帰納**で証明しました。Stainless は、帰納を使えるからです。bmc4j は、ループを上限まで展開して調べる**有界**の検査です。そこで、「初期状態から、任意のコマンドを `n` 手まで送る」という形で証明します。`n` を増やすと、検査は重くなります。どこまで増やせるかは、この章の「予想の答え合わせ」で測った値を見ます。
+
+## プログラミング
+
+### 1. モデル：状態・コマンド・イベント・エラー
+
+受注は、識別子と商品・数量・届け先を 1 つずつ持ちます。届け先の氏名や住所は、持ちません（文字列は持たない。第 2 章）。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/Order.kt#order-type}}
+```
+
+`require` が、INV-02（出荷日は届け日の前日）を型に持たせます。`deliveryDate.day.value - 1` は、第 1 章の `DeliveryDate` の制約のおかげで、桁あふれしません。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/Order.kt#order-state}}
+```
+
+状態は 3 つです。`Initial` は、まだ受け付けていない状態です。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/Order.kt#order-commands}}
+```
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/Order.kt#order-events}}
+```
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/Order.kt#order-errors}}
+```
+
+届け日変更のコマンドは、次のとおりです。在庫が足りるかの判定は、この Decider の外（殻）が行い、結果の真偽だけを渡します（Scala 編の ADR 0008 と同じ）。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/Order.kt#change-delivery-date}}
+```
+
+### 2. 適用できるかの条件
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/OrderDecider.kt#can-apply}}
+```
+
+`Shipped` の受注には、どのイベントも適用できません。終わった受注は、もう変わりません。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/OrderDecider.kt#applicable}}
+```
+
+`applicable` は、イベント列を順に適用できるかを調べます。Scala 編は再帰で書きました。Kotlin 編は、`for` ループで書いています。bmc4j は、ループを展開して調べるためです。
+
+### 3. 約束事を先に書く（Red）
+
+まず、テストと証明を書き、`OrderDecider` の本体を `TODO()` にして、失敗を見ます。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/order_red.txt}}
+```
+
+27 件のうち、26 件が落ちます。落ちない 1 件は、`Quantity.from` だけを呼ぶテストです。
+
+### 4. 判断を書く（Green）
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/OrderDecider.kt#decide-place}}
+```
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/OrderDecider.kt#decide-ship}}
+```
+
+出荷は、受注済で、識別子が一致するときだけ通ります。出荷済には `AlreadyShipped`、別の受注なら `OrderIdMismatch` を返します。適用は、次のとおりです。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain/src/main/kotlin/bouquet/order/OrderDecider.kt#evolve}}
+```
+
+> **メッセージは定数にします**。最初、`require` のメッセージを `"適用できないイベントです: $event"` と書いていました。ところが、`decide` を壊して `evolve` の事前条件が破れる証明を実行すると、反駁ではなく `UNKNOWN` が返りました。メッセージに文字列を組み立てる式が入ると、JBMC が文字列の変換を**検査エンジンの代用品**（実際の動作を調べない仮の部品）で置き換え、反例が本物と言えなくなるためです。メッセージを定数にしたら、反駁が出ました。
+>
+> ```text
+> {{出力:docs/article/bouquet-formal-methods-kotlin/results/order_unknown_string_stub.txt}}
+> ```
+>
+> 証明の対象のコードに、`$変数` を含むメッセージを書くときは、気をつけてください。
+
+### 5. 証明で業務の約束事を言う
+
+証明の入力になる、**値がどれも任意の受注・状態・コマンド**を、まず用意します。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/order/OrderProofs.kt#order-symbolic}}
+```
+
+`anyLong()` と `assumeValid` で、値は全部「どんな値でも」になります。ただし `Day` や `Quantity` の `require` が、入力の範囲になります。
+
+**INV-02**：受付が通ったとき、受注はコマンドの値を 1 つずつ持ち、出荷日は届け日の前日です。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/order/OrderProofs.kt#place-proof}}
+```
+
+**INV-09（前半）**：出荷できるのは、受注済の受注だけです。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/order/OrderProofs.kt#only-placed-can-ship}}
+```
+
+**INV-08**：出荷済の受注には、どの届け日変更も通りません（花材が足りる場合でも）。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/order/OrderProofs.kt#shipped-rejects-date-change}}
+```
+
+**INV-11**：届け日変更が通るのは、変更後の出荷日に花材が足りる場合だけです。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/order/OrderProofs.kt#date-change-proof}}
+```
+
+**`decide` の事後条件**：`decide` が返すイベントは、必ず、その状態に適用できます。Scala 編では `ensuring` で書いた性質です。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/order/OrderProofs.kt#decide-applicable-proof}}
+```
+
+**INV-09（コマンドの列）**：初期状態から、任意のコマンドを 3 手まで送っても、`OrderShipped` は 1 回を超えて出ません。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-proofs/src/test/kotlin/bouquet/order/OrderProofs.kt#shipped-at-most-once-proof}}
+```
+
+> この証明は、コマンドを**拒否されたものを含めて**数えます。Scala 編の証明は「適用できるイベント列」についてでした。ここでは「`decide` と `evolve` を実際につなげた動き」について、手数を 3 に区切って調べています。
+
+### 6. テストで押さえる
+
+例示テストと、長い列の性質テストが、証明の範囲の外を受け持ちます。出荷済の受注への 2 回目の出荷、受付 → 出荷 → 出荷の順です。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-test/src/test/kotlin/bouquet/order/ShipOrderSpec.kt#ship-twice-test}}
+```
+
+```kotlin
+{{コード:apps/bouquet-kotlin/domain-test/src/test/kotlin/bouquet/order/ShipOrderSpec.kt#ship-sequence-test}}
+```
+
+性質テスト（`OrderPropertySpec`）は、受注 ID 1〜3、コマンドの手数 0〜10 の列で、INV-02・INV-08・INV-09・INV-11 を確かめます。決定性（同じ列を 2 回流すと、同じ結果）も確かめます。
+
+### 予想の答え合わせ
+
+```bash
+./gradlew :domain-test:test :domain-proofs:test
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/order_test_proofs.txt}}
+```
+
+誤実装を試した結果は、次のとおりです。出荷済に `Ship` を通す誤実装です。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/order_mutation_ship_again.txt}}
+```
+
+| 予想 | 答え |
+| :-- | :-- |
+| 1 | `Left(AlreadyPlaced(id))`（`PlaceOrderSpec` の「A-11」のテスト） |
+| 2 | `OrderPlaced` と `OrderShipped` の 2 つ。最後の状態は `Shipped`。2 回目の `Ship` は拒否される（`ship-sequence-test`） |
+| 3 | **コンパイルは通り、実行時に `IllegalArgumentException`**。Stainless のように、呼ぶ前に止めることはない。ただし、証明の中で呼べば、反例が出る（誤実装 1 の出力） |
+| 4 | **証明 3 件が反駁**（出荷できるのは受注済だけ、`decide` が返すイベントは適用できる、3 手までのコマンド列）。Kotest は 9 件が落ちる |
+| 5 | **通らない**。4 手の証明は、制限時間（200 秒）で `UNKNOWN` だった。同じ実行の中で測ると、2 手が 29 秒、3 手が 72 秒で、手数が増えると急に重くなる |
+
+もう 2 つの誤実装も試しました。結果は、次のとおりです。
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/order_mutation_no_stock_check.txt}}
+```
+
+```text
+{{出力:docs/article/bouquet-formal-methods-kotlin/results/order_mutation_shipped_change.txt}}
+```
+
+花材の確認を外すと、INV-11 の証明が反駁されます。出荷済に届け日変更を通すと、INV-08 の証明を含む 4 件が反駁されます。**どの誤実装も、証明か Kotest のどちらかが見つけました。**どちらにも見つからなかった誤実装は、この 3 つの中にはありません。ただし、これは 3 つを試しただけです。見つけられない誤りがあるかは、分かりません。
+
+## 規則で言うと
+
+| 項目 | bmc4j が保証すること | 保証しないこと |
+| :-- | :-- | :-- |
+| 遷移の性質 | 値が任意の受注・状態・コマンドで、INV-02・INV-08・INV-09（前半）・INV-11 と、`decide` の事後条件が成り立つ | `Long` の外の値は、型が作らせない（第 1 章）。数量の上限は仮定 A-K1 |
+| INV-09（履歴全体） | **初期状態から 3 手まで**のコマンド列で、`OrderShipped` は 1 回以下 | 4 手以上。4 手は 200 秒で `UNKNOWN`。4〜10 手は性質テストの標本（受注 ID 1〜3）で確かめただけ |
+| `evolve` | `decide` の結果は、`evolve` の事前条件を満たす | 証明の外から、適用できないイベントを渡す呼び出し。実行時の `IllegalArgumentException` になる |
+| 在庫 | — | 届け日変更の `stockEnough` は、殻が渡す真偽をそのまま信じる。在庫の計算が正しいかは、第 4 章 |
+| 並行 | Decider は純粋で、同時に呼ばれても状態を共有しない | 同じ受注に 2 つのコマンドが同時に来たときの、保存側の整合性。第 6〜9 章 |
+
+**このモデルが成り立たない場面**：分割出荷（1 つの受注を 2 回に分けて出す）を認める業務です。INV-09 の「1 回」が変わり、`Shipped` を最終状態としたこのモデルは使えなくなります。
+
+## 練習問題
+
+1. `canApply` の `Shipped` の行を `true` に変えると、どの証明が反駁されますか。実行して確かめてください
+2. 「3 手まで」の証明を「4 手まで」にして、制限時間を 600 秒に伸ばすと、結果は変わりますか。結果にかかわらず、保証される範囲はどう変わりますか
+3. `OrderDecider` を `interface` にして、実装を差し替えられるようにしたいとします。Scala 編では、汎用の `trait` が `evolve` の事前条件と両立せず、具象の `object` にしました（ADR 0003）。Kotlin では、同じ問題が起きるでしょうか。起きるかどうかを、実際に試して答えてください
+
+<details>
+<summary>ヒント</summary>
+
+1. 出荷済の受注にイベントが適用できてしまうので、`decide` の事後条件か、INV-09 の証明が関係します。筆者は、この変更を試していません
+2. 筆者は、600 秒を試していません。200 秒では `UNKNOWN` でした
+3. 筆者は、`interface` 版を試していません。Kotlin 編が `object` にしたのは、Scala 編と構造をそろえるためです。ここでは、Kotlin に制約があるとは言えません
+
+</details>
+
+## まとめ
+
+- 状態遷移を `decide`（判断）と `evolve`（適用）に分け、純粋な関数にしました
+- 遷移の性質は、値が任意の入力について証明しました。誤実装を 3 種試し、どれも証明か Kotest が見つけました
+- 履歴全体の約束事（INV-09）は、**3 手までのコマンド列**について証明しました。4 手は終わらず、それより長い列は性質テストの標本です。Scala 編の帰納の証明との、大きな差です
+- 証明の対象のコードでは、`require` のメッセージを定数にします
+
+次の第 4 章では、在庫とロットを扱います。日をまたぐ状態と、足りるかの判定を、同じ Decider の形で書きます。
