@@ -52,3 +52,11 @@ class W4Benchmark:
   /** ドメインの `InventoryDecider.replay` で、StockAllocated を再生する */
   @Benchmark
   def replay(): bouquet.inventory.Stock = W4.run(input)
+
+@State(Scope.Benchmark)
+class W5Benchmark:
+  @Param(Array("1", "4", "16"))
+  var threads: Int = 0
+
+  @Benchmark
+  def locked(): Int = W5.runLocked(threads)

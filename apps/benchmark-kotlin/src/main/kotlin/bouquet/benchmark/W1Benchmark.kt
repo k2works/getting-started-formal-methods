@@ -59,3 +59,12 @@ class W4Benchmark {
     @Benchmark
     fun replay(): bouquet.inventory.Stock = W4.run(input)
 }
+
+@State(Scope.Benchmark)
+class W5Benchmark {
+    @Param("1", "4", "16")
+    var threads: Int = 0
+
+    @Benchmark
+    fun locked(): Int = W5.runLocked(threads)
+}

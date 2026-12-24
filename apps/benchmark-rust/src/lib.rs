@@ -197,3 +197,51 @@ pub fn w4_hash(lots: &[Lot]) -> String {
     let digest = Sha256::digest(text.join(",").as_bytes());
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
+
+// ---------- W5：並行の引当（ロック付きのスループットと、ロック無しの二重引当） ----------
+
+/// 全スレッドの試行の合計と、ロットの在庫。在庫は試行の半分なので、正しく排他すれば、引当は在庫ちょうどになる。
+pub const W5_ATTEMPTS: usize = 400_000;
+pub const W5_STOCK: usize = 200_000;
+
+/// 1 つの `Mutex` で「残りを見て、減らし、引当を数える」を守る。引当の合計を返す（`W5_STOCK` になるはず）。
+// article:begin w5-locked
+pub fn run_w5_locked(threads: usize) -> usize {
+    let stock = std::sync::Mutex::new((W5_STOCK, 0usize));
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            s.spawn(|| {
+                for _ in 0..W5_ATTEMPTS / threads {
+                    let mut g = stock.lock().unwrap();
+                    if g.0 >= 1 {
+                        g.0 -= 1;
+                        g.1 += 1;
+                    }
+                }
+            });
+        }
+    });
+    let granted = stock.lock().unwrap().1;
+    granted
+}
+// article:end w5-locked
+
+/// 排他なし（読む → 判断 → 書くが別々の原子操作）。引当の合計を返す。`W5_STOCK` を超えた分が二重引当。
+pub fn run_w5_unlocked(threads: usize) -> usize {
+    use std::sync::atomic::{AtomicIsize, AtomicUsize, Ordering};
+    let avail = AtomicIsize::new(W5_STOCK as isize);
+    let granted = AtomicUsize::new(0);
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            s.spawn(|| {
+                for _ in 0..W5_ATTEMPTS / threads {
+                    if avail.load(Ordering::SeqCst) >= 1 {
+                        avail.fetch_sub(1, Ordering::SeqCst);
+                        granted.fetch_add(1, Ordering::SeqCst);
+                    }
+                }
+            });
+        }
+    });
+    granted.load(Ordering::SeqCst)
+}

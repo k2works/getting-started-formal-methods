@@ -32,4 +32,12 @@ class W1HashSpec : StringSpec({
             println("[W4 hash match] kotlin n=${l}_$m")
         }
     }
+
+    "W5 ロック付きの引当の合計は、在庫ちょうどになる" {
+        for (t in listOf(1, 4, 16)) {
+            W5.runLocked(t) shouldBe W5.STOCK
+            println("[W5 hash match] kotlin n=$t")
+            println("[W5 unlocked over-grant] kotlin threads=$t over=${W5.runUnlocked(t) - W5.STOCK}")
+        }
+    }
 })

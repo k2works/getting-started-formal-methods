@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord, parseSoutherReport, verifySoutherReport, checkSoutherRecord, parseCompareLog, verifyCompareLog, checkCompareRecord, W1_SIZES, W2_SIZES, W4_SIZES } from './series.js';
+import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord, parseSoutherReport, verifySoutherReport, checkSoutherRecord, parseCompareLog, verifyCompareLog, checkCompareRecord, W1_SIZES, W2_SIZES, W4_SIZES, W5_SIZES } from './series.js';
 
 test('resolveSeries: 指定がなければ Scala 版（bouquet）', () => {
   assert.equal(resolveSeries([], {}).name, 'bouquet');
@@ -230,6 +230,7 @@ const COMPARE_LOG = [
   ...W1_SIZES.rust.map((n) => `[W1 hash match] rust n=${n}`),
   ...W1_SIZES['scala-noensuring'].map((n) => `[W1 hash match] scala-noensuring n=${n}`),
   ...['scala', 'kotlin', 'rust'].flatMap((l) => W2_SIZES[l].map((n) => `[W2 hash match] ${l} n=${n}`)),
+  ...['scala', 'kotlin', 'rust'].flatMap((l) => W5_SIZES[l].map((n) => `[W5 hash match] ${l} n=${n}`)),
   ...['scala', 'kotlin', 'rust'].flatMap((l) => W4_SIZES[l].map((n) => `[W4 hash match] ${l} n=${n}`)),
 ].join('\n');
 

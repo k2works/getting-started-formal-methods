@@ -1,4 +1,4 @@
-use bouquet_benchmark::{load_w1, load_w2, load_w4, run_w1, run_w1_on, run_w2, run_w4};
+use bouquet_benchmark::{load_w1, load_w2, load_w4, run_w1, run_w1_on, run_w2, run_w4, run_w5_locked};
 use criterion::{black_box, criterion_group, criterion_main, BatchSize, Criterion};
 use std::time::Duration;
 
@@ -56,5 +56,16 @@ fn w4(c: &mut Criterion) {
     group.finish();
 }
 
-criterion_group!(benches, w1, w1_no_clone, w2, w4);
+/// W5：並行の引当（ロック付き）。スレッド 1・4・16、合計 400,000 回の試行。
+fn w5(c: &mut Criterion) {
+    let mut group = c.benchmark_group("W5_locked");
+    group.warm_up_time(Duration::from_secs(3));
+    group.sample_size(20);
+    for threads in [1usize, 4, 16] {
+        group.bench_function(format!("t={threads}"), |b| b.iter(|| black_box(run_w5_locked(black_box(threads)))));
+    }
+    group.finish();
+}
+
+criterion_group!(benches, w1, w1_no_clone, w2, w4, w5);
 criterion_main!(benches);

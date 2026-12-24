@@ -71,3 +71,11 @@ class W4HashSpec extends AnyFunSuite:
       assert(result == expected(s"${l}_$m"), s"l = $l, m = $m")
       println(s"[W4 hash match] scala n=${l}_$m")
   }
+
+class W5Spec extends AnyFunSuite:
+  test("W5 ロック付きの引当の合計は、在庫ちょうどになる") {
+    for t <- Seq(1, 4, 16) do
+      assert(W5.runLocked(t) == W5.Stock, s"threads = $t")
+      println(s"[W5 hash match] scala n=$t")
+      println(s"[W5 unlocked over-grant] scala threads=$t over=${W5.runUnlocked(t) - W5.Stock}")
+  }

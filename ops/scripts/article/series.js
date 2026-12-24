@@ -210,7 +210,14 @@ export const W4_SIZES = {
   rust: ['100_10000', '1000_10000'],
 };
 
-const WORKLOADS = { w1: W1_SIZES, w2: W2_SIZES, w4: W4_SIZES };
+/** W5（並行の引当）のスレッド数。ロック付きの引当の合計が在庫ちょうどになることを、三言語で確かめる。 */
+export const W5_SIZES = {
+  scala: [1, 4, 16],
+  kotlin: [1, 4, 16],
+  rust: [1, 4, 16],
+};
+
+const WORKLOADS = { w1: W1_SIZES, w2: W2_SIZES, w4: W4_SIZES, w5: W5_SIZES };
 
 /**
  * 三言語のテスト出力をつないだログから、`[W1 hash match] <言語> n=<規模>`（W2・W4 も同じ形）の行を読む。
@@ -333,7 +340,7 @@ export const SERIES = {
       { dir: path.join('ops', 'scripts', 'benchmark'), exts: ['.js'] },
     ],
     reportFile: null,
-    linkChecked: ['chapter-00.md', 'index.md'],
+    linkChecked: ['chapter-00.md', 'chapter-04.md', 'index.md'],
     logOption: '--compare-log=',
     parseLog: parseCompareLog,
     verifyLog: verifyCompareLog,
