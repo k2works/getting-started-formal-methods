@@ -185,6 +185,10 @@ nav:
           - 第 3 章 状態遷移と業務結果: article/bouquet-formal-methods-souther/chapter-03.md
           - 第 4 章 在庫とロット: article/bouquet-formal-methods-souther/chapter-04.md
           - 第 5 章 発注と購入単位: article/bouquet-formal-methods-souther/chapter-05.md
+          - 第 6 章 外の世界は Java: article/bouquet-formal-methods-souther/chapter-06.md
+          - 第 7 章 比較報告書: article/bouquet-formal-methods-souther/chapter-07.md
+          - 付録 A 環境構築の落とし穴: article/bouquet-formal-methods-souther/appendix-a.md
+          - 付録 B AI-DLC の記録: article/bouquet-formal-methods-souther/appendix-b.md
           - 計画（outline）: article/bouquet-formal-methods-souther/outline.md
           - Bolt S0 計画: article/bouquet-formal-methods-souther/bolt_s0_plan.md
           - Bolt S0 結果: article/bouquet-formal-methods-souther/bolt_s0_report.md
@@ -194,6 +198,8 @@ nav:
           - Bolt S-B 終了報告: article/bouquet-formal-methods-souther/bolt_sb_report.md
           - Bolt S-C 計画: article/bouquet-formal-methods-souther/bolt_sc_plan.md
           - Bolt S-C 終了報告: article/bouquet-formal-methods-souther/bolt_sc_report.md
+          - Bolt S-D 計画: article/bouquet-formal-methods-souther/bolt_sd_plan.md
+          - Bolt S-D 終了報告: article/bouquet-formal-methods-souther/bolt_sd_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md

@@ -1,0 +1,11 @@
+  currentDay               injected      rows 0    pending 0
+  storedVersion            injected      rows 0    pending 0
+  wasProcessed             injected      rows 0    pending 0
+  checkVersion             implemented   rows 3    pending 0
+      · stop not resolved: 52:18; whether a run stops in something it works out is not determined: it is none of the operations this compiler tells apart; a run may stop at the call of storedVersion at 52:18; storedVersion has no body in the model to read
+      · stop not resolved: 54:43; whether a run stops in expected + 1 is not determined: a condition on the way is not a comparison of whole numbers of the input, so no input is checked against it; a run that gets there stops in expected + 1 where expected is at least 9223372036854775807, and it is not shown that any such run e
+  checkResend              implemented   rows 3    pending 0
+      · stop not resolved: 67:11; whether a run stops in something it works out is not determined: it is none of the operations this compiler tells apart; a run may stop at the call of wasProcessed at 67:11; wasProcessed has no body in the model to read
+  checkChange              implemented   rows 6    pending 0
+      · stop not resolved: 88:23; whether a run stops in something it works out is not determined: it is none of the operations this compiler tells apart; a run may stop at the call of currentDay at 88:23; currentDay has no body in the model to read
+adequacy: satisfied

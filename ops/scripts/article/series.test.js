@@ -170,10 +170,11 @@ const SOUTHER_REPORT = JSON.stringify({
   ],
 });
 
-test('SERIES: Souther 版は .sou を見て、--souther-report= でレポートを受け取る', () => {
+test('SERIES: Souther 版は .sou・.java・.sh を見て、--souther-report= でレポートを受け取る', () => {
   const s = resolveSeries(['--series=souther'], {});
   assert.equal(s.name, 'souther');
-  assert.deepEqual(s.sourceDirs.map((d) => d.exts), [['.sou']]);
+  assert.deepEqual(s.sourceDirs.map((d) => d.exts), [['.sou', '.java', '.sh']]);
+  assert.equal(s.requiredIds.reportChapter, 'chapter-07.md');
   assert.equal(s.logOption, '--souther-report=');
 });
 

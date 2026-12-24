@@ -1,0 +1,137 @@
+module bouquet.port exposing (
+    Version,
+    Saved,
+    VersionConflict,
+    CommandId,
+    New,
+    Duplicate,
+    Changes,
+    Allowed,
+    ShipDateInPast,
+    TooManyChanges,
+    currentDay,
+    storedVersion,
+    wasProcessed,
+    checkVersion,
+    checkResend,
+    checkChange
+)
+
+import bouquet.order ( OrderId )
+
+// article:begin port-outside
+// 外の世界。実装を書かない behavior は、Java が実装する（注入される）
+behavior currentDay : () -> Date
+
+data Version = Int
+    invariant value >= 0
+
+behavior storedVersion : (id: OrderId) -> Version
+
+data CommandId = Int
+    invariant value >= 1
+
+behavior wasProcessed : (id: CommandId) -> Bool
+// article:end port-outside
+
+// article:begin port-version
+// 楽観的排他：期待する版が、保存されている版と同じときだけ、次の版へ進める
+data Saved =
+    { next: Version
+    }
+data VersionConflict =
+    { expected: Version
+    , actual: Version
+    }
+
+behavior checkVersion : (id: OrderId, expected: Version) -> Saved | VersionConflict
+    constructs Saved, VersionConflict, Version
+    depends on storedVersion
+
+let checkVersion (id, expected, storedVersion) = {
+    let actual = storedVersion(id)
+    guard actual == expected else VersionConflict { expected = expected, actual = actual }
+    Saved { next = Version(expected.value + 1) }
+}
+// article:end port-version
+
+// article:begin port-resend
+// INV-14: 処理済みのコマンドが再送されても、判断し直さない
+data New
+data Duplicate
+
+behavior checkResend : (id: CommandId) -> New | Duplicate
+    depends on wasProcessed
+
+let checkResend (id, wasProcessed) = {
+    guard wasProcessed(id) else New
+    Duplicate
+}
+// article:end port-resend
+
+// article:begin port-change
+// A-30: 出荷日が過去なら届け日を変更できない。A-35: 変更は 3 回まで
+data Changes = Int
+    invariant value >= 0
+
+data Allowed
+data ShipDateInPast
+data TooManyChanges
+
+behavior checkChange : (
+    shipDate: Date,
+    changes: Changes
+) -> Allowed | ShipDateInPast | TooManyChanges
+    depends on currentDay
+
+let checkChange (shipDate, changes, currentDay) = {
+    guard shipDate >= currentDay() else ShipDateInPast
+    guard changes.value < 3 else TooManyChanges
+    Allowed
+}
+// article:end port-change
+
+// article:begin port-fakes
+fake wasProcessed
+    | (CommandId(7)) -> true
+    | _              -> false
+
+example checkVersion
+    | "the stored version is the expected one"
+        : (OrderId(1), Version(2)) with storedVersion = Version(2)
+        -> Saved { next = Version(3) }
+    | "the first version"
+        : (OrderId(1), Version(0)) with storedVersion = Version(0)
+        -> Saved { next = Version(1) }
+    | "someone saved first"
+        : (OrderId(1), Version(2)) with storedVersion = Version(3)
+        -> VersionConflict { expected = Version(2), actual = Version(3) }
+    | "the stored version is older than expected"
+        : (OrderId(1), Version(2)) with storedVersion = Version(1)
+        -> VersionConflict { expected = Version(2), actual = Version(1) }
+
+example checkResend
+    | "a command seen before"   : (CommandId(7)) -> Duplicate
+    | "a new command"           : (CommandId(8)) -> New
+    | "the smallest command id" : (CommandId(1)) -> New
+
+example checkChange
+    | "a change with room left"
+        : (Date("2026-12-26"), Changes(0)) with currentDay = Date("2026-12-24")
+        -> Allowed
+    | "the last change allowed"
+        : (Date("2026-12-26"), Changes(2)) with currentDay = Date("2026-12-24")
+        -> Allowed
+    | "the shipping day is today"
+        : (Date("2026-12-24"), Changes(0)) with currentDay = Date("2026-12-24")
+        -> Allowed
+    | "the shipping day has passed"
+        : (Date("2026-12-23"), Changes(0)) with currentDay = Date("2026-12-24")
+        -> ShipDateInPast
+    | "the limit is reached"
+        : (Date("2026-12-26"), Changes(3)) with currentDay = Date("2026-12-24")
+        -> TooManyChanges
+    | "past the limit"
+        : (Date("2026-12-26"), Changes(5)) with currentDay = Date("2026-12-24")
+        -> TooManyChanges
+// article:end port-fakes

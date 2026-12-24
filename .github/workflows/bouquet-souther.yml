@@ -64,6 +64,12 @@ jobs:
       - name: Check the examples and their adequacy
         run: souther examples $(find apps/bouquet-souther -name '*.sou' | sort) --strict
 
+      # 生成されたクラスを、Java から呼ぶ（第 6 章）。出力は、保存した結果と一致すること
+      - name: Call the generated classes from Java
+        run: |
+          apps/bouquet-souther/run-java.sh > java-run.txt
+          diff -u docs/article/bouquet-formal-methods-souther/results/ch6_java_run.txt java-run.txt
+
       - name: Check the format
         run: souther fmt --check $(find apps/bouquet-souther -name '*.sou' | sort)
 

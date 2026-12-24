@@ -1,0 +1,6 @@
+changes=0 -> Allowed[]
+changes=2 -> Allowed[]
+changes=3 -> TooManyChanges[]
+changes=5 -> TooManyChanges[]
+past ship date -> ShipDateInPast[]
+changes=-1 -> Err[error=invariant violated on bouquet.port.Changes]

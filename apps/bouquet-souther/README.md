@@ -17,4 +17,6 @@ souther fmt --check $(find src -name '*.sou' | sort)
 
 起動スクリプトが最初に作るクラス・データの保存（`~/.cache/souther/<版>.jsa`）は、`souther --version` のようにコンパイルへ届かないコマンドが先に作ると、後の `souther examples` が `IncompatibleLibraryError` で止まることがあります。そのときは `~/.cache/souther` を消して `souther examples` からやり直します。
 
+Java から生成クラスを呼ぶ例は、`src/main/java/app/Main.java` と `run-java.sh` です（`souther compile` → `javac` → `java`。実行時ライブラリは `souther` の実行ファイルに含まれるので、Maven は使いません）。
+
 モデルは `src/main/souther/bouquet/` にあります。記事（`docs/article/bouquet-formal-methods-souther/`）は、`// article:begin <名前>` と `// article:end <名前>` で囲んだ範囲を差し込みます。
