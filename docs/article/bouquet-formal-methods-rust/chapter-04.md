@@ -829,6 +829,9 @@ mod proofs {
         let after: u128 = lots.iter().map(|l| l.available as u128 + l.reserved as u128).sum();
         assert!(before == after);
         assert!(picks.iter().map(|p| p.quantity as u128).sum::<u128>() == need as u128);
+        // 空振りしないことの確認：実際に引き当てた場合と、2 ロットにまたがる場合に到達する
+        kani::cover!(need > 0 && !picks.is_empty());
+        kani::cover!(picks.len() == 2);
     }
 }
 ```
