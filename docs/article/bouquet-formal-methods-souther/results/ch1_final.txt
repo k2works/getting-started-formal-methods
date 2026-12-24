@@ -1,0 +1,14 @@
+bouquet.ship                                             measurement: complete
+  shipDateOf               implemented   rows 3    pending 0
+    signature   not applicable (this behavior's output is not a sum)
+    partition   not applicable (the rules of this behavior divide no position)
+    border      borders 0   obligations 0/0
+    branch      not applicable (this body owes no arm)
+    decision    rules 1   taken 1
+    replacement 3/3
+  declarations   borders 1   obligations 2/2
+      · no OFF point is owed at value = 2000-01-01 (invariant DeliveryDate #1): excluded — no value can stand there
+      · no OUT point is owed at value = 2000-01-01 (invariant DeliveryDate #1): excluded — no value can stand there
+
+1 behavior: 1 implemented, 0 unimplemented, 0 injected; 0 rows waiting for a `let`.
+adequacy: satisfied

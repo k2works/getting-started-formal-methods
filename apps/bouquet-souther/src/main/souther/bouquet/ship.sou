@@ -1,0 +1,23 @@
+module bouquet.ship exposing ( DeliveryDate, shipDateOf )
+
+// article:begin ship-delivery-date
+// 仮定 A-S1: 届け日は 2000-01-01 以降（花束の受注は 2000 年より前にない）
+data DeliveryDate = Date
+    invariant value >= Date("2000-01-01")
+// article:end ship-delivery-date
+
+// article:begin ship-signature
+// 出荷日（INV-02）: 届け日の前日
+behavior shipDateOf : (delivery: DeliveryDate) -> Date
+// article:end ship-signature
+
+// article:begin ship-let
+let shipDateOf (delivery) = Date.addDays(-1, delivery.value)
+// article:end ship-let
+
+// article:begin ship-examples
+example shipDateOf
+    | "the day before delivery"  : (DeliveryDate(Date("2026-12-25"))) -> Date("2026-12-24")
+    | "across a month end"       : (DeliveryDate(Date("2027-01-01"))) -> Date("2026-12-31")
+    | "the lowest delivery date" : (DeliveryDate(Date("2000-01-01"))) -> Date("1999-12-31")
+// article:end ship-examples

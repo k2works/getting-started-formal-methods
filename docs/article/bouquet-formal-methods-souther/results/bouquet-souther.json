@@ -1,0 +1,18 @@
+{
+  "recordedAt": "2026-12-24T08:52:51.529Z",
+  "sourceHash": "8b8710ba451a5e37b581c66ec622309b7e92d086eb9d6f2dfca87ef3c0580f8e",
+  "souther": {
+    "version": "0.5.1",
+    "schemaVersion": 28
+  },
+  "adequacy": "satisfied",
+  "behaviors": {
+    "total": 1,
+    "implemented": 1
+  },
+  "rows": {
+    "total": 3,
+    "pending": 0,
+    "failing": 0
+  }
+}

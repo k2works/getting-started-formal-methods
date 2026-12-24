@@ -1,0 +1,29 @@
+# 花束問題で学ぶ形式手法プログラミング（Souther 編）
+
+[Scala 編](../bouquet-formal-methods/index.md)と同じ題材（花束 WEB ショップ）を、業務ルールを書く言語 [Souther](https://github.com/souther-lang/souther) で書き、**Stainless の証明と何が同じで、何が違うか**を、同じ要求 ID の上で比べる連載です。Souther は証明器ではありません。ルールを例と型の `invariant` で書き、**どの同値分割・境界値を例が踏んでいないか**をコンパイラが一覧します。保証の種類が違う、という比較が主題です。
+
+状態：序・第 1 章を執筆済み（Bolt S-A）。第 2 章以降は計画です（[outline](outline.md)）。Souther に並行（スレッド）がないので、TLA+・SPIN の部分は Scala 編を参照します。
+
+## 読み方
+
+- 読者は、プログラミングの基本が読める人です。Souther と形式手法の知識は要りません
+- 記事のモデル（`.sou`）は、リポジトリの実装から機械で差し込み、件数は記録と CI の `souther examples --format json` で照合しています（`gulp article:check --series=souther`）。実行結果は、保存した出力です
+- 実装は [apps/bouquet-souther](https://github.com/k2works/getting-started-formal-methods/tree/main/apps/bouquet-souther) にあります。Souther は 0.5 系で、版を固定しています
+
+## 目次
+
+| 章 | 題材 | 状態 |
+| :-- | :-- | :-- |
+| [序 花束問題と保証の地図](chapter-00.md) | 題材、要求 ID、Stainless と Souther の保証の違い | 執筆済み |
+| [第 1 章 環境と最初のモデル](chapter-01.md) | 出荷日は届け日の前日（INV-02）。`stops` が `Date` の端を見つける | 執筆済み |
+| 第 2〜7 章、付録 | 値オブジェクトと `invariant`、状態遷移、在庫、発注（境界値の 4 点）、外の世界は Java、比較報告書 | 予定 |
+
+## 記号表
+
+Scala 編の[記号表](../bouquet-formal-methods/index.md)と同じです（INV-nn は不変条件、BR-nn は要件定義の業務ルール、A-nn は暫定の仮定）。この連載で足した仮定は、A-S1（届け日は 2000-01-01 以降）です。
+
+## 計画と記録
+
+- [計画（outline）](outline.md)
+- [Bolt S0 計画](bolt_s0_plan.md)・[Bolt S0 結果](bolt_s0_report.md)
+- [Bolt S-A 計画](bolt_sa_plan.md)

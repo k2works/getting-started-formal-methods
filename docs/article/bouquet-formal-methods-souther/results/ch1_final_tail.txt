@@ -1,0 +1,2 @@
+1 behavior: 1 implemented, 0 unimplemented, 0 injected; 0 rows waiting for a `let`.
+adequacy: satisfied
