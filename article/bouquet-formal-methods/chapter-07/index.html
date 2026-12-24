@@ -5593,7 +5593,7 @@
 <h2 id="_2">準備<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>apps/bouquet/verification/run-tla.sh<span class="w"> </span>Bouquet_L
 </code></pre></div>
-<p><code>OK   Bouquet_L   期待=pass 実際=pass</code> と出れば準備完了です。筆者の環境では、1 回の実行が 32 秒でした。第 6 章の構成より、時間がかかります。</p>
+<p><code>OK   Bouquet_L   期待=pass 実際=pass</code> と出れば準備完了です。筆者の環境では、1 回の実行が約 6 分でした（上限が 1 回のときは 32 秒でした。上限を 3 回にして、状態が増えました）。第 6 章の構成より、時間がかかります。</p>
 <blockquote>
 <p>全構成をまとめて実行したとき、<code>Bouquet_L</code> が 1 回だけ「失敗」と表示されました。同じ構成を単独で再実行すると通ったので、筆者は、別の処理と同時に動かした影響と見ていますが、原因は調べていません。</p>
 </blockquote>
@@ -5644,7 +5644,7 @@ CONSTANTS
   CheckState = TRUE
   CheckStock = TRUE
   Unlimited = FALSE
-  MaxChanges = 1
+  MaxChanges = 3
   AllowCancel = FALSE
   AcceptShort = FALSE
   Split = FALSE
@@ -5652,7 +5652,7 @@ CONSTANTS
 PROPERTY OrderEventuallyShipped
 PROPERTY PurchaseEventuallyArrives
 </code></pre></div>
-<p>受注 3・ロット 3・日数 4。届け日の変更は、1 件につき最大 1 回（<code>MaxChanges = 1</code>）です。この上限は、<strong>暫定の値</strong>です（仮定 A-35）。要件定義には、まだ決まった値がありません。</p>
+<p>受注 3・ロット 3・日数 4。届け日の変更は、1 件につき最大 3 回（<code>MaxChanges = 3</code>）です。この上限は、2026-12-23 に k2works が、暫定の 1 回から 3 回に決めた値です（仮定 A-35）。この章の反例用の構成（<code>Bouquet_L_NoFair</code>・<code>Bouquet_L_NoTickGuard</code>・<code>Bouquet_L_Unlimited</code>）は、比較しやすく状態数を増やさないよう、<code>MaxChanges = 1</code> のままです。</p>
 <h2 id="_9">プログラミング<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <h3 id="1-redc-03">1. 公平性を置かずに調べる（Red、C-03）<a class="headerlink" href="#1-redc-03" title="Permanent link">&para;</a></h3>
 <p>公平性のない <code>SpecNoFair</code> で調べます（<code>Bouquet_L_NoFair.cfg</code>）。</p>
@@ -5710,7 +5710,7 @@ The depth of the complete state graph search is 6.
 <p>L-02 まで破られる理由も、保存した全文から読み取ったものです。輪の間は、現在日が 2 のまま進みません（<code>o2</code> の届け日が 3 に戻るたびに、<code>GuardTick</code> が <code>Tick</code> を止めます）。入荷予定日が 3 のロット <code>l3</code> は、日が進まないので入荷せず、発注済のままです。つまり、変更の回数に上限がないと、L-01 を守る前提（日を進めない）が、L-02 の前提（日が進む）を妨げます。これも筆者の読みです。</p>
 <p>結論：<strong>届け日変更に回数の上限がないと、L-01 は成り立ちません</strong>。上限が要ります（仮定 A-35）。</p>
 <h3 id="3-redc-04">3. 日を進めるのに制限がないとき（Red、C-04）<a class="headerlink" href="#3-redc-04" title="Permanent link">&para;</a></h3>
-<p>上限を戻し（<code>MaxChanges = 1</code>）、出荷日が来た受注済があっても日を進められる設計にします（<code>GuardTick = FALSE</code>、<code>Bouquet_L_NoTickGuard.cfg</code>）。</p>
+<p>上限を戻し（この構成は <code>MaxChanges = 1</code>。本編の <code>Bouquet_L</code> は 3）、出荷日が来た受注済があっても日を進められる設計にします（<code>GuardTick = FALSE</code>、<code>Bouquet_L_NoTickGuard.cfg</code>）。</p>
 <div class="highlight"><pre><span></span><code>$ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Bouquet_L_NoTickGuard.cfg Bouquet
 （TLC の出力から、起動時の行と、各状態の変数の値を省いた。残したのは、破られた性質と、道筋の各段（どの動作を選んだか）と、最後の集計）
 Error: Temporal property OrderEventuallyShipped was violated.
@@ -5750,20 +5750,35 @@ The depth of the complete state graph search is 15.
 <div class="highlight"><pre><span></span><code>$ java -cp tla2tools.jar tlc2.TLC -deadlock -workers auto -config Bouquet_L.cfg Bouquet
 （TLC の出力から、起動時の行（Java の設定・ファイルの読み込み・構文の処理・一時ファイルの場所）を省いた）
 Implied-temporal checking--satisfiability problem has 6 branches.
-Finished computing initial states: 1 distinct state generated at 2026-12-22 02:42:50.
-Checking 6 branches of temporal properties for the current state space with 60042 total distinct states at (2026-12-22 02:42:53)
-Finished checking temporal properties in 00s at 2026-12-22 02:42:54
-Checking 6 branches of temporal properties for the complete state space with 632322 total distinct states at (2026-12-22 02:43:18)
-Finished checking temporal properties in 03s at 2026-12-22 02:43:22
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-23 10:21:32.
+Checking 6 branches of temporal properties for the current state space with 61632 total distinct states at (2026-12-23 10:21:35)
+Finished checking temporal properties in 00s at 2026-12-23 10:21:36
+Progress(7) at 2026-12-23 10:21:36: 51,866 states generated (51,866 s/min), 10,272 distinct states found (10,272 ds/min), 7,590 states left on queue.
+Checking 6 branches of temporal properties for the current state space with 915210 total distinct states at (2026-12-23 10:22:36)
+Finished checking temporal properties in 05s at 2026-12-23 10:22:41
+Progress(11) at 2026-12-23 10:22:41: 1,212,353 states generated (1,160,487 s/min), 152,535 distinct states found (142,263 ds/min), 62,554 states left on queue.
+Checking 6 branches of temporal properties for the current state space with 1637058 total distinct states at (2026-12-23 10:23:41)
+Finished checking temporal properties in 10s at 2026-12-23 10:23:52
+Progress(12) at 2026-12-23 10:23:52: 2,153,184 states generated (940,831 s/min), 272,859 distinct states found (120,324 ds/min), 87,542 states left on queue.
+Checking 6 branches of temporal properties for the current state space with 2516460 total distinct states at (2026-12-23 10:24:52)
+Finished checking temporal properties in 18s at 2026-12-23 10:25:11
+Progress(14) at 2026-12-23 10:25:11: 3,114,376 states generated (961,192 s/min), 419,425 distinct states found (146,566 ds/min), 100,889 states left on queue.
+Checking 6 branches of temporal properties for the current state space with 3535218 total distinct states at (2026-12-23 10:26:11)
+Finished checking temporal properties in 23s at 2026-12-23 10:26:34
+Progress(15) at 2026-12-23 10:26:34: 3,965,436 states generated (851,060 s/min), 589,218 distinct states found (169,793 ds/min), 92,501 states left on queue.
+Progress(21) at 2026-12-23 10:27:19: 4,529,131 states generated, 771,651 distinct states found, 0 states left on queue.
+Checking 6 branches of temporal properties for the complete state space with 4629906 total distinct states at (2026-12-23 10:27:19)
+Finished checking temporal properties in 32s at 2026-12-23 10:27:52
 Model checking completed. No error has been found.
   Estimates of the probability that TLC did not check all reachable states
   because two distinct states had the same fingerprint:
-  calculated (optimistic):  val = 2.3E-9
-  based on the actual fingerprints:  val = 7.2E-11
-516305 states generated, 105387 distinct states found, 0 states left on queue.
-The depth of the complete state graph search is 15.
+  calculated (optimistic):  val = 1.6E-7
+  based on the actual fingerprints:  val = 3.2E-10
+4529131 states generated, 771651 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 21.
 The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 31 and the 95th percentile is 2).
-Finished in 32s at (2026-12-22 02:43:22)
+Finished in 06min 20s at (2026-12-23 10:27:52)
 </code></pre></div>
 <p><code>No error has been found.</code> で終わりました。この範囲のすべての動きで、L-01 と L-02 が成り立ちます。</p>
 <h3 id="_10">予想の答え合わせ<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h3>
@@ -5793,7 +5808,7 @@ Finished in 32s at (2026-12-22 02:43:22)
 </tr>
 <tr>
 <td style="text-align: left;">5</td>
-<td style="text-align: left;">この範囲（受注 3・ロット 3・日数 4、変更は 1 件 1 回まで）と、3 つの前提のもとで、いつかは入荷済になる。<strong>入荷が遅れる上限（L-02 の期限）は、モデルに入っていない</strong>ので、何も言わない</td>
+<td style="text-align: left;">この範囲（受注 3・ロット 3・日数 4、変更は 1 件 3 回まで）と、3 つの前提のもとで、いつかは入荷済になる。<strong>入荷が遅れる上限（L-02 の期限）は、モデルに入っていない</strong>ので、何も言わない</td>
 </tr>
 </tbody>
 </table>
@@ -5820,8 +5835,8 @@ Finished in 32s at (2026-12-22 02:43:22)
 </tr>
 <tr>
 <td style="text-align: left;">A-35</td>
-<td style="text-align: left;">モデルで 1 回に上限を置いたこと</td>
-<td style="text-align: left;">上限が 1 回であること。要件定義に、まだ決まった値がない</td>
+<td style="text-align: left;">本編のモデルで 3 回に上限を置いたこと（反例用の構成は 1 回）</td>
+<td style="text-align: left;">上限が 3 回であること（2026-12-23 に決定）。上限の検査は、モデルの外の <code>CommandHandler</code> が行う</td>
 </tr>
 </tbody>
 </table>
@@ -5829,14 +5844,14 @@ Finished in 32s at (2026-12-22 02:43:22)
 <h2 id="_12">練習問題<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h2>
 <ol>
 <li><code>Fairness</code> から <code>WF_vars(Tick)</code> を外すと、どうなるでしょう。予想してから、実行して確かめてください（確かめたら元に戻します）</li>
-<li><code>Bouquet_L.cfg</code> の <code>MaxChanges</code> を 2 にしても、L-01 は成り立つでしょうか。予想してから実行してください</li>
+<li><code>Bouquet_L.cfg</code> の <code>MaxChanges</code> を 4 にしても、L-01 は成り立つでしょうか。予想してから実行してください</li>
 <li>C-03 の反例は、輪（<code>Back to state</code>）ではなく <code>Stuttering</code> で終わります。C-05 は輪で終わります。この違いは、何を表していますか</li>
 </ol>
 <details>
 <summary>ヒント</summary>
 
 1. 筆者は測っていません。日が進まないと、入荷の予定日が来ない発注があります。どの性質が破られるかを、出力の `Error:` の行で見てください
-2. 筆者は測っていません。実行に、1 回の上限のときより時間がかかるかもしれません（第 6 章の `MaxDay` と同じで、範囲を広げると、状態が増えます）
+2. 筆者は測っていません。3 回のときが約 6 分（77 万状態）で、4 回はさらに長くかかります（第 6 章の `MaxDay` と同じで、範囲を広げると、状態が増えます）
 3. `Stuttering` は、ある状態で、動きがそのまま止まることです。輪は、いくつかの動作を繰り返し続けることです。止まる動きは、公平性がないから許され、輪の動きは、公平性があっても、動作が実行できたりできなかったりするときに許されます
 
 </details>

@@ -5756,8 +5756,8 @@
 <td style="text-align: left;">commandId の記録。拒否されたコマンドは記録しない</td>
 <td style="text-align: left;">TLC、ScalaCheck、例示</td>
 <td style="text-align: left;">確認</td>
-<td style="text-align: left;">TLC：記録ありは反例なし、変更上限 2・記録なし（Loose）は反例。応答消失後の再送は Duplicate</td>
-<td style="text-align: left;">現状は、変更回数の上限（1 回、A-35。<code>application</code> の <code>CommandHandler</code> が守る）と、出荷は受注済のときだけ（Decider）という守りでも拒否される。TLA+ は受注 2。保持期間は無期限</td>
+<td style="text-align: left;">TLC：記録ありは反例なし、変更上限 3・記録なし（Loose）は反例（上限 1 のときは、上限が再送を防ぐので反例なし。Guarded）。応答消失後の再送は Duplicate</td>
+<td style="text-align: left;">出荷は受注済のときだけ（Decider）という守りでも、出荷の再送は拒否される。変更の再送は、上限（3 回、A-35。<code>application</code> の <code>CommandHandler</code> が守る）では防げず、commandId の記録だけが守り（上限が 1 回だったときは、上限が防いでいた）。TLA+ は受注 2。保持期間は無期限</td>
 </tr>
 <tr>
 <td style="text-align: left;">INV-15 デッドロックしない</td>
@@ -5898,8 +5898,8 @@
 </tr>
 <tr>
 <td style="text-align: left;">変更回数の上限（A-35）</td>
-<td style="text-align: left;">暫定の 1 回で、L-01 が成り立つことを確かめた</td>
-<td style="text-align: left;">上限の<strong>値</strong>そのもの。値は、人の回答を待っている</td>
+<td style="text-align: left;">3 回（2026-12-23 に決定）で、L-01 が成り立つことを確かめた</td>
+<td style="text-align: left;">上限の検査は、証明の外の <code>CommandHandler</code> が行う。値は人が決めた</td>
 </tr>
 </tbody>
 </table>
