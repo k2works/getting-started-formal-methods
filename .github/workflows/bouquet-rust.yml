@@ -1,0 +1,92 @@
+name: bouquet (Rust・Verus・Kani)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/bouquet-rust/**'
+      - 'docs/article/bouquet-formal-methods-rust/**'
+      - 'ops/scripts/article/**'
+      - '.github/workflows/bouquet-rust.yml'
+  pull_request:
+    paths:
+      - 'apps/bouquet-rust/**'
+      - 'docs/article/bouquet-formal-methods-rust/**'
+      - 'ops/scripts/article/**'
+      - '.github/workflows/bouquet-rust.yml'
+
+permissions:
+  contents: read
+
+env:
+  # 記事が使う版（記事の「準備」の表と同じにする）
+  VERUS_TAG: release/rolling/0.2026.12.23.ee52eac
+  Z3_VERSION: 4.16.0.0
+  KANI_VERSION: 0.69.0
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout the repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test the article scripts
+        run: node --test ops/scripts/article/*.test.js
+
+      - name: Install Kani
+        run: |
+          cargo install --locked kani-verifier --version "$KANI_VERSION"
+          cargo kani setup
+
+      - name: Cache Verus
+        id: verus-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/verus
+          key: verus-${{ env.VERUS_TAG }}-z3-${{ env.Z3_VERSION }}
+
+      # 配布バイナリではなく、タグを固定したソースからビルドする（付録 A）。Z3 は PyPI の z3-solver から借りる
+      - name: Build Verus
+        if: steps.verus-cache.outputs.cache-hit != 'true'
+        run: |
+          python3 -m venv ~/z3venv
+          ~/z3venv/bin/pip install "z3-solver==$Z3_VERSION"
+          git clone --depth 1 --branch "$VERUS_TAG" https://github.com/verus-lang/verus ~/verus
+          cp ~/z3venv/bin/z3 ~/verus/source/z3
+          cd ~/verus/source
+          cargo install --locked cargo-make
+          VERUS_Z3_PATH="$PWD/z3" cargo make build
+
+      # キャッシュには ~/verus だけが入る。Verus が要求するツールチェーン（rust-toolchain.toml）は毎回入れる
+      - name: Install the Verus toolchain
+        run: cd ~/verus && rustup toolchain install
+
+      - name: Run tests, Kani and Verus
+        working-directory: apps/bouquet-rust
+        env:
+          LC_ALL: C.UTF-8
+        run: |
+          set -o pipefail
+          export VERUS_Z3_PATH="$HOME/verus/source/z3"
+          VERUS="$HOME/verus/source/target-verus/release/verus"
+          # Verus の要約は 2 つ（1 つ目: 第 1 章の例、2 つ目: domain クレート）。順序は series.js の parseCargoLog と合わせる
+          { cargo test 2>&1; cargo kani 2>&1; "$VERUS" verus/ship_date.rs 2>&1; "$VERUS" --crate-type=lib domain/src/lib.rs 2>&1; } | tee /tmp/rust-run.log
+
+      - name: Verify the log against the record
+        run: npx gulp article:verify-log --series=rust --cargo-log=/tmp/rust-run.log
+
+      - name: Check the articles
+        run: npx gulp article:check --series=rust

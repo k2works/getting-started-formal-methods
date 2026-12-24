@@ -68,6 +68,8 @@ exclude_docs: |
   article/bouquet-formal-methods/results
   article/bouquet-formal-methods-kotlin/_templates
   article/bouquet-formal-methods-kotlin/results
+  article/bouquet-formal-methods-rust/_templates
+  article/bouquet-formal-methods-rust/results
 
 nav:
   - Home: index.md
@@ -143,6 +145,15 @@ nav:
           - Bolt K-A 終了報告: article/bouquet-formal-methods-kotlin/bolt_ka_report.md
           - Bolt K-B 計画: article/bouquet-formal-methods-kotlin/bolt_kb_plan.md
           - Bolt K-B 終了報告: article/bouquet-formal-methods-kotlin/bolt_kb_report.md
+      - 花束問題で学ぶ形式手法（Rust 版）:
+          - 概要: article/bouquet-formal-methods-rust/index.md
+          - 序 花束問題と保証の地図: article/bouquet-formal-methods-rust/chapter-00.md
+          - 第 1 章 環境と最初の証明: article/bouquet-formal-methods-rust/chapter-01.md
+          - 第 2 章 値オブジェクトと Result: article/bouquet-formal-methods-rust/chapter-02.md
+          - 第 3 章 Decider と状態遷移: article/bouquet-formal-methods-rust/chapter-03.md
+          - Bolt R0 終了報告: article/bouquet-formal-methods-rust/bolt_r0_report.md
+          - Bolt R-A 計画: article/bouquet-formal-methods-rust/bolt_ra_plan.md
+          - Bolt R-A 終了報告: article/bouquet-formal-methods-rust/bolt_ra_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md

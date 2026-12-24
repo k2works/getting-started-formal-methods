@@ -1,0 +1,16 @@
+[package]
+name = "bouquet-domain"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Verus の記述（verus! の中）を、通常の cargo でも読めるようにする。ドメインの仕様と実装を同じソースにする
+vstd = "0.0.0-2026-12-20-0236"
+verus_builtin = "0.0.0-2026-12-13-1030"
+verus_builtin_macros = "0.0.0-2026-12-20-0236"
+
+[dev-dependencies]
+proptest = "1"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
