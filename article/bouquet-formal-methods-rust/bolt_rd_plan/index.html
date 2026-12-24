@@ -3624,6 +3624,62 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-07/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 7 章 「いつかは起きる」を調べる
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-08/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 8 章 SPIN と loom で競合を調べる
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../bolt_r0_report/" class="md-nav__link">
         
   
@@ -6371,7 +6427,7 @@
 
 
 <h1 id="bolt-r-d">Bolt R-D 計画<a class="headerlink" href="#bolt-r-d" title="Permanent link">&para;</a></h1>
-<p>状態: <strong>承認待ち</strong>（k2works。Bolt R-C の PR 25 のマージとは独立。コーディネーターの判断で、承認を待たずに書いた計画です）。実測していない見込みは「見込み」と書きます。</p>
+<p>状態: 承認済み（2026-12-24 13:35、k2works の「承認してマージ」を計画への承認と読んだ。違う意図ならスレッドで訂正される）。<strong>ステップ 0 の結果で、リスクと設計の判断 3 を更新した</strong>（下の「ステップ 0 の結果」）。実測していない見込みは「見込み」と書きます。</p>
 <h2 id="_1">目的と完了条件<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>Scala 版の第 7 章（TLA+ で「いつかは起きる」）と第 8 章（SPIN で競合）を、Rust 版に移します。<strong>TLA+ と SPIN のモデルは Scala 版と共有</strong>します（言語が変わっても、モデルは同じ）。Rust 版で新しく書くのは、<strong>モデルと実装をつなぐ部分</strong>です。</p>
 <table>
@@ -6475,6 +6531,45 @@
 </tr>
 </tbody>
 </table>
+<h2 id="0-2026-12-24">ステップ 0 の結果（実測 2026-12-24）<a class="headerlink" href="#0-2026-12-24" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">確かめたこと</th>
+<th style="text-align: left;">結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">loom 0.7.3：排他なしの check-then-act</td>
+<td style="text-align: left;"><code>double allocation</code> を検出（<code>should_panic</code> で通る）</td>
+</tr>
+<tr>
+<td style="text-align: left;">loom：<code>Mutex</code> で囲む</td>
+<td style="text-align: left;">全インターリーブで通る</td>
+</tr>
+<tr>
+<td style="text-align: left;">loom：ロックの逆順</td>
+<td style="text-align: left;"><code>deadlock; threads = [...]</code> を検出。<strong>ただしプロセスが SIGABRT で終わる</strong>（ガードを持ったまま panic すると、破棄時に panic が重なる）。<code>should_panic</code> では受けられない。<code>#[ignore]</code> にして別実行し、出力を保存する（見込み）</td>
+</tr>
+<tr>
+<td style="text-align: left;">TLC</td>
+<td style="text-align: left;"><code>tla2tools.jar</code> は GitHub Releases から取得できた。<code>Bouquet_NoStateCheck</code> は 1.2 秒で反例（PlaceOrder → Ship → ChangeDate の 3 手）。トレース照合に使える</td>
+</tr>
+<tr>
+<td style="text-align: left;">SPIN</td>
+<td style="text-align: left;">apt・pip には無い。<strong><code>codeload.github.com</code> のソース zip を <code>make</code> して 6.5.4 が動いた</strong>。<code>run-spin.sh</code> の 8 構成がすべて期待どおり（約 6 秒）</td>
+</tr>
+<tr>
+<td style="text-align: left;">最小の <code>CommandHandler</code></td>
+<td style="text-align: left;">要らない。受注の <code>decide</code> が <code>ChangeDeliveryDate</code> を持つ。変更回数の上限（A-35）は Scala 版でも application 側で、Rust 版には application がないので、第 7 章は「Rust 版では、ここは未実装」と書く</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>R-D1・R-D2 は、実測で小さくなった。R-D2 は「再現手順を書く」で足りる（SPIN の入手手順は付録の素材）</li>
+<li>設計の判断 4：TLC・SPIN とも短い構成は Rust 版 CI でも動かせそう。実行時間の長い <code>Bouquet_L</code>（約 6 分）は引用のみにする</li>
+</ul>
 <h2 id="_5">リスク<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
