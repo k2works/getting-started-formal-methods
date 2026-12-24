@@ -1,0 +1,27 @@
+-- EXAMPLE  E1905 -------------------------stock.sou:141:200
+
+141|     | "one lot covers the need" : ([Lot { id = LotId(1), available = Count(5), reserved = Count(0), arrivedOn = Date("2026-12-20"), expiresOn = Date("2026-12-30") }], Date("20
+                                                                                                                                                                                    
+
+This example does not hold.
+
+It is:
+    aborted: invariant violated on bouquet.stock.Allocation
+But it needs to be:
+    Allocation { held = 5, lots = [ Lot { arrivedOn = Date("2026-12-20"), available = Count(2), expiresOn = Date("2026-12-30"), id = LotId(1), reserved = Count(3) } ], need = Need(
+Hint: one lot covers the need
+
+  allocate                 implemented   rows 5    pending 0
+5 rows do not hold:
+  allocate one lot covers the need (stock.sou:141:7): applying the behavior gave no answer
+-- INVARIANT (WARNING)  E2011 ---------------stock.sou:75:98
+
+75| let allocate (lots, shipDate, need) = List.fold((acc, l) -> step(acc, l, isUsable(l, shipDate)), Allocation { requested = need, need = need, held = List.fold((a, l) -> a + l.av
+                                                                                                     ^
+
+57|     invariant requested.value == need.value + List.fold((a, p) -> a + p.quantity.value, 0, picks)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Nothing known at this point shows that this clause holds.
+
+58|     invariant held == List.fold((a, l) -> a + l.available.value + l.reserved.value, 0, lots)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

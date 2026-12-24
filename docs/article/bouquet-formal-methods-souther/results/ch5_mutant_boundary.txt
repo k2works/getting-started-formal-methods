@@ -1,0 +1,14 @@
+-- EXAMPLE  E1905 -----------------------purchase.sou:108:12
+
+108|         -> Accepted {
+                ^
+
+This example does not hold.
+
+It is:
+    TooEarly { earliest = Date("2026-12-24"), expectedOn = Date("2026-12-24") }
+But it needs to be:
+    Accepted { expectedOn = Date("2026-12-24"), leadTime = LeadTimeDays(0), orderedOn = Date("2026-12-24"), quantity = Quantity(1), unit = PurchaseUnit(1) }
+Hint: At $ the row states Accepted, but the behavior returned TooEarly.
+Hint: one of one, delivered the day it is ordered (ON points)
+

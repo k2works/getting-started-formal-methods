@@ -1,0 +1,5 @@
+bouquet.purchase                                         measurement: complete
+  placePurchase            implemented   rows 7    pending 0
+  declarations   borders 2   obligations 4/4
+21 behaviors: 21 implemented, 0 unimplemented, 0 injected; 0 rows waiting for a `let`.
+adequacy: satisfied

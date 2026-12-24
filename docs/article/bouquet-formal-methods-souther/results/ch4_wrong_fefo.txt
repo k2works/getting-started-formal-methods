@@ -1,0 +1,13 @@
+-- EXAMPLE  E1905 --------------------------stock.sou:515:12
+
+515|         -> [
+                ^
+
+This example does not hold.
+
+It is:
+    [ Lot { arrivedOn = Date("2026-12-20"), available = Count(5), expiresOn = Date("2026-12-30"), id = LotId(2), reserved = Count(0) }, Lot { arrivedOn = Date("2026-12-20
+But it needs to be:
+    [ Lot { arrivedOn = Date("2026-12-20"), available = Count(2), expiresOn = Date("2026-12-25"), id = LotId(1), reserved = Count(0) }, Lot { arrivedOn = Date("2026-12-20
+Hint: earliest expiry first
+

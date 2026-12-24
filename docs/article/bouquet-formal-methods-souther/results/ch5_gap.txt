@@ -1,0 +1,14 @@
+  placePurchase            implemented   rows 3    pending 0
+      ! no row is in `request.unit: 1 <= x <= 1` at request.unit
+    border      borders 3   obligations 4/7
+      ! no row is at the ON point (comparison@26:67)
+      ! no row is at an OUT point above the line (comparison@25:68)
+      ! no row is at an OUT point (comparison@26:67)
+  declarations   borders 2   obligations 2/4
+  PurchaseUnit
+      ! no row is at the ON point value = 1 (invariant PurchaseUnit #1)
+  LeadTimeDays
+      ! no row is at the ON point value = 0 (invariant LeadTimeDays #1)
+adequacy: not satisfied
+6 gaps marked `!`: what a strict build refuses over.
+6 gap(s) marked `!` above: the rows do not cover the model.

@@ -1,0 +1,5 @@
+// fills value = 1
+// fills value = 0
+// fills ON point of comparison@purchase.sou:26:67
+// fills OUT point of comparison@purchase.sou:25:68
+// fills OUT point of comparison@purchase.sou:26:67

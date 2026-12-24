@@ -1,0 +1,13 @@
+-- EXAMPLE  E1905 --------------------------stock.sou:637:12
+
+637|         -> Allocation {
+                ^
+
+This example does not hold.
+
+It is:
+    aborted: invariant violated on bouquet.stock.Count
+But it needs to be:
+    Allocation { lots = [ Lot { arrivedOn = Date("2026-12-20"), available = Count(0), expiresOn = Date("2026-12-25"), id = LotId(1), reserved = Count(2) }, Lot { arrivedO
+Hint: the earliest expiry is drawn first
+

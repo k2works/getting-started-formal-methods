@@ -1,0 +1,14 @@
+bouquet.stock                                            measurement: complete
+  hasArrived               implemented   rows 4    pending 0
+  notExpired               implemented   rows 4    pending 0
+  isUsable                 implemented   rows 8    pending 0
+  totalOf                  implemented   rows 2    pending 0
+  usableAvailable          implemented   rows 7    pending 0
+  byExpiry                 implemented   rows 3    pending 0
+  allocate                 implemented   rows 5    pending 0
+  plannedIn                implemented   rows 6    pending 0
+  plannedOut               implemented   rows 6    pending 0
+  plannedExpiry            implemented   rows 6    pending 0
+  projectedStock           implemented   rows 2    pending 0
+  declarations   borders 4   obligations 8/8
+bouquet.purchase                                         measurement: complete
