@@ -3806,6 +3806,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 イベントストアと楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../bolt_r0_report/" class="md-nav__link">
         
   
@@ -6639,7 +6751,9 @@
 </tbody>
 </table>
 <p>TLA+ と SPIN のモデルは Scala 版と共通です。この Rust 版では、モデルと Rust の実装の接点だけを扱います（後の章）。</p>
-<p>この連載の最新の記録では、<code>cargo test</code> が 57 件成功し（失敗 0 件）、Kani のハーネスは 7 / 7 件が成功、Verus は 2 件が検証できて、エラー 0 件です。</p>
+<p>並行の競合には、第 8〜9 章で loom（2 スレッドの全交錯を調べる）も使います。</p>
+<p><strong>この Rust 版が扱う範囲</strong>：受注の 1 ストリーム（<code>decide</code>・版の照合・変更回数の上限）と、在庫の引当・解放です。期限の早い順（FEFO）と予定在庫（INV-12）、在庫ストリームをまたぐ追記、読み取りモデルは、まだ書いていません。結果は第 10 章の報告書に、要求 ID ごと・「保証されないこと」つきで集めます。TLC・SPIN の結果は Scala 版と共有するモデルのもので、Rust のコードが調べられたわけではありません（接点は、反例の列を <code>decide</code> に流す照合だけです）。</p>
+<p>この連載の最新の記録では、<code>cargo test</code> が 66 件成功し（失敗 0 件）、Kani のハーネスは 7 / 7 件が成功、Verus は 2 件が検証できて、エラー 0 件です。</p>
 <blockquote>
 <p>形式検証は、<strong>仕様と前提の範囲内での保証</strong>です。システム全体の安全認証ではありません。各章の最後に、その章で何が保証され、何が保証されないかを書きます。</p>
 </blockquote>

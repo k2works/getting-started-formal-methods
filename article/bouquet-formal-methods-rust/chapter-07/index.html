@@ -3939,6 +3939,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 イベントストアと楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../bolt_r0_report/" class="md-nav__link">
         
   
@@ -6762,7 +6874,7 @@ cargo<span class="w"> </span><span class="nb">test</span><span class="w"> </span
 <tr>
 <td style="text-align: left;">届け日の変更は、1 件につき 3 回まで（A-35）</td>
 <td style="text-align: left;"><code>MaxChanges = 3</code></td>
-<td style="text-align: left;"><strong>まだ書いていない</strong>。Scala 版は application の <code>CommandHandler</code> が持つ。Rust 版には application がないので、第 9 章で扱う予定（計画の段階）</td>
+<td style="text-align: left;">第 9 章の <code>CommandHandler</code> が持つ（履歴のイベントを数える。Scala 版と同じ置き場）</td>
 </tr>
 </tbody>
 </table>
@@ -6882,7 +6994,7 @@ OK   Bouquet_L                期待=pass 実際=pass  771651 状態
 <li><strong>拒みます</strong>。<code>ChangeDeliveryDate</code> は、出荷済なら <code>AlreadyShipped</code>、在庫が足りないなら <code>InsufficientStock</code> で拒まれます（モデルが外していた検査を、実装は持つ）</li>
 <li><strong>ありません</strong>。日が来る前の出荷は、実装では止まりません。時間の約束は、モデルにだけあります</li>
 <li><strong>成り立ちません</strong>。公平性がないと、止まったままの動きがあります（結果の <code>Bouquet_L_NoFair</code>）</li>
-<li><strong>1 回の動作の判断が、モデルと同じ</strong>ことまでです。動作のつなぎ方（公平性・日の進め方・変更回数の上限）は、実装の外か、まだ書いていない部分にあります</li>
+<li><strong>1 回の動作の判断が、モデルと同じ</strong>ことまでです。動作のつなぎ方のうち、公平性と日の進め方は実装の外にあります。変更回数の上限は、第 9 章の <code>CommandHandler</code> が持ちます</li>
 </ol>
 <h2 id="_9">規則で言うと<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <table>
@@ -6920,7 +7032,7 @@ OK   Bouquet_L                期待=pass 実際=pass  771651 状態
 <h2 id="_11">まとめ<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
 <ul>
 <li>活性（いつかは）は、Verus にも Kani にも言えません。有限の実行と、公平性という前提が、事後条件に書けないからです</li>
-<li>モデル（TLA+）の前提（公平性・日の進め方・変更回数の上限）は、Rust の実装の<strong>外</strong>か、<strong>まだ書いていない部分</strong>にあります</li>
+<li>モデル（TLA+）の前提のうち、公平性と日の進め方は、Rust の実装の<strong>外</strong>にあります。変更回数の上限は、第 9 章の <code>CommandHandler</code> にあります</li>
 <li>モデルが出した反例を <code>decide</code>・<code>evolve</code> に流すと、モデルが外していた検査を実装が持つかを確かめられます。ただし、見えるのは、<strong>1 回の動作の判断</strong>だけです</li>
 <li>実装には時計がありません。時間にまつわる約束は、モデルにだけあります</li>
 </ul>

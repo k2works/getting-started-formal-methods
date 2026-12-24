@@ -3773,6 +3773,118 @@
   
   
     <li class="md-nav__item">
+      <a href="chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 イベントストアと楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="bolt_r0_report/" class="md-nav__link">
         
   
@@ -6521,7 +6633,7 @@
 
 <h1 id="rust">花束問題で学ぶ形式手法プログラミング（Rust 版）<a class="headerlink" href="#rust" title="Permanent link">&para;</a></h1>
 <p>花束 WEB ショップの受注・在庫・発注・出荷を題材に、形式手法を手で動かして学ぶ連載の Rust 版です。Verus による証明、Kani による有界モデル検査、proptest による性質テストを使い分け、<strong>何が保証され、何が保証されないか</strong>を要求 ID ごとに言えるようになることを目指します。Scala 版（<a href="../bouquet-formal-methods/">花束問題で学ぶ形式手法プログラミング</a>）と題材・要求 ID を共有します。</p>
-<p>状態：序・第 1 章を執筆中です（Bolt R-A）。計画は<a href="bolt_ra_plan/">計画書</a>にあります。</p>
+<p>状態：序・第 1〜10 章・付録 A/B を執筆済みです（Bolt R-E まで、レビュー待ち）。FEFO・INV-12 は未実装です（第 10 章）。</p>
 <h2 id="_1">読み方<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li>読者は、Rust の基本（所有権・<code>enum</code>・<code>Result</code>）と cargo が読める人です。形式手法の知識は要りません</li>
@@ -6581,6 +6693,26 @@
 <tr>
 <td style="text-align: left;"><a href="chapter-08/">第 8 章 SPIN と loom で競合を調べる</a></td>
 <td style="text-align: left;">二重に引き当てない、行き詰まらない（INV-08・10・15）。型が防がない check-then-act、<code>Mutex</code> の取り直し、ロックの順序</td>
+<td style="text-align: left;">執筆中</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="chapter-09/">第 9 章 イベントストアと楽観的排他</a></td>
+<td style="text-align: left;">版の照合を Verus で証明、同時の書き手を loom で調べる。変更回数の上限（A-35）は <code>CommandHandler</code></td>
+<td style="text-align: left;">執筆中</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="chapter-10/">第 10 章 検証報告書を書く</a></td>
+<td style="text-align: left;">全要求 ID の結果と、保証されないこと。未実装も書く</td>
+<td style="text-align: left;">執筆中</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="appendix-a/">付録 A 環境構築の落とし穴</a></td>
+<td style="text-align: left;">Verus・SPIN のソースビルド、Kani・loom の落とし穴</td>
+<td style="text-align: left;">執筆中</td>
+</tr>
+<tr>
+<td style="text-align: left;"><a href="appendix-b/">付録 B AI-DLC の記録</a></td>
+<td style="text-align: left;">Bolt R0〜R-E と、人が決めたこと</td>
 <td style="text-align: left;">執筆中</td>
 </tr>
 </tbody>

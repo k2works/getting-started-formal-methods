@@ -3972,6 +3972,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../chapter-09/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 9 章 イベントストアと楽観的排他
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../chapter-10/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    第 10 章 検証報告書を書く
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-a/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 A 環境構築の落とし穴
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../appendix-b/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    付録 B AI-DLC の記録
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../bolt_r0_report/" class="md-nav__link">
         
   
@@ -6756,7 +6868,7 @@ cargo<span class="w"> </span>kani
 verus<span class="w"> </span>--crate-type<span class="o">=</span>lib<span class="w"> </span>domain/src/lib.rs
 </code></pre></div>
 <p>要約です。</p>
-<div class="highlight"><pre><span></span><code>test result: ok. 57 passed; 0 failed; ...
+<div class="highlight"><pre><span></span><code>test result: ok. 66 passed; 0 failed; ...
 Complete - 7 successfully verified harnesses, 0 failures, 7 total.
 verification results:: 152 verified, 0 errors
 </code></pre></div>
@@ -7396,7 +7508,7 @@ error: aborting due to 1 previous error
 </tr>
 </tbody>
 </table>
-<p><strong>このモデルが成り立たない場面</strong>：履歴が <code>applicable</code> でない（途中が欠けた、順序が壊れた）場合、補題は何も言いません。履歴を保存する側が、<code>applicable</code> を満たすことを守る責務は、第 9 章（Event Sourcing）で扱う予定です。</p>
+<p><strong>このモデルが成り立たない場面</strong>：履歴が <code>applicable</code> でない（途中が欠けた、順序が壊れた）場合、補題は何も言いません。履歴を保存する側が、<code>applicable</code> を満たすことを守る責務は、第 9 章のイベントストア（版の照合）が一部を担います（保存するのは、<code>decide</code> が返したイベントだけ）が、<strong>保存済みの履歴が壊れていないか</strong>を読み込みで検査する仕組みは、この連載の Rust 版では書いていません。</p>
 <h2 id="_11">練習問題<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
 <ol>
 <li><code>decide</code> の事後条件 <code>r is Ok ==&gt; applicable(state, r-&gt;Ok_0@)</code> を消すと、Verus は何を指摘しますか。補題 <code>shipped_at_most_once</code> は、それでも通りますか</li>
