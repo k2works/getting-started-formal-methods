@@ -26,4 +26,4 @@ Scala 編の[記号表](../bouquet-formal-methods/index.md)と同じです（INV
 
 - [計画（outline）](outline.md)
 - [Bolt S0 計画](bolt_s0_plan.md)・[Bolt S0 結果](bolt_s0_report.md)
-- [Bolt S-A 計画](bolt_sa_plan.md)
+- [Bolt S-A 計画](bolt_sa_plan.md)・[Bolt S-A 終了報告](bolt_sa_report.md)

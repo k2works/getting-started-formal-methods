@@ -185,6 +185,7 @@ nav:
           - Bolt S0 計画: article/bouquet-formal-methods-souther/bolt_s0_plan.md
           - Bolt S0 結果: article/bouquet-formal-methods-souther/bolt_s0_report.md
           - Bolt S-A 計画: article/bouquet-formal-methods-souther/bolt_sa_plan.md
+          - Bolt S-A 終了報告: article/bouquet-formal-methods-souther/bolt_sa_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
