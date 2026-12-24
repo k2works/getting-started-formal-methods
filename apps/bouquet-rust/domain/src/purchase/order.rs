@@ -176,6 +176,9 @@ mod proofs {
         kani::assume(quantity <= 1000 && unit <= 100);
         let (Ok(quantity), Ok(unit)) = (Quantity::new(quantity), PurchaseUnit::new(unit)) else { return };
         assert!(is_multiple(quantity, unit) == (quantity.get() % unit.get() == 0));
+        // 空振りしないことの確認：倍数の場合と、倍数でない場合の両方に、実際に到達する
+        kani::cover!(quantity.get() % unit.get() == 0);
+        kani::cover!(quantity.get() % unit.get() != 0);
     }
 }
 // article:end purchase-proof
