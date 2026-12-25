@@ -1,0 +1,118 @@
+{
+  "axes": {
+    "scala": {
+      "guarantee": 4.02,
+      "perf": 1.82,
+      "memory": 1.89,
+      "verify": 5,
+      "size": 4.88,
+      "concurrency": 1,
+      "maturity": 2
+    },
+    "kotlin": {
+      "guarantee": 2.55,
+      "perf": 2.69,
+      "memory": 1.92,
+      "verify": 4.24,
+      "size": 5,
+      "concurrency": 2,
+      "maturity": 1.5
+    },
+    "rust": {
+      "guarantee": 4.02,
+      "perf": 4.95,
+      "memory": 5,
+      "verify": 4.58,
+      "size": 1,
+      "concurrency": 5,
+      "maturity": 1
+    }
+  },
+  "axesRef": {
+    "scala": {
+      "guarantee": 4.02,
+      "perf": 1.82,
+      "memory": 1.89,
+      "verify": 5,
+      "size": 4.88,
+      "concurrency": 1,
+      "maturity": 2
+    },
+    "kotlin": {
+      "guarantee": 2.55,
+      "perf": 2.57,
+      "memory": 1.92,
+      "verify": 4.24,
+      "size": 5,
+      "concurrency": 2,
+      "maturity": 1.5
+    },
+    "rust": {
+      "guarantee": 4.02,
+      "perf": 4.95,
+      "memory": 5,
+      "verify": 4.58,
+      "size": 1,
+      "concurrency": 5,
+      "maturity": 1
+    }
+  },
+  "axesHalf": {
+    "scala": {
+      "guarantee": 4,
+      "perf": 2,
+      "memory": 2,
+      "verify": 5,
+      "size": 5,
+      "concurrency": 1,
+      "maturity": 2
+    },
+    "kotlin": {
+      "guarantee": 2.5,
+      "perf": 2.5,
+      "memory": 2,
+      "verify": 4,
+      "size": 5,
+      "concurrency": 2,
+      "maturity": 1.5
+    },
+    "rust": {
+      "guarantee": 4,
+      "perf": 5,
+      "memory": 5,
+      "verify": 4.5,
+      "size": 1,
+      "concurrency": 5,
+      "maturity": 1
+    }
+  },
+  "axesRefHalf": {
+    "scala": {
+      "guarantee": 4,
+      "perf": 2,
+      "memory": 2,
+      "verify": 5,
+      "size": 5,
+      "concurrency": 1,
+      "maturity": 2
+    },
+    "kotlin": {
+      "guarantee": 2.5,
+      "perf": 2.5,
+      "memory": 2,
+      "verify": 4,
+      "size": 5,
+      "concurrency": 2,
+      "maturity": 1.5
+    },
+    "rust": {
+      "guarantee": 4,
+      "perf": 5,
+      "memory": 5,
+      "verify": 4.5,
+      "size": 1,
+      "concurrency": 5,
+      "maturity": 1
+    }
+  }
+}

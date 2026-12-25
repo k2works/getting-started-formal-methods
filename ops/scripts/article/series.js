@@ -179,6 +179,86 @@ export function checkSoutherRecord(record) {
   return problems;
 }
 
+// ---------- 三言語比較編（W1 の出力ハッシュ一致） ----------
+
+/**
+ * 言語ごとに、W1 の出力ハッシュが共通入力の期待ハッシュと一致するはずの規模。
+ * Scala は、再帰が深く 100000 が実用外（10 分以上かかる）なので 10000 まで（C0 報告書）。
+ */
+export const W1_SIZES = {
+  scala: [10, 1000, 10000],
+  kotlin: [10, 1000, 10000, 100000],
+  rust: [10, 1000, 10000, 100000],
+  // ベンチ側に置く、`ensuring`・`require` を外した同じアルゴリズムの実装（参考値。採点には使わない）
+  'scala-noensuring': [10, 1000, 10000, 100000],
+};
+
+/** W2（受注）の出力ハッシュが一致するはずの注文の件数。三言語とも同じ。 */
+export const W2_SIZES = {
+  scala: [1000, 30000, 300000],
+  kotlin: [1000, 30000, 300000],
+  rust: [1000, 30000, 300000],
+};
+
+/**
+ * W4（在庫のイベント再生）の「ロット数_イベント数」。Scala は 1000 ロットの再生が 7 分以上かかり
+ * 打ち切ったので、100 ロットだけ（記事に書く）。
+ */
+export const W4_SIZES = {
+  scala: ['100_10000'],
+  kotlin: ['100_10000', '1000_10000'],
+  rust: ['100_10000', '1000_10000'],
+};
+
+/** W5（並行の引当）のスレッド数。ロック付きの引当の合計が在庫ちょうどになることを、三言語で確かめる。 */
+export const W5_SIZES = {
+  scala: [1, 4, 16],
+  kotlin: [1, 4, 16],
+  rust: [1, 4, 16],
+};
+
+const WORKLOADS = { w1: W1_SIZES, w2: W2_SIZES, w4: W4_SIZES, w5: W5_SIZES };
+
+/**
+ * 三言語のテスト出力をつないだログから、`[W1 hash match] <言語> n=<規模>`（W2・W4 も同じ形）の行を読む。
+ * 各言語のテストは、期待ハッシュと一致したあとにこの行を出す。
+ */
+export function parseCompareLog(log) {
+  const record = {};
+  for (const [wl, table] of Object.entries(WORKLOADS)) {
+    record[wl] = {};
+    for (const lang of Object.keys(table)) {
+      const sizes = [...log.matchAll(new RegExp(`\\[${wl.toUpperCase()} hash match\\] ${lang} n=(\\w+)`, 'g'))].map((m) =>
+        /^\d+$/.test(m[1]) ? Number(m[1]) : m[1],
+      );
+      if (sizes.length === 0) throw new Error(`ログに ${lang} の ${wl.toUpperCase()} の一致の行（[${wl.toUpperCase()} hash match] ${lang} n=…）がありません`);
+      record[wl][lang] = [...new Set(sizes)].sort((a, b) => (typeof a === 'number' ? a - b : a.localeCompare(b, 'en', { numeric: true })));
+    }
+  }
+  return record;
+}
+
+export function verifyCompareLog(record, log) {
+  const actual = parseCompareLog(log);
+  return Object.entries(WORKLOADS).flatMap(([wl, table]) =>
+    Object.keys(table)
+      .filter((lang) => JSON.stringify(record[wl]?.[lang]) !== JSON.stringify(actual[wl][lang]))
+      .map((lang) => `${lang} の ${wl.toUpperCase()} の一致が記録と違います。記録: ${JSON.stringify(record[wl]?.[lang])}、実測: ${JSON.stringify(actual[wl][lang])}`),
+  );
+}
+
+export function checkCompareRecord(record) {
+  const problems = [];
+  for (const [wl, table] of Object.entries(WORKLOADS)) {
+    for (const [lang, want] of Object.entries(table)) {
+      const got = record[wl]?.[lang] ?? [];
+      const missing = want.filter((n) => !got.includes(n));
+      if (missing.length > 0) problems.push(`${lang} の ${wl.toUpperCase()} で、出力ハッシュの一致を確かめていない規模があります: ${missing.join('、')}`);
+    }
+  }
+  return problems;
+}
+
 // ---------- 設定 ----------
 
 export const SERIES = {
@@ -245,6 +325,26 @@ export const SERIES = {
     parseLog: parseSoutherReport,
     verifyLog: verifySoutherReport,
     checkRecord: checkSoutherRecord,
+    checkSavedTests,
+  },
+  compare: {
+    name: 'compare',
+    articleDir: path.join('docs', 'article', 'bouquet-formal-methods-compare'),
+    recordFile: path.join('docs', 'article', 'bouquet-formal-methods-compare', 'results', 'bouquet-compare.json'),
+    sourceDirs: [
+      { dir: path.join('apps', 'benchmark-scala', 'src'), exts: ['.scala'] },
+      { dir: path.join('apps', 'benchmark-kotlin', 'src'), exts: ['.kt'] },
+      { dir: path.join('apps', 'benchmark-rust', 'src'), exts: ['.rs'] },
+      { dir: path.join('apps', 'benchmark-rust', 'tests'), exts: ['.rs'] },
+      { dir: path.join('apps', 'benchmark-rust', 'benches'), exts: ['.rs'] },
+      { dir: path.join('ops', 'scripts', 'benchmark'), exts: ['.js'] },
+    ],
+    reportFile: null,
+    linkChecked: [...chapters(8), 'appendix-a.md', 'appendix-b.md', 'index.md'],
+    logOption: '--compare-log=',
+    parseLog: parseCompareLog,
+    verifyLog: verifyCompareLog,
+    checkRecord: checkCompareRecord,
     checkSavedTests,
   },
 };

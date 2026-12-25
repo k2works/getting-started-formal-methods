@@ -1,0 +1,123 @@
+# 第 4 章 並行：二重引当を、どこまで機械が見つけるか
+
+1 つしかないロットを、同時に 2 つの受注へ渡してしまう。これが二重引当（INV-10）です。三言語とも、この不具合を「書けてしまう」ところは同じです。違うのは、**どこまでを機械が見つけてくれるか**と、**排他にかかる実行時間**です。この章は、実コードを三言語並べて、その違いを書きます。
+
+| | Scala 編 | Kotlin 編 | Rust 編 |
+| :-- | :-- | :-- | :-- |
+| 二重引当を調べる道具 | SPIN・TLA+（モデル）と、ゲート付きの並行テスト | Lincheck（実コードの交錯を探す） | loom（モデルに近い小さなコードの、全切り替え順） |
+| 調べる対象 | モデルと、application の実装（テスト） | 実際の `StockStore` | 同じ形の、小さな関数 |
+| データ競合 | JVM の型では防げない | 同左 | 型で、書けない |
+
+## 排他がないと、どう書いて、どう見つかるか
+
+### Kotlin：実コードを Lincheck に渡す
+
+`NaiveStockStore.allocate` は、在庫を読み、判断し、書く 3 手を、ロックなしで行います。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/concurrency/src/main/kotlin/bouquet/concurrency/StockStore.kt#naive-allocate}}
+```
+
+ロックを付けた版は、`@Synchronized` の 1 行が増えるだけです。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/concurrency/src/main/kotlin/bouquet/concurrency/StockStore.kt#locked-allocate}}
+```
+
+Lincheck は、この実コードを 2 スレッドで動かして、交錯を探します。排他なしは二重引当を見つけ、排他ありは見つけません。
+
+```kotlin
+{{コード:apps/bouquet-kotlin/concurrency/src/test/kotlin/bouquet/concurrency/DoubleAllocationSpec.kt#lincheck-finds}}
+```
+
+```kotlin
+{{コード:apps/bouquet-kotlin/concurrency/src/test/kotlin/bouquet/concurrency/DoubleAllocationSpec.kt#lincheck-passes}}
+```
+
+見つかるのは、探した範囲の中だけです（スレッド 2・操作 1 つずつ・20 反復）。「通る」は、探索の設定の範囲で見つからなかった、という意味です。
+
+### Rust：型でデータ競合は書けない。残るのは論理の競合
+
+Rust では、ロックも原子操作もなしに、2 つのスレッドから同じ変数を書き換えるコードは、コンパイルが通りません。ところが、原子操作を使って「読む → 判断 → 書く」を別々にすると、データ競合は無いのに、論理の競合は残ります。
+
+```rust
+{{コード:apps/bouquet-rust/concurrency/src/lib.rs#unlocked}}
+```
+
+loom は、すべてのスレッドの切り替え順を試します。数量 1 のロットを 2 スレッドで引き当てると、二重引当になる順が見つかります。
+
+```rust
+{{コード:apps/bouquet-rust/concurrency/src/lib.rs#unlocked_test}}
+```
+
+`Mutex` で 1 つにまとめた版は、すべての順で通ります。
+
+```rust
+{{コード:apps/bouquet-rust/concurrency/src/lib.rs#locked}}
+```
+
+### Scala：モデルと、application の実装テスト
+
+Scala 編の `apps/bouquet` には、スレッドを使う並行の実装がありません。引当は純粋関数で、application が楽観的排他（版の照合）で守ります。二重引当は、SPIN のモデル（`Reserve.pml`）と、application のテストで調べました。モデルのロットを守る部分は、次のとおりです。
+
+```promela
+{{コード:apps/bouquet/verification/spin/Reserve.pml#locks}}
+```
+
+application のテストは、2 つの受注を同時に出して、片方だけが成功することを確かめます。
+
+```scala
+{{コード:apps/bouquet/application/src/test/scala/bouquet/application/CommandHandlerSpec.scala#race-exclusive}}
+```
+
+SPIN は、モデルのすべての順序を調べます。ただし、調べるのは**モデル**で、Scala のコードそのものではありません。モデルとコードのずれは、application のテスト（実コード）が、1 つの交錯について補います。
+
+## 保証の違い
+
+| 観点 | Scala | Kotlin | Rust |
+| :-- | :-- | :-- | :-- |
+| データ競合 | 型では防げない | 型では防げない | 型で書けない |
+| 論理の競合（二重引当） | モデル検査（全順序）＋実装のテスト | 実コードの探索（範囲つき） | 小さな関数の全順序 |
+| 調べる対象とコードのずれ | モデルとの間にある | ない（ただし探索の範囲に限る） | 関数を写した分だけある |
+| 「通る」の意味 | モデルの範囲で破れない | 探した範囲で見つからない | 切り替え順の全探索で破れない |
+
+三言語に共通するのは、**ロック付きの実装が正しいかは、検査が見つけるまで分からない**ことです。Rust の型は、データ競合を消しますが、二重引当は消しません。
+
+## 排他の実行時間（W5）
+
+ロット 1 つに、複数のスレッドが同時に引き当てます。全スレッドの試行の合計は 400,000 回、在庫は 200,000 です。1 つのロックで「残りを見て、減らし、引当を数える」までを守ります。引当の合計は、三言語とも、スレッド数によらず在庫ちょうど（200,000）になることを確かめています（二重引当 0）。
+
+W5 の本体は、次のとおりです。
+
+```rust
+{{コード:apps/benchmark-rust/src/lib.rs#w5-locked}}
+```
+
+```kotlin
+{{コード:apps/benchmark-kotlin/src/main/kotlin/bouquet/benchmark/W5.kt#w5-locked}}
+```
+
+```scala
+{{コード:apps/benchmark-scala/src/main/scala/bouquet/benchmark/W5.scala#w5-locked}}
+```
+
+結果は次のとおりです（1 回の実行＝400,000 回の試行、単位はミリ秒、平均。Rust は Criterion の中央値の推定、Scala・Kotlin は JMH の平均時間）。
+
+| スレッド数 | Scala | Kotlin | Rust |
+| ---: | ---: | ---: | ---: |
+| 1 | 10.7 | 11.6 | 7.6 |
+| 4 | 28.7 | 26.3 | 30.4 |
+| 16 | 32.9 | 29.2 | 42.1 |
+
+- 1 スレッドでは Rust が最も速い（約 1.4〜1.5 倍）。スレッドを増やすと、三言語とも**遅くなります**。1 つのロットを全員が奪い合うので、並列にしても速くはなりません。排他のコストが並行の効果を打ち消す、典型的な形です
+- 4 スレッド以上では、三言語の差は小さくなり、16 スレッドでは Rust が最も遅い結果になりました。原因は測っていません。ロックの実装（OS のロックと、JVM のロック）の違いが考えられますが、この章では断定しません
+- このクラウドは 4 コアです。16 スレッドは「コアより多いスレッドが待つ」設定で、並列度の高い環境の数字ではありません
+- W5 は、ロットを守るロックの時間を測る小さなモデルで、ドメインの判断（`decide`）は含みません。三言語とも、同じ仕様で、ベンチ側のコードとして書きました。引当の判断を含んだ並行の性能は、測っていません
+
+ロックを外した版は、二重引当が**起きたり起きなかったりします**（実行のたびに数が変わる）。たとえば、保存したテスト出力では、超過は Rust が 4 スレッドで 1 件・16 スレッドで 3 件、Scala が 4 スレッドで 1 件、Kotlin は 3 つとも 0 件でした。同じ回数だけ試しても、起きない言語や設定があります。件数は再現しないので、数字は参考です（`results/raw/test_hash.log`）。
+
+## まとめ
+
+- 二重引当は、三言語とも書ける。Rust の型が消すのは、データ競合だけ
+- 見つける道具が違う。Scala は**モデルの全順序**、Kotlin は**実コードの範囲つき探索**、Rust は**小さな関数の全順序**
+- 排他の実行時間は、1 スレッドでは Rust が速く、競合が増えると三言語の差は小さい。並行の性能は、言語より、ロットの奪い合い方（設計）で決まる

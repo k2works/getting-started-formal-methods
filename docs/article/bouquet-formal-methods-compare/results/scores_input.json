@@ -1,0 +1,13 @@
+{
+  "note": "採点式（comparison_scoring_formula.md）のうち、計測や表から機械で取れない 2 軸の入力。根拠は、各連載の付録 A（落とし穴）と、第 4 章・第 10 章。",
+  "concurrency": {
+    "scala": { "dataRacePrevented": false, "implementationSearch": false, "designModelChecked": true, "reason": "JVM の型はデータ競合を防がない。二重引当は SPIN・TLA+ のモデルと、ゲート付きの 1 つの交錯のテストで調べた（実装を探索するツールではない）。設計のモデル検査は Scala 編にある" },
+    "kotlin": { "dataRacePrevented": false, "implementationSearch": true, "designModelChecked": false, "reason": "Lincheck が実際の StockStore の交錯を探索して二重引当を見つける。データ競合は型で防げない。TLA+・SPIN は Scala 編の結果の引用で、この言語の実装としては数えない" },
+    "rust": { "dataRacePrevented": true, "implementationSearch": true, "designModelChecked": true, "reason": "型でデータ競合は書けない。loom が実コードの全切り替え順を調べて二重引当を見つける。SPIN の 8 構成を Rust 編で実行した" }
+  },
+  "maturity": {
+    "scala": { "pre1CoreTools": ["Stainless"], "workarounds": ["Scala と Stainless のバージョンが 1 つに決まる", "Maven Central が 429", "日本語が ??? になる（ロケール）", "2 コアの CI でテストが止まる"] },
+    "kotlin": { "pre1CoreTools": ["bmc4j"], "workarounds": ["Maven Central が 429", "bmc4j は LC_ALL=C.UTF-8 が要る", "bmc4j はテストソース全体を走査する", "Lincheck は JVM の内部に入る（--add-opens）", "TLC・SPIN がない"] },
+    "rust": { "pre1CoreTools": ["Verus", "Kani", "loom"], "workarounds": ["Verus の配布バイナリが取れない", "Z3 を Verus の版にそろえる", "Kani の 64 ビットの剰余が終わらない", "SPIN が apt にも PyPI にもない", "TLC の日本語が文字化けする"] }
+  }
+}
