@@ -4,6 +4,8 @@
 
 状態：公開可です（序・第 1〜10 章・付録 A/B。Bolt R-F まで）。FEFO・INV-12 は第 4 章にあります。在庫ストリームをまたぐ追記と読み取りモデルは未実装です（序・第 10 章）。
 
+他の言語との比較は、[Scala 編](../bouquet-formal-methods/index.md)・[Kotlin 編](../bouquet-formal-methods-kotlin/index.md)・[Souther 編](../bouquet-formal-methods-souther/index.md)と、三言語を実測で比べた[比較編](../bouquet-formal-methods-compare/index.md)にあります。
+
 ## 読み方
 
 - 読者は、Rust の基本（所有権・`enum`・`Result`）と cargo が読める人です。形式手法の知識は要りません

@@ -2,7 +2,9 @@
 
 [Scala 編](../bouquet-formal-methods/index.md)・[Kotlin 編](../bouquet-formal-methods-kotlin/index.md)・[Rust 編](../bouquet-formal-methods-rust/index.md)を、同じ要求 ID の上で比べる記事です。保証の強さ、実行性能（必ず測ります）、検証と開発のコストを、実測と実コードの引用で書き、最後にレーダーチャートで評価をまとめます。
 
-状態：**執筆済み（公開前の確認待ち）**。全章・付録の執筆が終わっています（Bolt C0〜C-D）。計画は、リポジトリの外の「三言語比較記事の執筆計画」にあります。
+状態：序・第 1〜7 章・付録 A・B を公開しています。全章・付録の執筆が終わっています（Bolt C0〜C-D）。計画は、リポジトリの外の「三言語比較記事の執筆計画」にあります。
+
+同じ題材の他の連載：[Souther 編](../bouquet-formal-methods-souther/index.md)（比較の対象外。業務ルールの言語）。
 
 | 章 | 題材 | 状態 |
 | :-- | :-- | :-- |

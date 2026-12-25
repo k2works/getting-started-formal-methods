@@ -4,6 +4,8 @@
 
 状態：序・第 1〜10 章・付録 A・B を執筆済み（Bolt K-A〜K-E）。全体レビューと公開が残っています。計画は [outline](outline.md) にあります。
 
+他の言語との比較は、[Scala 編](../bouquet-formal-methods/index.md)・[Rust 編](../bouquet-formal-methods-rust/index.md)・[Souther 編](../bouquet-formal-methods-souther/index.md)と、三言語を実測で比べた[比較編](../bouquet-formal-methods-compare/index.md)にあります。
+
 ## 読み方
 
 - 読者は、Kotlin の基本構文と Gradle が読める人です。形式手法の知識は要りません

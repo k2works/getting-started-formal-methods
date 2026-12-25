@@ -21,3 +21,4 @@
 | [花束問題で学ぶ形式手法プログラミング（Kotlin 編）](bouquet-formal-methods-kotlin/index.md) | 形式手法 | 同じ題材を Kotlin で。Stainless の代わりに、型・bmc4j（有界モデル検査）・Kotest・Lincheck を使い、TLA+・SPIN は Scala 編のモデルを共有して、要求 ID ごとに保証の強さを書き分けます（執筆中。現在は序と第 1〜3 章）。 |
 | [花束問題で学ぶ形式手法プログラミング（Rust 版）](bouquet-formal-methods-rust/index.md) | 形式手法 | Scala 版と同じ題材を Rust で書き直し、Verus による証明、Kani による有界モデル検査、proptest を使い分けて、何が保証され何が保証されないかを学びます（公開可。序・第 1〜10 章・付録 A・B）。 |
 | [花束問題で学ぶ形式手法プログラミング（Souther 編）](bouquet-formal-methods-souther/index.md) | 形式手法 | Scala 版と同じ題材を、業務ルールの言語 Souther で書き、Stainless の証明と、Souther の例と十分性の測定（どの境界を例が踏んでいないか）を比べます（序・第 1〜7 章・付録 A・B）。 |
+| [花束問題で学ぶ形式手法プログラミング（三言語比較編）](bouquet-formal-methods-compare/index.md) | 形式手法 | Scala・Kotlin・Rust 編を同じ要求 ID の上で比べます。保証の強さ、実行性能（JMH・Criterion の実測）、メモリ、検証の時間、記述量、並行安全性を測り、最後に 7 軸のレーダーチャートでまとめます（序・第 1〜7 章・付録 A・B）。 |

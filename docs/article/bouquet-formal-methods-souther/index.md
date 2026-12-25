@@ -4,6 +4,8 @@
 
 状態：序・第 1〜7 章・付録 A・B を公開しています（全体レビューは[レビュー記録](../../review/bouquet/souther_article_review_2026-12-24.md)）。Souther に並行（スレッド）がないので、TLA+・SPIN の部分は Scala 編を参照します。
 
+他の言語との比較は、[Kotlin 編](../bouquet-formal-methods-kotlin/index.md)・[Rust 編](../bouquet-formal-methods-rust/index.md)と、三言語を実測で比べた[比較編](../bouquet-formal-methods-compare/index.md)にあります（比較編の対象は Scala・Kotlin・Rust で、Souther は含みません）。
+
 ## 読み方
 
 - 読者は、プログラミングの基本が読める人です。Souther と形式手法の知識は要りません
