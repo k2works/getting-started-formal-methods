@@ -13,6 +13,7 @@ import bouquet.product.Quantity
   * 本体（[[Allocation.allocate]]）は変えず、ベンチ側に置く。出力ハッシュが本体と一致することを W1HashSpec が確かめる。
   */
 object W1NoEnsuring:
+  // article:begin no-ensuring
   def allocate(lots: SList[Lot], shipDate: Day, need: BigInt): (SList[Lot], SList[Pick]) =
     lots match
       case Nil()       => (Nil[Lot](), Nil[Pick]())
@@ -25,3 +26,4 @@ object W1NoEnsuring:
           val moved         = Lot(l.id, l.item, l.available - take, l.reserved + take, l.arrivedOn, l.expiresOn)
           val (rest, picks) = allocate(ls, shipDate, need - take)
           (Cons(moved, rest), Cons(Pick(l.id, Quantity(take)), picks))
+  // article:end no-ensuring
