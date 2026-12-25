@@ -1,0 +1,286 @@
+{
+  "rows": [
+    {
+      "id": "INV-01",
+      "title": "ロットの数量が負にならない",
+      "scala": {
+        "status": "証明済",
+        "level": 3
+      },
+      "kotlin": {
+        "status": "型、有界で証明済（ロット 1 つ。引当後のロット列の性質）、確認",
+        "level": 2
+      },
+      "rust": {
+        "status": "証明済",
+        "level": 3
+      }
+    },
+    {
+      "id": "INV-02",
+      "title": "出荷日は届け日の前日",
+      "scala": {
+        "status": "証明済",
+        "level": 3
+      },
+      "kotlin": {
+        "status": "型、有界で証明済、確認",
+        "level": 2
+      },
+      "rust": {
+        "status": "証明済",
+        "level": 3
+      }
+    },
+    {
+      "id": "INV-03",
+      "title": "1 受注 1 届け先 1 商品、数量は正",
+      "scala": {
+        "status": "証明済",
+        "level": 3
+      },
+      "kotlin": {
+        "status": "型、有界で証明済、確認",
+        "level": 2
+      },
+      "rust": {
+        "status": "証明済",
+        "level": 3
+      }
+    },
+    {
+      "id": "INV-04",
+      "title": "発注数量は購入単位の倍数",
+      "scala": {
+        "status": "証明済",
+        "level": 3
+      },
+      "kotlin": {
+        "status": "有界で証明済（購入単位 1〜16）",
+        "level": 2
+      },
+      "rust": {
+        "status": "証明済",
+        "level": 3
+      }
+    },
+    {
+      "id": "INV-05",
+      "title": "入荷予定日は発注日 + リードタイム以降",
+      "scala": {
+        "status": "証明済",
+        "level": 3
+      },
+      "kotlin": {
+        "status": "有界で証明済（発注日 0〜10^12、リードタイム 10^12 以下）、確認",
+        "level": 2
+      },
+      "rust": {
+        "status": "証明済",
+        "level": 3
+      }
+    },
+    {
+      "id": "INV-06",
+      "title": "期限切れ・入荷前のロットを引き当てない",
+      "scala": {
+        "status": "証明済",
+        "level": 3
+      },
+      "kotlin": {
+        "status": "確認（Kotest）",
+        "level": 1
+      },
+      "rust": {
+        "status": "証明済",
+        "level": 3
+      }
+    },
+    {
+      "id": "INV-07",
+      "title": "引当の前後で総量が変わらない（出庫後は出庫分だけ減る）",
+      "scala": {
+        "status": "証明済（引当・解放・消費）",
+        "level": 3
+      },
+      "kotlin": {
+        "status": "有界で証明済（解放・消費。ロット 1 つ）、確認",
+        "level": 2
+      },
+      "rust": {
+        "status": "証明済（引当・解放・FEFO）",
+        "level": 3
+      }
+    },
+    {
+      "id": "INV-08",
+      "title": "出荷済は届け日を変更できない",
+      "scala": {
+        "status": "保証",
+        "level": 2
+      },
+      "kotlin": {
+        "status": "有界で証明済、確認、モデルで保証（引用）",
+        "level": 2
+      },
+      "rust": {
+        "status": "確認",
+        "level": 1
+      }
+    },
+    {
+      "id": "INV-09",
+      "title": "受注済だけが出荷でき、2 回出荷されない",
+      "scala": {
+        "status": "証明済",
+        "level": 3
+      },
+      "kotlin": {
+        "status": "有界で証明済（3 手まで）、確認",
+        "level": 2
+      },
+      "rust": {
+        "status": "証明済",
+        "level": 3
+      }
+    },
+    {
+      "id": "INV-10",
+      "title": "二重引当なし",
+      "scala": {
+        "status": "排他ありで保証",
+        "level": 2
+      },
+      "kotlin": {
+        "status": "探索で未検出（Lincheck）、モデルで保証（引用）",
+        "level": 2
+      },
+      "rust": {
+        "status": "排他ありで保証",
+        "level": 2
+      }
+    },
+    {
+      "id": "INV-11",
+      "title": "変更後の出荷日に足りる場合だけ確定",
+      "scala": {
+        "status": "保証",
+        "level": 2
+      },
+      "kotlin": {
+        "status": "フラグの検査は有界で証明済。フラグの導出は確認（例示 2 件）、モデルで保証（引用）",
+        "level": 2
+      },
+      "rust": {
+        "status": "確認",
+        "level": 1
+      }
+    },
+    {
+      "id": "INV-12",
+      "title": "予定在庫の恒等式",
+      "scala": {
+        "status": "証明済（漸化式）",
+        "level": 3
+      },
+      "kotlin": {
+        "status": "確認",
+        "level": 1
+      },
+      "rust": {
+        "status": "証明済",
+        "level": 3
+      }
+    },
+    {
+      "id": "INV-13",
+      "title": "同じイベント列から同じ状態と在庫推移を復元",
+      "scala": {
+        "status": "性質テストで確認",
+        "level": 1
+      },
+      "kotlin": {
+        "status": "確認（在庫の `replay`、受注の復元）",
+        "level": 1
+      },
+      "rust": {
+        "status": "証明済（受注・在庫の引当）",
+        "level": 3
+      }
+    },
+    {
+      "id": "INV-14",
+      "title": "再送で二重に処理されない",
+      "scala": {
+        "status": "確認",
+        "level": 1
+      },
+      "kotlin": {
+        "status": "確認（Kotest の例示 1 件）、モデルで保証（引用）",
+        "level": 1
+      },
+      "rust": {
+        "status": "確認",
+        "level": 1
+      }
+    },
+    {
+      "id": "INV-15",
+      "title": "デッドロックしない",
+      "scala": {
+        "status": "保証",
+        "level": 2
+      },
+      "kotlin": {
+        "status": "探索で未検出（Lincheck）、モデルで保証（引用）",
+        "level": 2
+      },
+      "rust": {
+        "status": "保証",
+        "level": 2
+      }
+    },
+    {
+      "id": "L-01",
+      "title": "受注済はいずれ出荷済",
+      "scala": {
+        "status": "前提のもとで保証",
+        "level": 2
+      },
+      "kotlin": {
+        "status": "言えない（モデルで保証は引用のみ）",
+        "level": 0
+      },
+      "rust": {
+        "status": "前提のもとで保証",
+        "level": 2
+      }
+    },
+    {
+      "id": "L-02",
+      "title": "発注済はいずれ入荷済",
+      "scala": {
+        "status": "前提のもとで保証",
+        "level": 2
+      },
+      "kotlin": {
+        "status": "言えない（引用のみ）",
+        "level": 0
+      },
+      "rust": {
+        "status": "前提のもとで保証",
+        "level": 2
+      }
+    }
+  ],
+  "total": {
+    "scala": 41,
+    "kotlin": 26,
+    "rust": 41
+  },
+  "score": {
+    "scala": 4.02,
+    "kotlin": 2.55,
+    "rust": 4.02
+  }
+}

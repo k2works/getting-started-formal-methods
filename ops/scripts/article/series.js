@@ -340,7 +340,7 @@ export const SERIES = {
       { dir: path.join('ops', 'scripts', 'benchmark'), exts: ['.js'] },
     ],
     reportFile: null,
-    linkChecked: ['chapter-00.md', 'chapter-04.md', 'index.md'],
+    linkChecked: ['chapter-00.md', 'chapter-01.md', 'chapter-02.md', 'chapter-03.md', 'chapter-04.md', 'index.md'],
     logOption: '--compare-log=',
     parseLog: parseCompareLog,
     verifyLog: verifyCompareLog,
