@@ -4,6 +4,8 @@
 
 状態：序・第 1〜10 章・付録 A・B を公開。全体レビュー（[報告書](../../review/bouquet/article_review_2026-12-23.md)）への対応中。計画は [outline](outline.md) にあります。
 
+他言語・他の道具との比較は、[Kotlin 編](../bouquet-formal-methods-kotlin/index.md)・[Rust 編](../bouquet-formal-methods-rust/index.md)・[Souther 編](../bouquet-formal-methods-souther/index.md)と、三言語を実測で比べた[比較編](../bouquet-formal-methods-compare/index.md)にあります。
+
 ## 読み方
 
 - 読者は、Scala の基本構文と sbt が読める人です。形式手法の知識は要りません
