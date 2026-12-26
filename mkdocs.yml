@@ -225,6 +225,10 @@ nav:
           - Bolt C-D 結果: article/bouquet-formal-methods-compare/bolt_cd_report.md
       - 導入ガイド（言語別）:
           - 概要: article/bouquet-formal-methods-guide/index.md
+          - Scala 導入ガイド: article/bouquet-formal-methods-guide/scala.md
+          - Kotlin 導入ガイド: article/bouquet-formal-methods-guide/kotlin.md
+          - Bolt G0 終了報告: article/bouquet-formal-methods-guide/bolt_g0_report.md
+          - Bolt G-A 終了報告: article/bouquet-formal-methods-guide/bolt_ga_report.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md

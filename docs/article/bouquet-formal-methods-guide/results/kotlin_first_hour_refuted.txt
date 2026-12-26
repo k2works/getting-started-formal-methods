@@ -1,0 +1,6 @@
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j > proving ShipDateProofs.INV-02 出荷日は届け日の前日()
+  bmc4j < REFUTED ShipDateProofs.INV-02 出荷日は届け日の前日() (5.1s)
+ShipDateProofs > INV-02 出荷日は届け日の前日() FAILED
+    org.bmc4j.engine.BmcVerificationError at ShipDateProofs.kt:0
+bmc4j: 1 proofs -> 0 verified, 1 refuted, 0 unknown (5.8s)
