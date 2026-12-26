@@ -8585,7 +8585,7 @@
 <p>実行します。</p>
 <div class="highlight"><pre><span></span><code>gradle<span class="w"> </span><span class="nb">test</span>
 </code></pre></div>
-<p>通ります（実測：初回は、依存の取得を含めて約 1 分。証明そのものは約 6 秒）。</p>
+<p>通ります（実測：初回は、依存の取得を含めて約 1 分。証明そのものは約 6 秒。再実行では 2 秒ほどでした。秒数は、実行のたびに変わります）。</p>
 <div class="highlight"><pre><span></span><code>bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
   bmc4j &gt; proving ShipDateProofs.INV-02 出荷日は届け日の前日()
   bmc4j &lt; OK      ShipDateProofs.INV-02 出荷日は届け日の前日() (5.0s)

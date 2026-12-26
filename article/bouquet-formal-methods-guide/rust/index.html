@@ -8580,6 +8580,7 @@ test tests::ship_date_is_the_day_before ... ok
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 </code></pre></div>
+<p>テスト名の行の順序は、実行のたびに変わります（並列に走るため）。見るのは、<code>3 passed; 0 failed</code> の行です。</p>
 <p><code>checked_sub(1)</code> を <code>checked_add(1)</code> に書き換えて、もう一度実行します。3 つのテストがすべて落ちます（実測。先頭の 30 行です）。</p>
 <div class="highlight"><pre><span></span><code>running 3 tests
 test tests::the_earliest_day_has_no_ship_date ... FAILED

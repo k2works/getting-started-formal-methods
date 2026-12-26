@@ -8595,7 +8595,8 @@ sbt<span class="w"> </span>domain/compile<span class="w"> </span>domainTest/test
 <li><strong>暦や IO は、証明の外へ。</strong> 日付は日数にして <code>domain</code> に入れ、暦との対応は <code>domainTest</code> で性質テストにします。<strong>証明が保証するのは、日数の上の話まで</strong>です</li>
 <li><strong>標準ライブラリは、Stainless の版を使う。</strong> <code>Either</code>・<code>List</code> は <code>stainless.lang.Either</code>・<code>stainless.collection.List</code> を使い、境界で変換します（<a href="../../../adr/bouquet/0002-value-objects-and-either-in-stainless/">ADR 0002</a>）</li>
 <li><strong>汎用の <code>trait</code> は、避ける。</strong> <code>Decider</code> を汎用の trait にすると、<code>evolve</code> の事前条件と両立しませんでした。具象の <code>object</code> にしています（<a href="../../../adr/bouquet/0003-decider-shape-in-stainless/">ADR 0003</a>）</li>
-<li><strong>大きな証明は、補題に分ける。</strong> 在庫の不変条件を 1 つの大きな <code>holds</code> にまとめると終わりませんでした。帰納の補題を分け、Unit 補題から呼びます（<a href="../../../adr/bouquet/0004-lot-inventory-in-stainless/">ADR 0004</a>）</li>
+<li><strong>大きな証明は、補題に分ける。</strong> 予定在庫の漸化式を、補題を呼ばずに 1 つの事後条件にまとめると、600 秒で打ち切りになりました（連載の<a href="../../bouquet-formal-methods/chapter-04/">第 4 章</a>）。補題に分けて終わらせます</li>
+<li><strong>証明しないものは、決めて書く。</strong> 期限の昇順（FEFO）を前提にする案は、5 分以上応答せず打ち切りました。順序は証明せず、ScalaCheck で確かめる、と決めています（<a href="../../../adr/bouquet/0004-lot-inventory-in-stainless/">ADR 0004</a>）</li>
 </ul>
 <h2 id="7-ci">7. CI への載せ方<a class="headerlink" href="#7-ci" title="Permanent link">&para;</a></h2>
 <ul>
