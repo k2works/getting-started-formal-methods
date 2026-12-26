@@ -74,6 +74,8 @@ exclude_docs: |
   article/bouquet-formal-methods-souther/results
   article/bouquet-formal-methods-compare/_templates
   article/bouquet-formal-methods-compare/results
+  article/bouquet-formal-methods-guide/_templates
+  article/bouquet-formal-methods-guide/results
 
 nav:
   - Home: index.md
@@ -221,6 +223,8 @@ nav:
           - Bolt C-B 結果: article/bouquet-formal-methods-compare/bolt_cb_report.md
           - Bolt C-C 結果: article/bouquet-formal-methods-compare/bolt_cc_report.md
           - Bolt C-D 結果: article/bouquet-formal-methods-compare/bolt_cd_report.md
+      - 導入ガイド（言語別）:
+          - 概要: article/bouquet-formal-methods-guide/index.md
   - リファレンス:
       - 概要: reference/index.md
       - よいソフトウェアとは: reference/よいソフトウェアとは.md
