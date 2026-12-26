@@ -6,6 +6,8 @@
 
 他の言語との比較は、[Scala 編](../bouquet-formal-methods/index.md)・[Rust 編](../bouquet-formal-methods-rust/index.md)・[Souther 編](../bouquet-formal-methods-souther/index.md)と、三言語を実測で比べた[比較編](../bouquet-formal-methods-compare/index.md)にあります。
 
+自分のプロジェクトに導入する手順は、[導入ガイド（Kotlin）](../bouquet-formal-methods-guide/kotlin.md)にあります。
+
 ## 読み方
 
 - 読者は、Kotlin の基本構文と Gradle が読める人です。形式手法の知識は要りません

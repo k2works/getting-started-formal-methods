@@ -6,6 +6,8 @@
 
 他の言語との比較は、[Kotlin 編](../bouquet-formal-methods-kotlin/index.md)・[Rust 編](../bouquet-formal-methods-rust/index.md)と、三言語を実測で比べた[比較編](../bouquet-formal-methods-compare/index.md)にあります（比較編の対象は Scala・Kotlin・Rust で、Souther は含みません）。
 
+自分のプロジェクトに導入する手順は、[導入ガイド（Souther）](../bouquet-formal-methods-guide/souther.md)にあります。
+
 ## 読み方
 
 - 読者は、プログラミングの基本が読める人です。Souther と形式手法の知識は要りません

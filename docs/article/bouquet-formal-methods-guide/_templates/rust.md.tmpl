@@ -62,6 +62,8 @@ verus verus/ship_date.rs
 {{出力:docs/article/bouquet-formal-methods-guide/results/rust_first_hour_ok.txt}}
 ```
 
+テスト名の行の順序は、実行のたびに変わります（並列に走るため）。見るのは、`3 passed; 0 failed` の行です。
+
 `checked_sub(1)` を `checked_add(1)` に書き換えて、もう一度実行します。3 つのテストがすべて落ちます（実測。先頭の 30 行です）。
 
 ```text
