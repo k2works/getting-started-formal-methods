@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord, parseSoutherReport, verifySoutherReport, checkSoutherRecord, parseCompareLog, verifyCompareLog, checkCompareRecord, W1_SIZES, W2_SIZES, W4_SIZES, W5_SIZES } from './series.js';
+import { resolveSeries, SERIES, parseGradleLog, verifyGradleLog, checkGradleRecord, parseCargoLog, verifyCargoLog, checkCargoRecord, parseSoutherReport, verifySoutherReport, checkSoutherRecord, parseCompareLog, verifyCompareLog, checkCompareRecord, W1_SIZES, W2_SIZES, W4_SIZES, W5_SIZES, buildGuideRecord, verifyGuideRecord, checkGuideRecord, GUIDE_RECORDS } from './series.js';
 
 test('resolveSeries: 指定がなければ Scala 版（bouquet）', () => {
   assert.equal(resolveSeries([], {}).name, 'bouquet');
@@ -19,11 +19,11 @@ test('resolveSeries: 知らない名前は、選べる名前を添えてエラ�
 test('SERIES: どの連載も、記事・記録・実装の置き場所と、ログの読み方を持つ', () => {
   for (const s of Object.values(SERIES)) {
     assert.ok(s.articleDir && s.recordFile, `${s.name}: articleDir・recordFile`);
-    assert.ok(s.sourceDirs.length > 0, `${s.name}: sourceDirs`);
+    assert.ok(s.sourceDirs.length + (s.sourceFiles ?? []).length > 0, `${s.name}: sourceDirs`);
     assert.equal(typeof s.parseLog, 'function');
     assert.equal(typeof s.verifyLog, 'function');
     assert.equal(typeof s.checkRecord, 'function');
-    assert.ok(s.logOption.startsWith('--'));
+    assert.ok(s.logOption === null || s.logOption.startsWith('--'));
   }
 });
 
@@ -267,4 +267,38 @@ test('SERIES: compare は三言語のベンチと生成器を実装の範囲に�
   const s = SERIES.compare;
   const dirs = s.sourceDirs.map((d) => d.dir).join(' ');
   for (const name of ['benchmark-scala', 'benchmark-kotlin', 'benchmark-rust', 'benchmark']) assert.ok(dirs.includes(name), name);
+});
+
+// ---------- ガイド（言語別の導入ガイド） ----------
+
+const fakeRead = (name) => JSON.stringify({ recordedAt: 'x', sourceHash: 'y', marker: name, tests: { succeeded: 1, failed: 0 } });
+
+test('guide: 4 連載の記録から、時刻とハッシュを除いた件数を集める', () => {
+  const r = buildGuideRecord(fakeRead);
+  assert.deepEqual(Object.keys(r.records).sort(), ['bouquet', 'kotlin', 'rust', 'souther']);
+  assert.deepEqual(r.records.rust, { marker: GUIDE_RECORDS.rust, tests: { succeeded: 1, failed: 0 } });
+  assert.equal(r.records.rust.sourceHash, undefined);
+});
+
+test('guide: 元の記録が変わっていれば、ずれを指摘する', () => {
+  const record = buildGuideRecord(fakeRead);
+  assert.deepEqual(verifyGuideRecord(record, fakeRead), []);
+  const changed = (name) => fakeRead(name).replace('"succeeded":1', '"succeeded":2');
+  assert.match(verifyGuideRecord(record, changed).join('\n'), /bouquet/);
+});
+
+test('guide: 元の連載の記録が読めなければ失敗する', () => {
+  assert.throws(() => buildGuideRecord(() => { throw new Error('ENOENT'); }), /ENOENT/);
+});
+
+test('guide: 検査は、元の連載ごとの検査（件数ゼロ失敗）に任せ、ここでは何も足さない', () => {
+  assert.deepEqual(checkGuideRecord(buildGuideRecord(fakeRead)), []);
+});
+
+test('SERIES: guide は buildRecord を持ち、記録元 4 件を実装の範囲（ファイル）に持つ。ログは使わない', () => {
+  const s = SERIES.guide;
+  assert.equal(typeof s.buildRecord, 'function');
+  assert.equal(s.sourceFiles.length, 4);
+  assert.equal(s.logOption, null);
+  assert.ok(s.linkChecked.includes('scala.md') && s.linkChecked.includes('index.md'));
 });

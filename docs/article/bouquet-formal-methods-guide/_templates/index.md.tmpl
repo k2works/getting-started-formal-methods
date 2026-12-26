@@ -1,0 +1,63 @@
+# 形式手法プログラミング導入ガイド（言語別）
+
+自分のプロジェクトに、形式手法（型・性質テスト・有界検査・証明・モデル検査）を足したい人のための手引きです。連載「[花束問題で学ぶ形式手法プログラミング](../bouquet-formal-methods/index.md)」の 4 つの版（Scala・Kotlin・Rust・Souther）で動いた手順と、見つかった落とし穴を、**言語ごとに引ける形**にまとめます。
+
+連載は、1 つの題材を最初から最後まで追う読み物です。このガイドは、題材を追わずに、**自分のコードに最初の 1 件を入れ、段階的に広げる判断**を扱います。数値と手順の事実は、連載と[比較編](../bouquet-formal-methods-compare/index.md)の保存結果から引いています（このガイドのために新しく測ったものはありません）。
+
+状態：作成中です（共通編まで。言語別のガイドは、できた順にここへ載せます）。
+
+## 先に知っておくこと
+
+- 形式検証は、**仕様と前提の範囲内での保証**です。システム全体の安全認証ではありません
+- 4 言語は、同じ強さの保証を与えません。Scala と Rust は「どんな入力でも」の**証明**に届き、Kotlin は**範囲を区切った**検査まで、Souther は証明器ではなく**例と十分性の測定**です
+- 並行や「いつかは起きる」は、Souther を除いて、証明ではなくモデル検査（TLA+・SPIN）か、実装を探索するツールで調べます
+
+## 言語の選び方
+
+| | Scala | Kotlin | Rust | Souther |
+| :-- | :-- | :-- | :-- | :-- |
+| 中核のツール | Stainless（証明）、ScalaCheck | bmc4j（有界検査）、Kotest、Lincheck | Verus（証明）、Kani（有界検査）、proptest、loom | `example` の実行と、十分性の測定（`souther examples`） |
+| 最も強い保証 | 純粋な関数の、全入力についての証明 | 入力の範囲を区切った全数検査（整数は全値） | 全入力についての証明と、有界の全数検査 | 例がルールをどこまで確かめたかの報告（証明ではない） |
+| 並行・活性（L-01・02） | TLA+・SPIN | 言えない（活性）。二重引当は Lincheck の探索 | TLA+・SPIN。競合は loom | 対象外（Scala 編を参照） |
+| 前提とする知識 | Scala・sbt | Kotlin・Gradle | Rust・cargo（所有権） | 業務ルールを読み書きできること。実行には JDK 25 |
+| 向く場面 | 純粋なドメイン層に、強い証明を足す | 既存の Kotlin に、証明の代わりの検査を足す | 桁あふれや所有権まで含めて固めたい | 業務ルールを例で固め、足りない境界を見つけたい |
+
+## 保証の強さと検証の重さ（比較編の実測）
+
+三言語（Scala・Kotlin・Rust）を、同じ要求 ID の上で採点した結果です。採点式は、測る前に決めてあります（[比較編 付録 B](../bouquet-formal-methods-compare/appendix-b.md)）。点は 5 点満点で、**相対的な目安**です。
+
+{{出力:docs/article/bouquet-formal-methods-compare/results/scores_axes.md}}
+
+Souther は、証明を与えないので、この採点の対象外です（[Souther 編 第 7 章](../bouquet-formal-methods-souther/chapter-07.md)）。
+
+## 連載で記録された件数
+
+| 版 | 記録 |
+| :-- | :-- |
+| Scala | Stainless の検証条件 {{記録:records.bouquet.stainless.total}} 件（valid {{記録:records.bouquet.stainless.valid}}）、テスト {{記録:records.bouquet.tests.succeeded}} 件 |
+| Kotlin | Kotest {{記録:records.kotlin.tests.succeeded}} 件、bmc4j の証明 {{記録:records.kotlin.proofs.total}} 件（検証 {{記録:records.kotlin.proofs.verified}}）、Lincheck {{記録:records.kotlin.concurrency.succeeded}} 件 |
+| Rust | `cargo test` {{記録:records.rust.tests.succeeded}} 件、Kani {{記録:records.rust.kani.verified}} / {{記録:records.rust.kani.total}} 件、Verus のクレート {{記録:records.rust.verusCrate.verified}} 件 |
+| Souther | 版 {{記録:records.souther.souther.version}}、behavior {{記録:records.souther.behaviors.total}} 件、例 {{記録:records.souther.rows.total}} 件、十分性 {{記録:records.souther.adequacy}} |
+
+## どの言語でも共通する、導入の進め方
+
+1. **不変条件を 1 つ選ぶ。** 最初は、1 つの関数で書ける、小さなものにします（連載では「出荷日は届け日の前日」）
+2. **型と事前条件に書く。** 作れない値を、作れなくします。ここまでは、どの言語でも書くだけで効きます
+3. **性質テストを足す。** 乱数で入力を作り、性質を確かめます。稀な入力は見逃すことがあるので、次の段の動機になります
+4. **範囲を区切った検査か、証明に進む。** 言語ごとに、使えるツールが違います（上の表）
+5. **並行と時間は、モデルで調べる。** TLA+・SPIN のモデルは、Scala・Kotlin・Rust で共通です（Souther は対象外）
+6. **「保証されないこと」を書く。** 何を調べ、何を調べなかったかを、要求 ID ごとの表にします（連載の第 10 章）
+
+## ガイドの構成（予定）
+
+| ガイド | 状態 |
+| :-- | :-- |
+| Scala | 準備中 |
+| Kotlin | 準備中 |
+| Rust | 準備中 |
+| Souther | 準備中 |
+
+## 連載
+
+- [Scala 編](../bouquet-formal-methods/index.md)・[Kotlin 編](../bouquet-formal-methods-kotlin/index.md)・[Rust 編](../bouquet-formal-methods-rust/index.md)・[Souther 編](../bouquet-formal-methods-souther/index.md)
+- [三言語比較編](../bouquet-formal-methods-compare/index.md)
