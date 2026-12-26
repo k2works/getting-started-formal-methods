@@ -29,7 +29,10 @@ function context() {
   const savedTests = path.join(articleDir, 'results');
   const sourceHash = () =>
     hashSources(
-      series.sourceDirs.flatMap(({ dir, exts }) => exts.flatMap((ext) => listFiles(dir, ext))),
+      [
+        ...series.sourceDirs.flatMap(({ dir, exts }) => exts.flatMap((ext) => listFiles(dir, ext))),
+        ...(series.sourceFiles ?? []),
+      ],
       readFile,
     );
   const loadRecord = () => JSON.parse(readFile(series.recordFile));
@@ -43,7 +46,7 @@ function context() {
   };
   /** `--sbt-log=` や `--gradle-log=` で渡されたログ。なければ null */
   const logArg = () => {
-    const arg = process.argv.find((a) => a.startsWith(series.logOption));
+    const arg = series.logOption && process.argv.find((a) => a.startsWith(series.logOption));
     return arg ? arg.slice(series.logOption.length) : null;
   };
   return { series, articleDir, savedTests, sourceHash, loadRecord, renderAll, logArg };
@@ -105,11 +108,11 @@ export default function (gulp) {
   gulp.task('article:verify-log', (done) => {
     const { series, loadRecord, logArg } = context();
     const log = logArg();
-    if (!log) {
+    if (!log && !series.buildRecord) {
       done(new Error(`${series.logOption}<ビルドのログ> を指定してください`));
       return;
     }
-    const problems = series.verifyLog(loadRecord(), readFile(log));
+    const problems = series.verifyLog(loadRecord(), log ? readFile(log) : null);
     if (problems.length > 0) {
       problems.forEach((p) => console.error(`NG: ${p}`));
       done(new Error('記録ファイルが実測とずれています。`gulp article:record` で更新して、記事を再生成してください'));
@@ -124,14 +127,14 @@ export default function (gulp) {
   gulp.task('article:record', (done) => {
     const { series, sourceHash, logArg } = context();
     const log = logArg();
-    if (!log) {
+    if (!log && !series.buildRecord) {
       done(new Error(`${series.logOption}<ビルドのログ> を指定してください`));
       return;
     }
     const record = {
       recordedAt: new Date().toISOString(),
       sourceHash: sourceHash(),
-      ...series.parseLog(readFile(log)),
+      ...(series.buildRecord ? series.buildRecord() : series.parseLog(readFile(log))),
     };
     fs.mkdirSync(path.dirname(series.recordFile), { recursive: true });
     fs.writeFileSync(series.recordFile, `${JSON.stringify(record, null, 2)}\n`);

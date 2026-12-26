@@ -8,6 +8,9 @@ on:
       - 'docs/article/bouquet-formal-methods/**'
       - 'docs/article/bouquet-formal-methods-kotlin/**'
       - 'docs/article/bouquet-formal-methods-souther/**'
+      - 'docs/article/bouquet-formal-methods-guide/**'
+      - 'docs/article/bouquet-formal-methods-rust/**'
+      - 'docs/article/bouquet-formal-methods-compare/**'
       - 'ops/scripts/article/**'
       - 'docs/development/bouquet/verification_report.md'
       - 'apps/bouquet/**'
@@ -19,6 +22,9 @@ on:
       - 'docs/article/bouquet-formal-methods/**'
       - 'docs/article/bouquet-formal-methods-kotlin/**'
       - 'docs/article/bouquet-formal-methods-souther/**'
+      - 'docs/article/bouquet-formal-methods-guide/**'
+      - 'docs/article/bouquet-formal-methods-rust/**'
+      - 'docs/article/bouquet-formal-methods-compare/**'
       - 'ops/scripts/article/**'
       - 'docs/development/bouquet/verification_report.md'
       - 'apps/bouquet/**'
@@ -62,3 +68,7 @@ jobs:
       # Souther 編（例と十分性は bouquet-souther.yml が回す）
       - name: Check the Souther articles
         run: npx gulp article:check --series=souther
+
+      # 導入ガイド（件数は 4 連載の記録から集める）
+      - name: Check the guide articles
+        run: npx gulp article:check --series=guide

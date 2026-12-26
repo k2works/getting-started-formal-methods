@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { parseSbtLog, verifyLog, checkSavedTests } from './lib.js';
 
@@ -259,6 +260,39 @@ export function checkCompareRecord(record) {
   return problems;
 }
 
+// ---------- ガイド（言語別の導入ガイド。件数は 4 連載の記録から集める） ----------
+
+/** ガイドが件数を借りる、4 連載の記録ファイル */
+export const GUIDE_RECORDS = {
+  bouquet: path.join('docs', 'article', 'bouquet-formal-methods', 'results', 'bouquet.json'),
+  kotlin: path.join('docs', 'article', 'bouquet-formal-methods-kotlin', 'results', 'bouquet-kotlin.json'),
+  rust: path.join('docs', 'article', 'bouquet-formal-methods-rust', 'results', 'bouquet-rust.json'),
+  souther: path.join('docs', 'article', 'bouquet-formal-methods-souther', 'results', 'bouquet-souther.json'),
+};
+
+const readText = (p) => fs.readFileSync(p, 'utf8');
+
+/** 4 連載の記録から、時刻とハッシュを除いた件数を集める。ガイドの数値は、ここからだけ差し込む */
+export function buildGuideRecord(read = readText) {
+  const records = {};
+  for (const [name, file] of Object.entries(GUIDE_RECORDS)) {
+    const { recordedAt, sourceHash, ...counts } = JSON.parse(read(file));
+    records[name] = counts;
+  }
+  return { records };
+}
+
+/** ガイドの記録が、いまの 4 連載の記録とずれていないか（ログではなく、元の記録と突き合わせる） */
+export function verifyGuideRecord(record, read = readText) {
+  const actual = buildGuideRecord(read).records;
+  return Object.keys(GUIDE_RECORDS)
+    .filter((name) => JSON.stringify(record.records?.[name]) !== JSON.stringify(actual[name]))
+    .map((name) => `${name} 連載の件数が、ガイドの記録と違います。\`gulp article:record --series=guide\` で更新してください`);
+}
+
+/** 各連載の記録の検査は、その連載の article:check が行う */
+export const checkGuideRecord = () => [];
+
 // ---------- 設定 ----------
 
 export const SERIES = {
@@ -325,6 +359,21 @@ export const SERIES = {
     parseLog: parseSoutherReport,
     verifyLog: verifySoutherReport,
     checkRecord: checkSoutherRecord,
+    checkSavedTests,
+  },
+  guide: {
+    name: 'guide',
+    articleDir: path.join('docs', 'article', 'bouquet-formal-methods-guide'),
+    recordFile: path.join('docs', 'article', 'bouquet-formal-methods-guide', 'results', 'bouquet-guide.json'),
+    sourceDirs: [],
+    sourceFiles: Object.values(GUIDE_RECORDS),
+    reportFile: null,
+    linkChecked: ['scala.md', 'kotlin.md', 'rust.md', 'souther.md', 'index.md'],
+    logOption: null,
+    buildRecord: buildGuideRecord,
+    parseLog: () => ({}),
+    verifyLog: (record) => verifyGuideRecord(record),
+    checkRecord: checkGuideRecord,
     checkSavedTests,
   },
   compare: {
