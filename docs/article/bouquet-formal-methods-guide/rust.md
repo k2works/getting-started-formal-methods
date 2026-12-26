@@ -110,6 +110,8 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ```
 
+テスト名の行の順序は、実行のたびに変わります（並列に走るため）。見るのは、`3 passed; 0 failed` の行です。
+
 `checked_sub(1)` を `checked_add(1)` に書き換えて、もう一度実行します。3 つのテストがすべて落ちます（実測。先頭の 30 行です）。
 
 ```text

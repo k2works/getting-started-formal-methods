@@ -84,7 +84,8 @@ Stainless は、いきなり全体に入れず、**1 つのモジュールの 1 
 - **暦や IO は、証明の外へ。** 日付は日数にして `domain` に入れ、暦との対応は `domainTest` で性質テストにします。**証明が保証するのは、日数の上の話まで**です
 - **標準ライブラリは、Stainless の版を使う。** `Either`・`List` は `stainless.lang.Either`・`stainless.collection.List` を使い、境界で変換します（[ADR 0002](../../adr/bouquet/0002-value-objects-and-either-in-stainless.md)）
 - **汎用の `trait` は、避ける。** `Decider` を汎用の trait にすると、`evolve` の事前条件と両立しませんでした。具象の `object` にしています（[ADR 0003](../../adr/bouquet/0003-decider-shape-in-stainless.md)）
-- **大きな証明は、補題に分ける。** 在庫の不変条件を 1 つの大きな `holds` にまとめると終わりませんでした。帰納の補題を分け、Unit 補題から呼びます（[ADR 0004](../../adr/bouquet/0004-lot-inventory-in-stainless.md)）
+- **大きな証明は、補題に分ける。** 予定在庫の漸化式を、補題を呼ばずに 1 つの事後条件にまとめると、600 秒で打ち切りになりました（連載の[第 4 章](../bouquet-formal-methods/chapter-04.md)）。補題に分けて終わらせます
+- **証明しないものは、決めて書く。** 期限の昇順（FEFO）を前提にする案は、5 分以上応答せず打ち切りました。順序は証明せず、ScalaCheck で確かめる、と決めています（[ADR 0004](../../adr/bouquet/0004-lot-inventory-in-stainless.md)）
 
 ## 7. CI への載せ方
 

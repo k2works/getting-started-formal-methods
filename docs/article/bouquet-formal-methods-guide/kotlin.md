@@ -123,7 +123,7 @@ fun `INV-02 出荷日は届け日の前日`() {
 gradle test
 ```
 
-通ります（実測：初回は、依存の取得を含めて約 1 分。証明そのものは約 6 秒）。
+通ります（実測：初回は、依存の取得を含めて約 1 分。証明そのものは約 6 秒。再実行では 2 秒ほどでした。秒数は、実行のたびに変わります）。
 
 ```text
 bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)

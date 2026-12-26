@@ -4,7 +4,7 @@
 
 連載は、1 つの題材を最初から最後まで追う読み物です。このガイドは、題材を追わずに、**自分のコードに最初の 1 件を入れ、段階的に広げる判断**を扱います。数値と手順の事実は、連載と[比較編](../bouquet-formal-methods-compare/index.md)の保存結果から引いています（このガイドのために新しく測ったものはありません）。
 
-状態：公開可です（共通編と、Scala・Kotlin・Rust・Souther の 4 本）。全体レビューは、これからです。
+状態：公開です（共通編と、Scala・Kotlin・Rust・Souther の 4 本）。全体レビューは、[レビュー記録](../../review/bouquet/guide_review_2026-12-26.md)にあります。
 
 ## 先に知っておくこと
 
@@ -70,10 +70,10 @@ Souther は、証明を与えないので、この採点の対象外です（[So
 
 | ガイド | 状態 |
 | :-- | :-- |
-| [Scala](scala.md) | 公開可（Stainless は連載の結果の引用） |
-| [Kotlin](kotlin.md) | 公開可（最初の 1 時間は実行して確認） |
-| [Rust](rust.md) | 公開可（proptest は実行して確認。Verus・Kani は連載の結果の引用） |
-| [Souther](souther.md) | 公開可（最初の 1 時間は実行して確認） |
+| [Scala](scala.md) | 公開（Stainless は連載の結果の引用） |
+| [Kotlin](kotlin.md) | 公開（最初の 1 時間は実行して確認） |
+| [Rust](rust.md) | 公開（proptest は実行して確認。Verus・Kani は連載の結果の引用） |
+| [Souther](souther.md) | 公開（最初の 1 時間は実行して確認） |
 
 ## 連載
 
