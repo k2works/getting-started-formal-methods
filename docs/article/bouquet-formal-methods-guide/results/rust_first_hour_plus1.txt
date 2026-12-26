@@ -1,0 +1,30 @@
+
+running 3 tests
+test tests::the_earliest_day_has_no_ship_date ... FAILED
+test tests::december_25_ships_december_24 ... FAILED
+test tests::ship_date_is_the_day_before ... FAILED
+
+failures:
+
+---- tests::the_earliest_day_has_no_ship_date stdout ----
+
+thread 'tests::the_earliest_day_has_no_ship_date' (15360) panicked at src/lib.rs:34:9:
+assertion `left == right` failed
+  left: Some(ShipDate(Day(-9223372036854775807)))
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tests::december_25_ships_december_24 stdout ----
+
+thread 'tests::december_25_ships_december_24' (15358) panicked at src/lib.rs:29:9:
+assertion `left == right` failed
+  left: Some(ShipDate(Day(20813)))
+ right: Some(ShipDate(Day(20811)))
+
+---- tests::ship_date_is_the_day_before stdout ----
+proptest: Saving this and future failures in /tmp/g/rmin/proptest-regressions/lib.txt
+proptest: If this test was run on a CI system, you may wish to add the following line to your copy of the file. (You may need to create it.)
+cc abdc2f2082d4cd2285527f197bc03e1ff3002264036a0543f616703d7eb93e05
+
+thread 'tests::ship_date_is_the_day_before' (15359) panicked at src/lib.rs:37:5:
+Test failed: assertion failed: `(left == right)` 

@@ -1,0 +1,22 @@
+-- EXAMPLE  E1905 ---------------------------plus1.sou:20:74
+
+20|     | "the day before delivery"  : (DeliveryDate(Date("2026-12-25"))) -> Date("2026-12-24")
+                                                                             ^^^^^^^^^^^^^^^^^^
+
+This example does not hold.
+
+It is:
+    Date("2026-12-26")
+But it needs to be:
+    Date("2026-12-24")
+Hint: the day before delivery
+
+-- EXAMPLE  E1905 ---------------------------plus1.sou:21:74
+
+21|     | "across a month end"       : (DeliveryDate(Date("2027-01-01"))) -> Date("2026-12-31")
+                                                                             ^^^^^^^^^^^^^^^^^^
+
+This example does not hold.
+
+It is:
+    Date("2027-01-02")
