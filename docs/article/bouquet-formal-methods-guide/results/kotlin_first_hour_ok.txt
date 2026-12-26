@@ -1,0 +1,4 @@
+bmc4j: verifying proofs with JBMC (unwind=auto (cap 16), parallelism=4)
+  bmc4j > proving ShipDateProofs.INV-02 出荷日は届け日の前日()
+  bmc4j < OK      ShipDateProofs.INV-02 出荷日は届け日の前日() (5.0s)
+bmc4j: 1 proofs -> 1 verified, 0 refuted, 0 unknown (5.8s)
