@@ -1,6 +1,6 @@
 # Bolt G0 終了報告：共通編と検査の拡張
 
-計画：[guide_plan.md](https://claude.ai/code)（プロジェクトの共有フォルダ。2026-12-26 に本人が「OK」で承認）
+計画：guide_plan.md（プロジェクトの共有フォルダ bouquet-formal-methods/。2026-12-26 に本人が「OK」で承認）
 
 ## 実施したこと
 
